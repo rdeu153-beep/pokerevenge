@@ -1,0 +1,71 @@
+{
+  "name": "pokerevenge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PokéRevenge — arena Pokémon offline",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.pokerevenge.offline",
+    "productName": "PokéRevenge",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.cjs",
+      "arena.html",
+      "index.html",
+      "css/arena.css",
+      "js/arena/**/*",
+      "assets/arena/**/*",
+      "assets/attack-sprites/**/*",
+      "assets/forager/ATTRIBUTION.txt",
+      "assets/forager/SpriteCollab-LICENSE.md",
+      "assets/pokerevenge.ico",
+      "assets/forager/pokemon/0001.png",
+      "assets/forager/pokemon/0004.png",
+      "assets/forager/pokemon/0007.png",
+      "assets/forager/pokemon/0025.png",
+      "assets/forager/pokemon/0052.png",
+      "assets/forager/pokemon/0063.png",
+      "assets/forager/pokemon/0092.png",
+      "assets/forager/pokemon/0133.png",
+      "assets/forager/sprites/0001-*",
+      "assets/forager/sprites/0004-*",
+      "assets/forager/sprites/0007-*",
+      "assets/forager/sprites/0025-*",
+      "assets/forager/sprites/0052-*",
+      "assets/forager/sprites/0063-*",
+      "assets/forager/sprites/0092-*",
+      "assets/forager/sprites/0133-*",
+      "assets/forager/credits/0001-*.txt",
+      "assets/forager/credits/0004-*.txt",
+      "assets/forager/credits/0007-*.txt",
+      "assets/forager/credits/0025-*.txt",
+      "assets/forager/credits/0052-*.txt",
+      "assets/forager/credits/0063-*.txt",
+      "assets/forager/credits/0092-*.txt",
+      "assets/forager/credits/0133-*.txt"
+    ],
+    "win": {
+      "icon": "assets/pokerevenge.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "PokéRevenge.exe"
+    }
+  }
+}

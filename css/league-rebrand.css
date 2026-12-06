@@ -1,0 +1,2841 @@
+#arena-app.league-circuit-ui {
+  --circuit-ink: #edf5ff;
+  --circuit-muted: #a8c1d8;
+  --circuit-night: #071526;
+  --circuit-deep: #0c2036;
+  --circuit-panel: #112d49;
+  --circuit-panel-raised: #173c5c;
+  --circuit-edge: #39749d;
+  --circuit-sky: #53c8f2;
+  --circuit-grass: #a5e26f;
+  --circuit-gold: #ffd26b;
+  --circuit-coral: #ff8175;
+  --circuit-shadow: #030b15;
+  min-height: 100vh;
+  background: var(--circuit-night);
+  color: var(--circuit-ink);
+  font-family: var(--game-body);
+}
+
+#arena-app.league-circuit-ui button,
+#arena-app.league-circuit-ui input,
+#arena-app.league-circuit-ui select {
+  font-family: var(--game-body);
+}
+
+#arena-app.league-circuit-ui button {
+  color: var(--circuit-ink);
+}
+
+#arena-app.league-circuit-ui button:focus-visible,
+#arena-app.league-circuit-ui a:focus-visible,
+#arena-app.league-circuit-ui input:focus-visible,
+#arena-app.league-circuit-ui select:focus-visible {
+  outline: 3px solid var(--circuit-gold) !important;
+  outline-offset: 3px;
+}
+
+#arena-app.league-circuit-ui [hidden] {
+  display: none !important;
+}
+
+#arena-app .setup-screen {
+  min-height: 100vh;
+  padding: 14px clamp(14px, 3vw, 42px) 28px !important;
+  background:
+    linear-gradient(180deg, rgba(5, 17, 31, .87), rgba(7, 25, 39, .79)),
+    url("../assets/ui/collection-landscape.png") center 42% / cover fixed no-repeat !important;
+  color: var(--circuit-ink) !important;
+}
+
+#arena-app .lobby-topbar {
+  min-height: 58px !important;
+  padding: 8px 16px !important;
+  border: 2px solid #28618b !important;
+  border-radius: 4px !important;
+  background: linear-gradient(90deg, #0b1c31 0 62%, #102d45 62% 100%) !important;
+  box-shadow: 0 4px 0 var(--circuit-shadow), inset 0 1px 0 rgba(151, 218, 255, .18) !important;
+  color: var(--circuit-ink) !important;
+}
+
+#arena-app #setup-screen.on-main-menu .lobby-topbar {
+  display: none;
+}
+
+#arena-app .lobby-brand {
+  color: var(--circuit-ink) !important;
+  font: 700 19px/1 var(--game-pixel);
+}
+
+#arena-app .lobby-brand strong {
+  color: var(--circuit-sky) !important;
+}
+
+#arena-app .brand-mark {
+  width: 36px;
+  height: 36px;
+  border: 2px solid #478bb4 !important;
+  border-radius: 3px !important;
+  background: #102e49 !important;
+  box-shadow: 0 3px 0 #061322 !important;
+  color: var(--circuit-gold) !important;
+}
+
+#arena-app .offline-pill {
+  padding: 7px 11px !important;
+  border: 1px solid #367254 !important;
+  border-radius: 3px !important;
+  background: #133529 !important;
+  color: #b6ef93 !important;
+  font-size: 9px;
+  letter-spacing: .08em;
+}
+
+#arena-app .offline-pill i {
+  background: var(--circuit-grass) !important;
+}
+
+#arena-app .progression-quicknav {
+  min-height: 48px;
+  margin: 10px 0 8px;
+  padding: 5px 8px;
+  border: 1px solid rgba(89, 160, 205, .35) !important;
+  border-radius: 4px !important;
+  background: rgba(8, 24, 42, .88) !important;
+  box-shadow: 0 3px 0 rgba(3, 11, 21, .8) !important;
+}
+
+#arena-app .quick-profile-summary {
+  padding: 7px 11px;
+  border: 1px solid #285476;
+  border-radius: 3px;
+  background: #102c46;
+  color: var(--circuit-ink) !important;
+}
+
+#arena-app .progression-quicknav button,
+#arena-app .progression-screen-header .secondary-button {
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid #447da0 !important;
+  border-radius: 3px !important;
+  background: #173954 !important;
+  box-shadow: 0 3px 0 #081624 !important;
+  color: var(--circuit-ink) !important;
+  font-size: 10px;
+  font-weight: 800 !important;
+}
+
+#arena-app .progression-quicknav button:hover,
+#arena-app .progression-screen-header .secondary-button:hover {
+  border-color: var(--circuit-sky) !important;
+  background: #20577a !important;
+  transform: translateY(-1px);
+}
+
+#arena-app .progression-alert {
+  border: 1px solid #417ca2 !important;
+  border-left: 5px solid var(--circuit-sky) !important;
+  border-radius: 3px !important;
+  background: #102f4a !important;
+  color: var(--circuit-ink) !important;
+  box-shadow: 0 4px 0 var(--circuit-shadow) !important;
+}
+
+#arena-app .progression-alert.is-error,
+#arena-app .dialog-error {
+  border-color: #9c4c51 !important;
+  background: #49262f !important;
+  color: #ffd5ce !important;
+}
+
+#arena-app .league-home {
+  width: min(1420px, 100%);
+  margin: 0 auto;
+  display: grid;
+  gap: 14px;
+  color: var(--circuit-ink);
+}
+
+#arena-app .league-home-masthead {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 8px 10px 8px 16px;
+  border: 2px solid #265d82;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #0a1c30 0 54%, #102a43 54% 100%);
+  box-shadow: 0 5px 0 var(--circuit-shadow), inset 0 1px 0 rgba(139, 211, 255, .16);
+}
+
+#arena-app .league-home-brand {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 13px;
+}
+
+#arena-app .league-home-brand img {
+  display: block;
+  width: clamp(145px, 17vw, 218px);
+  max-height: 58px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+#arena-app .league-home-brand span,
+#arena-app .league-home-trainer > span,
+#arena-app .league-home-wallet > span:not(.league-wallet-icon) {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+}
+
+#arena-app .league-home-brand small,
+#arena-app .league-home-trainer small,
+#arena-app .league-home-wallet small {
+  color: var(--circuit-muted);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+
+#arena-app .league-home-brand strong {
+  color: var(--circuit-gold);
+  font: 700 12px/1.1 var(--game-pixel);
+  letter-spacing: .06em;
+}
+
+#arena-app .league-home-brand .league-home-status {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  border: 1px solid #367254;
+  border-radius: 2px;
+  background: #133529;
+  color: #b6ef93;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+
+#arena-app .league-home-status i {
+  width: 7px;
+  height: 7px;
+  border: 1px solid #dcffbb;
+  border-radius: 1px;
+  background: var(--circuit-grass);
+}
+
+#arena-app .league-home-trainer,
+#arena-app .league-home-wallet {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px;
+  border: 1px solid #316283;
+  border-radius: 3px;
+  background: #102b45;
+  box-shadow: 0 3px 0 #061322;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .14s ease, border-color .14s ease, background .14s ease;
+}
+
+#arena-app .league-home-trainer:hover,
+#arena-app .league-home-wallet:hover {
+  border-color: var(--circuit-sky);
+  background: #173d5b;
+  transform: translateY(-2px);
+}
+
+#arena-app .league-home-trainer canvas {
+  width: 42px;
+  height: 42px;
+  image-rendering: pixelated;
+}
+
+#arena-app .league-home-trainer strong {
+  max-width: 180px;
+  overflow: hidden;
+  color: white;
+  font: 700 13px/1.1 var(--game-pixel);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#arena-app .league-home-trainer > i,
+#arena-app .league-home-wallet > b {
+  color: var(--circuit-sky);
+  font: 700 17px/1 var(--game-pixel);
+  font-style: normal;
+}
+
+#arena-app .league-home-wallet {
+  min-width: 146px;
+  justify-content: space-between;
+  border-color: #78602f;
+  background: #342c20;
+}
+
+#arena-app .league-home-wallet:hover {
+  border-color: var(--circuit-gold);
+  background: #44371f;
+}
+
+#arena-app .league-wallet-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #9a7837;
+  background: #58421d;
+  color: var(--circuit-gold);
+}
+
+#arena-app .league-wallet-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+#arena-app .league-home-wallet strong {
+  color: var(--circuit-gold);
+  font: 700 18px/1 var(--game-pixel);
+}
+
+#arena-app .league-home-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(300px, .82fr);
+  grid-template-areas:
+    "arena ranked"
+    "play utility"
+    "roster roster"
+    "season season";
+  align-items: stretch;
+  gap: 12px;
+}
+
+#arena-app .league-home-arena {
+  position: relative;
+  grid-area: arena;
+  min-height: 324px;
+  overflow: hidden;
+  border: 3px solid #5592b2;
+  border-radius: 4px;
+  background: url("../assets/ui/main-arena.png") center 54% / cover no-repeat;
+  box-shadow: 0 6px 0 #05111f, inset 0 0 0 2px rgba(216, 246, 255, .23);
+}
+
+#arena-app .league-arena-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(5, 20, 36, .86) 0%, rgba(5, 20, 36, .64) 31%, rgba(5, 20, 36, .12) 65%, rgba(5, 20, 36, .08) 100%);
+  pointer-events: none;
+}
+
+#arena-app .league-arena-copy {
+  position: absolute;
+  z-index: 1;
+  top: 24px;
+  left: clamp(18px, 3vw, 38px);
+  width: min(42%, 340px);
+}
+
+#arena-app .league-season-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #d3ecf8;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+#arena-app .league-season-tag i,
+#arena-app .league-local-save i {
+  width: 7px;
+  height: 7px;
+  border: 1px solid #dcffbb;
+  border-radius: 1px;
+  background: var(--circuit-grass);
+  box-shadow: 0 0 10px rgba(165, 226, 111, .55);
+}
+
+#arena-app .league-arena-copy h1 {
+  margin: 15px 0 8px;
+  color: #fff;
+  font: 700 clamp(30px, 4vw, 48px)/.99 var(--game-pixel);
+  letter-spacing: -.025em;
+  text-shadow: 0 3px 0 #09203a, 2px 4px 0 rgba(3, 11, 21, .8);
+}
+
+#arena-app .league-arena-copy h1 em {
+  color: var(--circuit-gold);
+  font-style: normal;
+}
+
+#arena-app .league-arena-copy p {
+  max-width: 280px;
+  margin: 0;
+  color: #e4f2fb;
+  font-size: 12px;
+  line-height: 1.5;
+  text-shadow: 0 2px 5px #071526;
+}
+
+#arena-app .league-arena-link {
+  display: inline-flex;
+  min-height: 35px;
+  align-items: center;
+  gap: 17px;
+  margin-top: 16px;
+  padding: 7px 11px;
+  border: 1px solid #70bde0;
+  border-radius: 2px;
+  background: #123b59;
+  box-shadow: 0 3px 0 #071626;
+  color: white;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  cursor: pointer;
+}
+
+#arena-app .league-arena-link:hover {
+  background: #1c5878;
+  transform: translateY(-1px);
+}
+
+#arena-app .league-arena-link b {
+  color: var(--circuit-gold);
+  font: 700 16px/1 var(--game-pixel);
+}
+
+#arena-app .league-active-pokemon {
+  position: absolute;
+  z-index: 1;
+  right: 4%;
+  bottom: 17%;
+  display: grid;
+  justify-items: center;
+  width: 132px;
+  padding: 7px 9px 8px;
+  border: 1px solid rgba(161, 218, 241, .65);
+  border-radius: 3px;
+  background: rgba(7, 25, 42, .78);
+  box-shadow: 0 4px 0 rgba(3, 11, 21, .74);
+  text-align: center;
+}
+
+#arena-app .league-active-pokemon span {
+  color: #a5e6f4;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+
+#arena-app .league-active-pokemon canvas {
+  width: 104px;
+  height: 104px;
+  image-rendering: pixelated;
+}
+
+#arena-app .league-active-pokemon strong {
+  color: white;
+  font: 700 14px/1.1 var(--game-pixel);
+}
+
+#arena-app .league-active-pokemon small {
+  margin-top: 3px;
+  color: var(--circuit-gold);
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+
+#arena-app .league-arena-caption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  min-height: 27px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 12px;
+  background: rgba(4, 17, 31, .84);
+  color: #b6d6e8;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: .15em;
+}
+
+#arena-app .league-arena-caption b {
+  color: var(--circuit-gold);
+  font: 700 12px var(--game-pixel);
+}
+
+#arena-app .league-ranked-board {
+  position: relative;
+  grid-area: ranked;
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  padding: 17px 18px 14px;
+  border: 2px solid #805b34;
+  border-radius: 4px;
+  background:
+    linear-gradient(145deg, rgba(37, 39, 38, .96), rgba(14, 30, 43, .97)),
+    url("../assets/ui/collection-landscape.png") center / cover;
+  box-shadow: 0 5px 0 #06111f, inset 0 1px 0 rgba(255, 224, 149, .14);
+}
+
+#arena-app .league-board-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 210, 107, .3);
+  color: var(--circuit-gold);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+
+#arena-app .league-rank-emblem {
+  width: 34px;
+  height: 34px;
+  color: var(--rank-color, var(--circuit-gold));
+  filter: drop-shadow(0 2px 0 #040b13);
+}
+
+#arena-app .league-board-kicker {
+  margin-top: 15px;
+  color: var(--circuit-muted);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+#arena-app .league-ranked-board h2 {
+  margin: 5px 0 3px;
+  color: white;
+  font: 700 21px/1.15 var(--game-pixel);
+}
+
+#arena-app .league-elo-line {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin: 2px 0 10px;
+}
+
+#arena-app .league-elo-line strong {
+  color: var(--circuit-gold);
+  font: 700 34px/1 var(--game-pixel);
+}
+
+#arena-app .league-elo-line span {
+  color: #d4dfeb;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+
+#arena-app .league-rank-meter {
+  height: 10px;
+  padding: 2px;
+  border: 1px solid #7d693f;
+  background: #111b26;
+}
+
+#arena-app .league-rank-meter i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #e1a546, var(--circuit-gold));
+  box-shadow: 0 0 8px rgba(255, 210, 107, .34);
+}
+
+#arena-app .league-rank-next {
+  display: flex;
+  justify-content: space-between;
+  gap: 7px;
+  margin-top: 7px;
+  color: #b8cbdc;
+  font-size: 7px;
+  font-weight: 800;
+}
+
+#arena-app .league-rank-next b {
+  color: #fff0c7;
+  text-align: right;
+}
+
+#arena-app .league-board-record {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin: 15px 0 10px;
+  padding-top: 13px;
+}
+
+#arena-app .league-board-record span {
+  display: grid;
+  gap: 3px;
+  padding: 8px;
+  border-left: 2px solid #5b8257;
+  background: rgba(8, 20, 31, .54);
+  color: var(--circuit-muted);
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+#arena-app .league-board-record span:last-child {
+  border-left-color: #a65758;
+}
+
+#arena-app .league-board-record b {
+  color: white;
+  font: 700 18px/1 var(--game-pixel);
+}
+
+#arena-app .league-ranked-board > button {
+  display: flex;
+  min-height: 39px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 11px;
+  border: 1px solid #a87c3b;
+  border-radius: 2px;
+  background: #68491f;
+  box-shadow: 0 3px 0 #241a12;
+  color: #fff4d6;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .11em;
+  cursor: pointer;
+  margin-top: auto;
+}
+
+#arena-app .league-ranked-board > button:hover {
+  background: #8a6025;
+  transform: translateY(-1px);
+}
+
+#arena-app .league-ranked-board > button span {
+  color: var(--circuit-gold);
+  font: 700 16px var(--game-pixel);
+}
+
+#arena-app .league-play-desk {
+  grid-area: play;
+  padding: 12px 14px 14px;
+  border: 2px solid #2e6484;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(10, 31, 49, .97), rgba(13, 43, 62, .96));
+  box-shadow: 0 5px 0 #05111e;
+}
+
+#arena-app .league-section-heading {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+#arena-app .league-section-heading > span {
+  display: grid;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  border: 1px solid #4386aa;
+  background: #0c263d;
+  color: var(--circuit-sky);
+  font: 700 12px var(--game-pixel);
+}
+
+#arena-app .league-section-heading > div {
+  display: grid;
+  gap: 1px;
+}
+
+#arena-app .league-section-heading small {
+  color: var(--circuit-muted);
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+
+#arena-app .league-section-heading h2 {
+  margin: 0;
+  color: white;
+  font: 700 14px/1.1 var(--game-pixel);
+  letter-spacing: .06em;
+}
+
+#arena-app .league-mode-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+#arena-app .league-mode {
+  position: relative;
+  display: grid;
+  min-height: 78px;
+  grid-template-columns: 47px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  overflow: hidden;
+  border: 2px solid #3997a0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #123f46, #12556a);
+  box-shadow: 0 4px 0 #061620, inset 0 1px 0 rgba(202, 255, 248, .17);
+  text-align: left;
+  cursor: pointer;
+  transition: transform .14s ease, filter .14s ease;
+}
+
+#arena-app .league-mode::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 42px;
+  height: 4px;
+  background: var(--mode-accent, var(--circuit-sky));
+  content: "";
+}
+
+#arena-app .league-mode-practice {
+  --mode-accent: var(--circuit-grass);
+  border-color: #538b4f;
+  background: linear-gradient(90deg, #1d4739, #215b49);
+}
+
+#arena-app .league-mode-online {
+  --mode-accent: var(--circuit-sky);
+}
+
+#arena-app .league-mode:hover {
+  filter: brightness(1.13);
+  transform: translateY(-2px);
+}
+
+#arena-app .league-mode:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #061620;
+}
+
+#arena-app .league-mode-seal {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 2px solid rgba(198, 239, 249, .62);
+  border-radius: 2px;
+  background: rgba(6, 25, 36, .45);
+  color: var(--mode-accent);
+  font: 700 17px var(--game-pixel);
+  box-shadow: inset 0 0 0 3px rgba(6, 25, 36, .3);
+}
+
+#arena-app .league-mode-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+#arena-app .league-mode-copy small {
+  color: #bad1dc;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+
+#arena-app .league-mode-copy strong {
+  color: white;
+  font: 700 17px/1 var(--game-pixel);
+}
+
+#arena-app .league-mode-copy > span {
+  overflow: hidden;
+  color: #c2d7e3;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#arena-app .league-mode-arrow {
+  color: var(--mode-accent);
+  font: 700 21px/1 var(--game-pixel);
+}
+
+#arena-app .league-roster-board {
+  grid-area: roster;
+  padding: 11px 13px 12px;
+  border: 2px solid #47724d;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(14, 38, 40, .97), rgba(17, 52, 48, .96));
+  box-shadow: 0 5px 0 #05111e;
+}
+
+#arena-app .league-roster-board .league-section-heading {
+  margin-bottom: 7px;
+}
+
+#arena-app .league-roster-board .league-section-heading > span {
+  border-color: #578953;
+  color: var(--circuit-grass);
+}
+
+#arena-app .league-roster-board .league-section-heading > button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  padding: 7px 9px;
+  border: 1px solid #548456;
+  border-radius: 2px;
+  background: #1a3b32;
+  color: #d4f0c2;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  cursor: pointer;
+}
+
+#arena-app .league-roster-board .league-section-heading > button:hover {
+  background: #285844;
+}
+
+#arena-app .league-roster-board .league-section-heading > button b {
+  color: var(--circuit-grass);
+  font: 700 14px var(--game-pixel);
+}
+
+#arena-app .league-roster-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+#arena-app .league-roster-pokemon {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 7px;
+  border: 1px solid #3c6348;
+  border-radius: 2px;
+  background: rgba(7, 24, 31, .58);
+  text-align: left;
+  cursor: pointer;
+  transition: background .14s ease, border-color .14s ease;
+}
+
+#arena-app .league-roster-pokemon:hover,
+#arena-app .league-roster-pokemon.is-active {
+  border-color: var(--circuit-grass);
+  background: rgba(42, 78, 46, .74);
+}
+
+#arena-app .league-roster-pokemon canvas {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+}
+
+#arena-app .league-roster-pokemon span {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+#arena-app .league-roster-pokemon small {
+  color: var(--circuit-grass);
+  font-size: 6px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+#arena-app .league-roster-pokemon strong {
+  overflow: hidden;
+  color: white;
+  font: 700 10px/1.1 var(--game-pixel);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#arena-app .league-utility-board {
+  grid-area: utility;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+#arena-app .league-utility-board > button {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 32px minmax(0, 1fr) 12px;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 9px;
+  border: 1px solid #315e7d;
+  border-radius: 3px;
+  background: #0e2943;
+  box-shadow: 0 3px 0 #05111e;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .14s ease, border-color .14s ease, background .14s ease;
+}
+
+#arena-app .league-utility-board > button:hover {
+  border-color: var(--circuit-sky);
+  background: #173d5a;
+  transform: translateY(-1px);
+}
+
+#arena-app .league-utility-icon {
+  width: 28px;
+  height: 28px;
+  color: var(--circuit-sky);
+}
+
+#arena-app .league-utility-board > button:nth-child(2) .league-utility-icon {
+  color: var(--circuit-gold);
+}
+
+#arena-app .league-utility-board > button:nth-child(3) .league-utility-icon {
+  color: var(--circuit-grass);
+}
+
+#arena-app .league-utility-board > button span {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+#arena-app .league-utility-board small {
+  color: var(--circuit-muted);
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+#arena-app .league-utility-board strong {
+  overflow: hidden;
+  color: white;
+  font: 700 10px/1.1 var(--game-pixel);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#arena-app .league-utility-board > button > i {
+  color: var(--circuit-sky);
+  font: 700 13px var(--game-pixel);
+  font-style: normal;
+}
+
+#arena-app .league-season-strip {
+  grid-area: season;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(170px, 1.1fr);
+  border: 1px solid #355975;
+  border-radius: 3px;
+  background: #091c30;
+  box-shadow: 0 4px 0 #030b14;
+}
+
+#arena-app .league-season-strip > span {
+  display: grid;
+  min-height: 45px;
+  align-content: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-right: 1px solid #203e57;
+}
+
+#arena-app .league-season-strip small {
+  color: #83a8c0;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+#arena-app .league-season-strip strong {
+  color: #eff7ff;
+  font: 700 10px/1.1 var(--game-pixel);
+}
+
+#arena-app .league-local-save {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0 !important;
+  color: #a9d894;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+#arena-app .league-local-save i {
+  flex: 0 0 7px;
+}
+
+#arena-app .progression-screen:not(.is-home) {
+  width: min(1440px, 100%) !important;
+  margin: 10px auto 22px !important;
+  padding: clamp(16px, 2.2vw, 28px) !important;
+  border: 2px solid #2b6388 !important;
+  border-radius: 4px !important;
+  background:
+    linear-gradient(160deg, rgba(8, 23, 40, .97), rgba(12, 35, 54, .96)),
+    url("../assets/ui/collection-landscape.png") center / cover !important;
+  box-shadow: 0 7px 0 #030b14, inset 0 1px 0 rgba(177, 225, 248, .12) !important;
+  color: var(--circuit-ink) !important;
+}
+
+#arena-app .progression-screen-header {
+  min-height: 72px;
+  align-items: center !important;
+  margin-bottom: 18px !important;
+  padding: 0 0 14px;
+  border-bottom: 2px solid #254d6a !important;
+}
+
+#arena-app .progression-heading-copy h2,
+#arena-app .progression-screen-header h2 {
+  color: white !important;
+  font: 700 clamp(22px, 2.8vw, 32px)/1.1 var(--game-pixel) !important;
+  letter-spacing: .015em;
+  text-shadow: 0 3px 0 #061322;
+}
+
+#arena-app .progression-heading-copy p {
+  margin: 6px 0 0;
+  color: var(--circuit-muted) !important;
+}
+
+#arena-app .progression-select-wrap {
+  color: #92b3ca !important;
+}
+
+#arena-app .progression-select-wrap select {
+  min-height: 36px;
+  padding: 6px 28px 6px 9px;
+  border: 1px solid #427594 !important;
+  border-radius: 3px !important;
+  background: #102d48 !important;
+  color: white !important;
+}
+
+#arena-app .progression-content {
+  color: var(--circuit-ink);
+}
+
+#arena-app .progression-grid {
+  display: grid;
+  gap: 12px !important;
+}
+
+#arena-app .progress-card {
+  padding: 16px !important;
+  border: 1px solid #315d7a !important;
+  border-radius: 3px !important;
+  background: #102a43 !important;
+  box-shadow: 0 4px 0 #061421, inset 0 1px 0 rgba(184, 225, 247, .08) !important;
+  color: var(--circuit-ink) !important;
+}
+
+#arena-app .progress-card h3,
+#arena-app .progress-card h4 {
+  color: white !important;
+  font-family: var(--game-pixel);
+}
+
+#arena-app .progress-card p,
+#arena-app .muted-copy {
+  color: #b0c5d6 !important;
+  line-height: 1.55;
+}
+
+#arena-app .progress-kicker {
+  color: var(--circuit-sky) !important;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+
+#arena-app .profile-grid {
+  grid-template-columns: minmax(0, 1.12fr) minmax(280px, .88fr) !important;
+  grid-template-areas:
+    "trainer trainer"
+    "rank edit"
+    "stats stats"
+    "favorites history";
+}
+
+#arena-app .trainer-card {
+  grid-area: trainer;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  border-color: #477a91 !important;
+  background: linear-gradient(110deg, #143d50, #102740 65%, #152d40) !important;
+}
+
+#arena-app .trainer-avatar-wrap {
+  width: 88px;
+  height: 88px;
+  border: 2px solid #63b2c7;
+  border-radius: 3px;
+  background: #0a2032;
+  box-shadow: 0 4px 0 #06121e;
+}
+
+#arena-app .trainer-avatar-wrap canvas {
+  width: 76px;
+  height: 76px;
+}
+
+#arena-app .trainer-main h3 {
+  margin: 4px 0;
+  font-size: 23px;
+}
+
+#arena-app .trainer-currency {
+  padding: 10px 14px;
+  border-left: 2px solid #7b673e;
+  color: var(--circuit-gold) !important;
+}
+
+#arena-app .trainer-currency b {
+  font: 700 20px var(--game-pixel);
+}
+
+#arena-app .profile-grid > .progress-card:nth-child(2) {
+  grid-area: edit;
+  border-left: 3px solid var(--circuit-sky) !important;
+}
+
+#arena-app .rank-summary {
+  grid-area: rank;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 9px 13px;
+  border-color: color-mix(in srgb, var(--rank-color) 65%, #315d7a) !important;
+  background: linear-gradient(130deg, #152e42, #10243a) !important;
+}
+
+#arena-app .rank-summary .rank-emblem {
+  width: 56px;
+  height: 56px;
+  border: 1px solid #47728d !important;
+  border-radius: 3px !important;
+  background: #0c243a !important;
+  color: var(--rank-color);
+  filter: drop-shadow(0 2px 0 #030b14);
+}
+
+#arena-app .rank-summary .rank-progress-copy,
+#arena-app .rank-summary .rank-track {
+  grid-column: 1 / -1;
+}
+
+#arena-app .rank-summary h3,
+#arena-app .rank-summary b {
+  color: var(--rank-color) !important;
+}
+
+#arena-app .progress-stat-grid {
+  grid-area: stats;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 7px !important;
+}
+
+#arena-app .progress-stat-card {
+  min-height: 78px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10px 12px !important;
+  border: 1px solid #2d5a77 !important;
+  border-bottom: 3px solid #3d96b2 !important;
+  border-radius: 2px !important;
+  background: #0c2238 !important;
+  box-shadow: none !important;
+}
+
+#arena-app .progress-stat-card b {
+  color: white !important;
+  font: 700 20px/1.1 var(--game-pixel);
+}
+
+#arena-app .progress-stat-card small {
+  margin-top: 6px;
+  color: #9db8ca !important;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: .09em;
+}
+
+#arena-app .favorites-card {
+  grid-area: favorites;
+  border-color: #466f4a !important;
+  background: linear-gradient(130deg, #17382f, #102a34) !important;
+}
+
+#arena-app .history-card {
+  grid-area: history;
+  border-color: #355a78 !important;
+  background: #0d253d !important;
+}
+
+#arena-app .favorite-entry {
+  border: 1px solid #42694a !important;
+  border-radius: 2px !important;
+  background: #102c31 !important;
+  color: #e8f4dc !important;
+}
+
+#arena-app .history-row {
+  grid-template-columns: 76px minmax(0, 1fr) auto auto !important;
+  border-bottom: 1px solid #25435c !important;
+  color: #c4d6e3 !important;
+}
+
+#arena-app .history-result {
+  color: var(--circuit-grass) !important;
+  font-weight: 800;
+}
+
+#arena-app .history-row.loss .history-result {
+  color: var(--circuit-coral) !important;
+}
+
+#arena-app .history-row b {
+  color: var(--circuit-gold) !important;
+}
+
+#arena-app .ranked-grid {
+  grid-template-columns: minmax(0, 1.3fr) minmax(300px, .7fr) !important;
+  grid-template-areas:
+    "hero tuning"
+    "stats stats"
+    "ladder ladder"
+    "history history";
+}
+
+#arena-app .ranked-hero {
+  grid-area: hero;
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 16px;
+  border: 2px solid #92714a !important;
+  background:
+    linear-gradient(125deg, rgba(57, 41, 31, .97), rgba(18, 35, 51, .97)),
+    url("../assets/ui/main-arena.png") center / cover !important;
+}
+
+#arena-app .ranked-hero > .rank-emblem {
+  width: 70px;
+  height: 70px;
+  border: 1px solid #805c3b !important;
+  border-radius: 3px !important;
+  background: #15283b !important;
+  color: var(--rank-color);
+  filter: drop-shadow(0 3px 0 #030b14);
+}
+
+#arena-app .ranked-heading h3 {
+  margin: 3px 0;
+  color: var(--rank-color) !important;
+  font: 700 25px/1.1 var(--game-pixel);
+}
+
+#arena-app .ranked-heading > b {
+  color: var(--circuit-gold);
+  font: 700 28px var(--game-pixel);
+}
+
+#arena-app .ranked-hero .rank-track,
+#arena-app .ranked-hero .rank-track-labels,
+#arena-app .ranked-start,
+#arena-app .ranked-fairness {
+  grid-column: 1 / -1;
+}
+
+#arena-app .rank-track {
+  height: 12px;
+  padding: 2px;
+  border: 1px solid #506e83 !important;
+  border-radius: 1px !important;
+  background: #061827 !important;
+}
+
+#arena-app .rank-track i {
+  background: linear-gradient(90deg, #3887a9, var(--circuit-sky)) !important;
+  box-shadow: 0 0 9px rgba(83, 200, 242, .38);
+}
+
+#arena-app .ranked-hero .rank-track i {
+  background: linear-gradient(90deg, #c28a37, var(--circuit-gold)) !important;
+}
+
+#arena-app .rank-track-labels,
+#arena-app .rank-progress-copy {
+  color: var(--circuit-muted) !important;
+}
+
+#arena-app .ranked-start {
+  min-height: 48px !important;
+  border: 2px solid #d59a49 !important;
+  border-radius: 2px !important;
+  background: #88552a !important;
+  box-shadow: 0 4px 0 #3c281c !important;
+  color: #fff2d6 !important;
+  font: 700 13px var(--game-pixel);
+}
+
+#arena-app .ranked-start:hover:not(:disabled) {
+  background: #a66c30 !important;
+  transform: translateY(-2px);
+}
+
+#arena-app .rank-ladder-card {
+  grid-area: ladder;
+  border-color: #81643d !important;
+}
+
+#arena-app .rank-ladder-row {
+  min-height: 44px;
+  padding: 7px 10px !important;
+  border-bottom: 1px solid #27445d !important;
+  background: #0c2237 !important;
+  color: #d9e8f3 !important;
+}
+
+#arena-app .rank-ladder-row.current {
+  border: 1px solid var(--rank-color) !important;
+  background: #21384a !important;
+  box-shadow: inset 4px 0 0 var(--rank-color);
+}
+
+#arena-app .rank-ladder-row strong {
+  color: var(--circuit-gold) !important;
+}
+
+#arena-app .ranked-grid > .progress-stat-grid {
+  grid-area: stats;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+
+#arena-app .ranked-grid > .history-card {
+  grid-area: history;
+}
+
+#arena-app .collection-summary {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  border: 1px solid #4d8255 !important;
+  border-left: 5px solid var(--circuit-grass) !important;
+  border-radius: 3px !important;
+  background: #12342e !important;
+  color: #dcefd4 !important;
+}
+
+#arena-app .collection-summary > b {
+  color: var(--circuit-grass) !important;
+  font: 700 29px var(--game-pixel);
+}
+
+#arena-app .collection-summary > span {
+  color: #cee3d7 !important;
+}
+
+#arena-app .collection-summary > span:last-child {
+  color: #a9c5b7 !important;
+}
+
+#arena-app .collection-grid {
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)) !important;
+  gap: 10px !important;
+}
+
+#arena-app .collection-card {
+  display: flex;
+  flex-direction: column;
+  padding: 10px !important;
+  border: 1px solid #385b73 !important;
+  border-top: 3px solid var(--rarity-color) !important;
+  border-radius: 3px !important;
+  background: linear-gradient(180deg, #132e47, #0d243a) !important;
+  box-shadow: 0 4px 0 #061320 !important;
+  color: var(--circuit-ink) !important;
+}
+
+#arena-app .collection-card.selected {
+  border-color: var(--circuit-grass) !important;
+  background: linear-gradient(180deg, #183b3a, #10283a) !important;
+  box-shadow: 0 4px 0 #061320, inset 0 0 0 1px rgba(165, 226, 111, .28) !important;
+}
+
+#arena-app .collection-portrait {
+  min-height: 110px;
+  border: 1px solid #294d67 !important;
+  border-radius: 2px !important;
+  background:
+    linear-gradient(180deg, rgba(18, 53, 71, .35), rgba(7, 23, 38, .88)),
+    url("../assets/ui/collection-landscape.png") center 52% / cover !important;
+}
+
+#arena-app .collection-portrait canvas {
+  width: 88px;
+  height: 88px;
+  image-rendering: pixelated;
+}
+
+#arena-app .collection-name {
+  margin-top: 9px;
+  color: white !important;
+  font: 700 15px/1.2 var(--game-pixel);
+}
+
+#arena-app .rarity-label {
+  color: var(--rarity-color) !important;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+
+#arena-app .collection-stats {
+  gap: 4px;
+  margin: 9px 0;
+}
+
+#arena-app .collection-stats span {
+  border-bottom: 1px solid #29455c;
+  color: #a9bfd0 !important;
+}
+
+#arena-app .collection-stats b,
+#arena-app .collection-match-record {
+  color: #e9f2fb !important;
+}
+
+#arena-app .collection-card > button {
+  min-height: 31px;
+  border: 1px solid #39718e !important;
+  border-radius: 2px !important;
+  background: #123752 !important;
+  box-shadow: 0 2px 0 #071625 !important;
+  color: #e7f6ff !important;
+  font-size: 8px;
+  font-weight: 800 !important;
+  letter-spacing: .04em;
+}
+
+#arena-app .collection-card > button:hover:not(:disabled) {
+  border-color: var(--circuit-sky) !important;
+  background: #1b4e6d !important;
+}
+
+#arena-app .collection-card > button.collection-select {
+  border-color: #5c9754 !important;
+  background: #28543a !important;
+}
+
+#arena-app .collection-card > button.collection-upgrade,
+#arena-app .collection-card > button.collection-level {
+  border-color: #8c6b37 !important;
+  background: #574222 !important;
+}
+
+#arena-app .collection-card.locked {
+  filter: saturate(.58);
+}
+
+#arena-app .collection-card.locked .collection-portrait {
+  background: #0b2031 !important;
+}
+
+#arena-app .collection-card.locked .collection-name,
+#arena-app .locked-copy {
+  color: #92a7b6 !important;
+}
+
+#arena-app .collection-load-more {
+  display: block;
+  margin: 16px auto;
+}
+
+#arena-app .chest-intro {
+  margin-bottom: 14px;
+  padding: 14px 17px;
+  border: 1px solid #6c5735 !important;
+  border-left: 5px solid var(--circuit-gold) !important;
+  border-radius: 3px !important;
+  background: linear-gradient(100deg, #302a20, #142a3b) !important;
+  color: var(--circuit-ink) !important;
+}
+
+#arena-app .chest-intro h3,
+#arena-app .chest-open-count b {
+  color: var(--circuit-gold) !important;
+  font-family: var(--game-pixel);
+}
+
+#arena-app .chest-intro p,
+#arena-app .chest-intro small {
+  color: #c4d0d5 !important;
+}
+
+#arena-app .chest-open-count {
+  border-color: #68573c !important;
+}
+
+#arena-app .chest-grid {
+  gap: 12px !important;
+}
+
+#arena-app .chest-card {
+  min-width: 0;
+  padding: 13px !important;
+  border: 1px solid #765d38 !important;
+  border-top: 3px solid #dda94f !important;
+  border-radius: 3px !important;
+  background: linear-gradient(180deg, #1b3444, #102438) !important;
+  box-shadow: 0 5px 0 #06121d !important;
+  color: var(--circuit-ink) !important;
+}
+
+#arena-app .chest-rare {
+  border-color: #4278a0 !important;
+  border-top-color: #54b7e5 !important;
+  background: linear-gradient(180deg, #183a50, #10283d) !important;
+}
+
+#arena-app .chest-legendary {
+  border-color: #7e538d !important;
+  border-top-color: #c284e7 !important;
+  background: linear-gradient(180deg, #35264b, #1c2841) !important;
+}
+
+#arena-app .chest-illustration {
+  min-height: 150px;
+  border: 1px solid #35576b;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #0d2b42, #102538) !important;
+}
+
+#arena-app .chest-price {
+  color: var(--circuit-gold) !important;
+  font: 700 19px var(--game-pixel);
+}
+
+#arena-app .chest-odds {
+  border-color: #2b4a60 !important;
+}
+
+#arena-app .chest-odds span {
+  background: #0d2236 !important;
+  color: #c1d1dc !important;
+}
+
+#arena-app .chest-odds b {
+  color: white !important;
+}
+
+#arena-app .chest-history-card {
+  border-top: 3px solid var(--circuit-gold) !important;
+}
+
+#arena-app .chest-history > div {
+  border-color: #29455c !important;
+  color: #d7e3ec !important;
+}
+
+#arena-app .settings-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+
+#arena-app .settings-card {
+  min-height: 150px;
+  border-top: 2px solid var(--circuit-sky) !important;
+}
+
+#arena-app .settings-card:nth-child(2) {
+  border-top-color: var(--circuit-gold) !important;
+}
+
+#arena-app .settings-card:nth-child(3) {
+  border-top-color: var(--circuit-grass) !important;
+}
+
+#arena-app .settings-note {
+  border-top-color: #b47ce0 !important;
+  background: #172b45 !important;
+}
+
+#arena-app .creator-code-entry input,
+#arena-app .username-form input,
+#arena-app .welcome-form input,
+#arena-app .account-form input,
+#arena-app .friend-add-form input,
+#arena-app .online-code-label input,
+#arena-app .dex-search input,
+#arena-app .online-arena-label select {
+  min-height: 40px;
+  border: 1px solid #426d88 !important;
+  border-radius: 2px !important;
+  background: #091c2e !important;
+  box-shadow: inset 0 2px 0 rgba(2, 10, 18, .45) !important;
+  color: #f0f7ff !important;
+}
+
+#arena-app input::placeholder {
+  color: #7d9bb2;
+}
+
+#arena-app .progress-action,
+#arena-app .settings-action,
+#arena-app .online-action-button,
+#arena-app .friend-add-form button,
+#arena-app .collection-load-more,
+#arena-app #setup-screen:not(.on-main-menu) .pokemon-roster-more,
+#arena-app .move-equip-button {
+  min-height: 38px;
+  padding: 8px 13px !important;
+  border: 1px solid #478caa !important;
+  border-radius: 2px !important;
+  background: #14506b !important;
+  box-shadow: 0 3px 0 #061522 !important;
+  color: #edfbff !important;
+  font-size: 9px;
+  font-weight: 800 !important;
+  letter-spacing: .06em;
+}
+
+#arena-app .progress-action:hover:not(:disabled),
+#arena-app .settings-action:hover:not(:disabled),
+#arena-app .online-action-button:hover:not(:disabled),
+#arena-app .friend-add-form button:hover:not(:disabled),
+#arena-app #setup-screen:not(.on-main-menu) .pokemon-roster-more:hover:not(:disabled),
+#arena-app .move-equip-button:hover:not(:disabled) {
+  background: #1b6c8c !important;
+  transform: translateY(-1px);
+}
+
+#arena-app .progress-action:disabled,
+#arena-app button:disabled {
+  cursor: not-allowed;
+  filter: saturate(.35);
+}
+
+#arena-app .online-screen {
+  width: min(1420px, 100%) !important;
+  margin: 10px auto 22px !important;
+  padding: clamp(15px, 2.3vw, 28px) !important;
+  border: 2px solid #2876a2 !important;
+  border-radius: 4px !important;
+  background:
+    linear-gradient(150deg, rgba(7, 24, 42, .97), rgba(11, 40, 59, .97)),
+    url("../assets/ui/main-arena.png") center / cover !important;
+  box-shadow: 0 7px 0 #030b14 !important;
+  color: var(--circuit-ink) !important;
+}
+
+#arena-app .online-screen-header {
+  align-items: center !important;
+  border-color: #2a5974 !important;
+}
+
+#arena-app .online-screen-kicker,
+#arena-app .online-step {
+  color: var(--circuit-sky) !important;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+#arena-app .online-screen-header h2 {
+  color: white !important;
+  font: 700 clamp(22px, 2.8vw, 32px)/1.1 var(--game-pixel) !important;
+}
+
+#arena-app .online-screen-header p,
+#arena-app .online-account-name,
+#arena-app .online-panel-heading small {
+  color: #a9c1d4 !important;
+}
+
+#arena-app .online-screen-grid {
+  grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr) !important;
+  gap: 12px !important;
+}
+
+#arena-app .online-panel {
+  padding: clamp(13px, 1.8vw, 21px) !important;
+  border: 1px solid #356c8b !important;
+  border-radius: 3px !important;
+  background: #102a43 !important;
+  box-shadow: 0 4px 0 #061522 !important;
+  color: var(--circuit-ink) !important;
+}
+
+#arena-app .online-team-panel {
+  border-top: 3px solid var(--circuit-grass) !important;
+  background: linear-gradient(145deg, #13352f, #102942) !important;
+}
+
+#arena-app .online-room-panel {
+  border-top: 3px solid var(--circuit-sky) !important;
+  background: linear-gradient(145deg, #12344c, #10253c) !important;
+}
+
+#arena-app .online-panel-heading h3,
+#arena-app .online-screen-header h2 {
+  color: white !important;
+}
+
+#arena-app .online-team-slot,
+#arena-app .online-pokemon-choice {
+  border: 1px solid #3a6581 !important;
+  border-radius: 3px !important;
+  background: #0b2238 !important;
+  color: var(--circuit-ink) !important;
+}
+
+#arena-app .online-team-slot b,
+#arena-app .online-team-slot small,
+#arena-app .online-pokemon-choice b,
+#arena-app .online-pokemon-choice small {
+  color: var(--circuit-ink) !important;
+}
+
+#arena-app .online-pokemon-choice.selected {
+  border-color: var(--circuit-grass) !important;
+  background: #1a4538 !important;
+  box-shadow: inset 0 0 0 1px rgba(165, 226, 111, .2);
+}
+
+#arena-app .online-pokemon-choice canvas,
+#arena-app .online-team-slot canvas {
+  image-rendering: pixelated;
+}
+
+#arena-app .online-arena-label,
+#arena-app .online-code-label,
+#arena-app .online-subheading {
+  color: #d8e6f0 !important;
+}
+
+#arena-app .online-code-divider {
+  color: #a9c1d4 !important;
+}
+
+#arena-app .online-tabs {
+  gap: 6px;
+  border-color: #2c536d !important;
+}
+
+#arena-app .online-tab {
+  min-height: 39px;
+  border: 1px solid transparent;
+  border-radius: 2px 2px 0 0;
+  color: #9bb6ca !important;
+}
+
+#arena-app .online-tab.selected {
+  border-color: #4a9ac1 !important;
+  background: #153c56 !important;
+  color: #e8f8ff !important;
+}
+
+#arena-app .online-status,
+#arena-app .team-selection-message,
+#arena-app .online-team-message {
+  color: #a9c1d4 !important;
+}
+
+#arena-app .setup-layout {
+  grid-template-columns: minmax(270px, .78fr) minmax(0, 1.22fr) !important;
+  align-items: start;
+  gap: 15px !important;
+}
+
+#arena-app .setup-heading {
+  padding: 15px;
+  border: 1px solid #315f7d;
+  border-radius: 3px;
+  background: rgba(8, 25, 42, .9);
+  box-shadow: 0 5px 0 #04111d;
+  color: var(--circuit-ink) !important;
+}
+
+#arena-app .setup-heading .eyebrow,
+#arena-app .option-heading b,
+#arena-app .section-title h2 {
+  color: var(--circuit-sky) !important;
+}
+
+#arena-app .setup-heading h1 {
+  color: white !important;
+  font: 700 clamp(27px, 3vw, 40px)/1 var(--game-pixel) !important;
+  text-shadow: 0 3px 0 #061523;
+}
+
+#arena-app .setup-heading h1 em {
+  color: var(--circuit-gold) !important;
+}
+
+#arena-app .setup-heading > p,
+#arena-app .option-heading small,
+#arena-app .section-title small {
+  color: #a7c0d2 !important;
+}
+
+#arena-app .lobby-stage {
+  min-height: 220px;
+  margin: 14px 0;
+  border: 2px solid #4c87a4 !important;
+  border-radius: 3px !important;
+  background:
+    linear-gradient(180deg, rgba(8, 31, 46, .08), rgba(4, 18, 31, .54)),
+    url("../assets/ui/main-arena.png") center 60% / cover !important;
+}
+
+#arena-app .lobby-stage::before {
+  background: linear-gradient(180deg, transparent, rgba(4, 15, 27, .7)) !important;
+}
+
+#arena-app .stage-caption {
+  border: 1px solid #427793;
+  border-radius: 2px;
+  background: rgba(7, 26, 42, .88) !important;
+  color: #dff4ff !important;
+}
+
+#arena-app .lobby-controls {
+  color: #aac4d7 !important;
+}
+
+#arena-app .lobby-controls kbd {
+  border: 1px solid #3d7291 !important;
+  border-radius: 2px !important;
+  background: #102c44 !important;
+  color: var(--circuit-gold) !important;
+}
+
+#arena-app #setup-screen:not(.on-main-menu) .pokemon-detail {
+  border: 1px solid #315a75 !important;
+  border-radius: 3px !important;
+  background: #0d253b !important;
+  box-shadow: inset 0 1px 0 rgba(184, 225, 247, .08) !important;
+  color: var(--circuit-ink) !important;
+}
+
+#arena-app .move-chip,
+#arena-app .detail-stats .stat-item,
+#arena-app .potential-note {
+  border-color: #315a75 !important;
+  background: #0d253b !important;
+  color: #d7e7f2 !important;
+}
+
+#arena-app #setup-screen:not(.on-main-menu) .pokemon-detail .detail-profile strong,
+#arena-app #setup-screen:not(.on-main-menu) .pokemon-detail .stat-item b,
+#arena-app #setup-screen:not(.on-main-menu) .pokemon-detail .move-chip b {
+  color: #f0f7ff !important;
+}
+
+#arena-app #setup-screen:not(.on-main-menu) .pokemon-detail .detail-profile small,
+#arena-app #setup-screen:not(.on-main-menu) .pokemon-detail .stat-item,
+#arena-app #setup-screen:not(.on-main-menu) .pokemon-detail .potential-note,
+#arena-app #setup-screen:not(.on-main-menu) .pokemon-detail .move-chip span {
+  color: #a9c1d4 !important;
+}
+
+#arena-app .setup-card {
+  padding: clamp(14px, 2vw, 22px) !important;
+  border: 2px solid #315e7d !important;
+  border-radius: 3px !important;
+  background: linear-gradient(150deg, rgba(13, 34, 54, .98), rgba(9, 27, 45, .98)) !important;
+  box-shadow: 0 6px 0 #04111d !important;
+  color: var(--circuit-ink) !important;
+}
+
+#arena-app .section-title {
+  border-bottom: 1px solid #2c506a;
+}
+
+#arena-app .section-title > span {
+  color: var(--circuit-gold);
+  font: 700 24px var(--game-pixel);
+}
+
+#arena-app .section-title h2 {
+  color: white !important;
+  font: 700 20px var(--game-pixel);
+}
+
+#arena-app .roster-count {
+  border: 1px solid #3d6c88 !important;
+  border-radius: 2px !important;
+  background: #102e48 !important;
+  color: var(--circuit-sky) !important;
+}
+
+#arena-app #setup-screen:not(.on-main-menu) .dex-trigger {
+  border: 1px solid #3a7492 !important;
+  border-radius: 3px !important;
+  background: linear-gradient(90deg, #123a52, #102740) !important;
+  box-shadow: 0 3px 0 #061421 !important;
+  color: white !important;
+}
+
+#arena-app #setup-screen:not(.on-main-menu) .dex-trigger:hover,
+#arena-app #setup-screen:not(.on-main-menu) .dex-trigger.open {
+  border-color: var(--circuit-sky) !important;
+  background: #17435e !important;
+}
+
+#arena-app #setup-screen:not(.on-main-menu) .dex-trigger-copy small,
+#arena-app #setup-screen:not(.on-main-menu) .dex-trigger-copy strong,
+#arena-app #setup-screen:not(.on-main-menu) .dex-trigger-action {
+  color: var(--circuit-ink) !important;
+}
+
+#arena-app #setup-screen:not(.on-main-menu) .dex-trigger-copy small {
+  color: #a9c1d4 !important;
+}
+
+#arena-app #setup-screen:not(.on-main-menu) .dex-trigger-action {
+  border: 1px solid #376987 !important;
+  border-radius: 2px !important;
+  background: #0c263d !important;
+}
+
+#arena-app #setup-screen:not(.on-main-menu) .dex-trigger-action b,
+#arena-app #setup-screen:not(.on-main-menu) .dex-trigger-mark {
+  color: var(--circuit-sky) !important;
+}
+
+#arena-app .dex-trigger-action {
+  color: var(--circuit-sky) !important;
+}
+
+#arena-app #setup-screen:not(.on-main-menu) .pokemon-picker,
+#arena-app #setup-screen:not(.on-main-menu) .dex-toolbar,
+#arena-app #setup-screen:not(.on-main-menu) .pokemon-roster,
+#arena-app #setup-screen:not(.on-main-menu) .team-selection,
+#arena-app #setup-screen:not(.on-main-menu) .setup-options > section {
+  border: 1px solid #2d5773 !important;
+  border-radius: 3px !important;
+  background: #0d243b !important;
+  box-shadow: none !important;
+  color: var(--circuit-ink) !important;
+}
+
+#arena-app #setup-screen:not(.on-main-menu) .dex-toolbar {
+  border-color: #284a63 !important;
+  background: #102a42 !important;
+}
+
+#arena-app #setup-screen:not(.on-main-menu) .pokemon-roster {
+  border-color: #284a63 !important;
+  background: #0a2035 !important;
+}
+
+#arena-app .dex-search,
+#arena-app .dex-type-filters {
+  border-color: #2b4d65;
+}
+
+#arena-app .dex-filter,
+#arena-app .choice,
+#arena-app .pokemon-choice,
+#arena-app #setup-screen:not(.on-main-menu) .team-selection-slot {
+  border: 1px solid #355e79 !important;
+  border-radius: 3px !important;
+  background: #102c45 !important;
+  box-shadow: 0 3px 0 #061522 !important;
+  color: #dceaf5 !important;
+}
+
+#arena-app .dex-filter.selected,
+#arena-app .choice.selected,
+#arena-app .pokemon-choice.selected,
+#arena-app #setup-screen:not(.on-main-menu) .team-selection-slot.selected {
+  border-color: var(--circuit-grass) !important;
+  background: #1d493c !important;
+  color: white !important;
+}
+
+#arena-app #setup-screen:not(.on-main-menu) .pokemon-choice {
+  border: 1px solid #355e79 !important;
+  border-radius: 3px !important;
+  background: #102c45 !important;
+  box-shadow: 0 3px 0 #061522 !important;
+  color: #edf5ff !important;
+}
+
+#arena-app #setup-screen:not(.on-main-menu) .pokemon-choice:hover:not(.roster-locked) {
+  border-color: var(--circuit-sky) !important;
+  background: #17415c !important;
+}
+
+#arena-app #setup-screen:not(.on-main-menu) .pokemon-choice.selected {
+  border-color: var(--circuit-grass) !important;
+  background: #1d493c !important;
+}
+
+#arena-app #setup-screen:not(.on-main-menu) .pokemon-choice b {
+  color: #edf5ff !important;
+}
+
+#arena-app #setup-screen:not(.on-main-menu) .pokemon-choice small {
+  color: #a9c1d4 !important;
+}
+
+#arena-app #setup-screen:not(.on-main-menu) .pokemon-choice.roster-locked {
+  border-color: #2d465b !important;
+  background: #102033 !important;
+  color: #9ab0c2 !important;
+}
+
+#arena-app #setup-screen:not(.on-main-menu) .pokemon-choice.roster-locked b {
+  color: #b0c1cf !important;
+}
+
+#arena-app #setup-screen:not(.on-main-menu) .pokemon-choice.roster-locked small {
+  color: #8299ac !important;
+}
+
+#arena-app #setup-screen:not(.on-main-menu) .mode-grid .choice b {
+  color: #f0f7ff !important;
+}
+
+#arena-app #setup-screen:not(.on-main-menu) .mode-grid .choice small {
+  color: #b6ccdc !important;
+}
+
+#arena-app #setup-screen:not(.on-main-menu) .mode-grid .choice i {
+  color: var(--circuit-gold) !important;
+}
+
+#arena-app .pokemon-choice.roster-locked {
+  filter: saturate(.4);
+  background: #152338 !important;
+}
+
+#arena-app .pokemon-choice canvas,
+#arena-app .team-selection-slot canvas {
+  image-rendering: pixelated;
+}
+
+#arena-app #setup-screen:not(.on-main-menu) .team-selection-slot.empty {
+  border-style: dashed !important;
+  color: #90a9bc !important;
+}
+
+#arena-app #setup-screen:not(.on-main-menu) .team-selection-slot b,
+#arena-app #setup-screen:not(.on-main-menu) .team-selection-slot > span {
+  color: #edf5ff !important;
+}
+
+#arena-app #setup-screen:not(.on-main-menu) .team-selection-slot > span {
+  color: var(--circuit-gold) !important;
+}
+
+#arena-app #setup-screen:not(.on-main-menu) .team-selection-slot i {
+  color: var(--circuit-coral) !important;
+}
+
+#arena-app .setup-footer {
+  border-top: 1px solid #31536a;
+}
+
+#arena-app .control-summary {
+  color: #a7c0d2;
+}
+
+#arena-app .control-summary b {
+  color: var(--circuit-gold);
+  font: 700 22px var(--game-pixel);
+}
+
+#arena-app .start-button,
+#arena-app .result-actions .start-button,
+#arena-app .welcome-submit {
+  min-height: 46px;
+  border: 2px solid #75b950 !important;
+  border-radius: 2px !important;
+  background: linear-gradient(180deg, #4c9a4f, #286a42) !important;
+  box-shadow: 0 4px 0 #103b2b !important;
+  color: #f3ffe5 !important;
+  font: 700 13px var(--game-pixel);
+}
+
+#arena-app .start-button:hover:not(:disabled) {
+  filter: brightness(1.12);
+  transform: translateY(-2px);
+}
+
+#arena-app .secondary-button {
+  border: 1px solid #47718c !important;
+  border-radius: 2px !important;
+  background: #17364f !important;
+  box-shadow: 0 3px 0 #061522 !important;
+  color: #dcebf6 !important;
+}
+
+#arena-app .legal-note {
+  padding: 14px 0 0;
+  color: #a5bfd2 !important;
+}
+
+#arena-app .legal-note a {
+  color: #d8efff !important;
+}
+
+#arena-app .combat-screen {
+  background: #071a29 !important;
+  color: var(--circuit-ink);
+}
+
+#arena-app .arena-vignette {
+  background: linear-gradient(180deg, rgba(4, 16, 29, .32), transparent 25%, transparent 76%, rgba(4, 16, 29, .4)) !important;
+}
+
+#arena-app .combat-top {
+  border: 2px solid #4287a7 !important;
+  border-radius: 3px !important;
+  background: rgba(7, 23, 39, .94) !important;
+  box-shadow: 0 5px 0 rgba(3, 10, 18, .84), inset 0 1px 0 rgba(166, 225, 248, .16) !important;
+  color: white !important;
+}
+
+#arena-app .fighter-card,
+#arena-app .match-readout,
+#arena-app .score-card {
+  border: 1px solid #2e607c !important;
+  border-radius: 2px !important;
+  background: #0d2a42 !important;
+  color: #f0f7ff !important;
+}
+
+#arena-app .fighter-card {
+  border-left: 3px solid var(--circuit-grass) !important;
+}
+
+#arena-app .fighter-meta strong {
+  color: white !important;
+  font-family: var(--game-pixel);
+}
+
+#arena-app .fighter-meta span,
+#arena-app .match-readout small,
+#arena-app .score-card small,
+#arena-app .score-card span {
+  color: #a8c6d9 !important;
+}
+
+#arena-app .hp-meter b {
+  color: #08243a !important;
+}
+
+#arena-app .fighter-meta span,
+#arena-app .match-readout small,
+#arena-app .score-card small {
+  color: #a8c6d9 !important;
+}
+
+#arena-app .hp-meter {
+  border: 1px solid #528657 !important;
+  border-radius: 2px !important;
+  background: #081b27 !important;
+}
+
+#arena-app .hp-meter i {
+  background: linear-gradient(90deg, #55aa54, #a5e26f) !important;
+}
+
+#arena-app .low-health .hp-meter i {
+  background: linear-gradient(90deg, #c44e49, #ff8175) !important;
+}
+
+#arena-app .shield-meter {
+  border: 1px solid #3c79a5 !important;
+  border-radius: 2px !important;
+  background: #081b27 !important;
+}
+
+#arena-app .shield-meter i {
+  background: #54bff3 !important;
+}
+
+#arena-app .match-readout {
+  border-color: #735d35 !important;
+  background: #202c33 !important;
+}
+
+#arena-app #hud-timer {
+  color: var(--circuit-gold) !important;
+  font: 700 22px/1 var(--game-pixel);
+}
+
+#arena-app .score-card {
+  border-left: 3px solid var(--circuit-sky) !important;
+}
+
+#arena-app .score-card b {
+  color: var(--circuit-sky) !important;
+  font: 700 25px var(--game-pixel);
+}
+
+#arena-app .pause-button {
+  border: 1px solid #6c8ba2 !important;
+  border-radius: 2px !important;
+  background: #183951 !important;
+  box-shadow: 0 3px 0 #061522 !important;
+  color: white !important;
+}
+
+#arena-app .combat-bottom {
+  border: 2px solid #315f7c !important;
+  border-radius: 3px !important;
+  background: rgba(7, 23, 39, .94) !important;
+  box-shadow: 0 5px 0 rgba(3, 10, 18, .8) !important;
+}
+
+#arena-app .combat-tip,
+#arena-app .dash-panel {
+  border: 1px solid #315f7c !important;
+  border-radius: 3px !important;
+  background: rgba(7, 23, 39, .96) !important;
+  box-shadow: 0 4px 0 rgba(3, 10, 18, .8) !important;
+  color: #c8ddeb !important;
+}
+
+#arena-app .combat-tip {
+  color: #a9c3d6 !important;
+}
+
+#arena-app .combat-tip kbd,
+#arena-app .dash-panel kbd {
+  border: 1px solid #3d6d89 !important;
+  border-radius: 2px !important;
+  background: #102d45 !important;
+  color: var(--circuit-gold) !important;
+}
+
+#arena-app .ability-slot b {
+  color: #f0f7ff !important;
+}
+
+#arena-app .ability-slot small {
+  color: #a9c1d4 !important;
+}
+
+#arena-app .ability-slot .slot-key {
+  border: 1px solid #477b99 !important;
+  border-radius: 2px !important;
+  background: #0c283f !important;
+  color: var(--circuit-sky) !important;
+}
+
+#arena-app .ability-slot {
+  border: 1px solid color-mix(in srgb, var(--slot-color) 68%, #294e65) !important;
+  border-radius: 3px !important;
+  background: linear-gradient(180deg, #16364e, #0b2238) !important;
+  box-shadow: 0 3px 0 #040f1b !important;
+  color: white !important;
+}
+
+#arena-app .ability-slot[aria-pressed="true"],
+#arena-app .ability-slot.selected {
+  border-color: var(--circuit-gold) !important;
+  box-shadow: 0 3px 0 #040f1b, inset 0 0 0 1px var(--circuit-gold) !important;
+}
+
+#arena-app .ability-slot .slot-key {
+  color: var(--circuit-sky) !important;
+}
+
+#arena-app .ability-slot .cooldown-mask {
+  background: rgba(3, 12, 22, .76) !important;
+}
+
+#arena-app .dash-panel {
+  border-left: 1px solid #315570 !important;
+  color: #cde0ed !important;
+}
+
+#arena-app .dash-charge {
+  border: 1px solid #598cac !important;
+  border-radius: 1px !important;
+  background: #0d283e !important;
+}
+
+#arena-app .dash-charge i {
+  background: var(--circuit-sky) !important;
+}
+
+#arena-app .combat-notice {
+  border: 1px solid #6096ad;
+  border-radius: 3px;
+  background: rgba(7, 25, 42, .9);
+  color: white;
+  text-shadow: 0 2px 0 #061522;
+}
+
+#arena-app .round-announcement,
+#arena-app .team-switch-card,
+#arena-app .result-card {
+  border: 2px solid #4e8daf !important;
+  border-radius: 4px !important;
+  background: linear-gradient(145deg, rgba(10, 31, 49, .98), rgba(15, 48, 65, .98)) !important;
+  box-shadow: 0 8px 0 rgba(3, 11, 20, .84), inset 0 1px 0 rgba(206, 242, 255, .14) !important;
+  color: var(--circuit-ink) !important;
+}
+
+#arena-app .round-announcement strong {
+  color: var(--circuit-gold) !important;
+  font: 700 clamp(72px, 13vw, 128px)/1 var(--game-pixel);
+  text-shadow: 0 5px 0 #70421f;
+}
+
+#arena-app .team-switch-card h2,
+#arena-app .result-card h2 {
+  color: white !important;
+  font-family: var(--game-pixel);
+}
+
+#arena-app .team-switch-choice {
+  border: 1px solid #3d7493 !important;
+  border-radius: 3px !important;
+  background: #102c45 !important;
+  color: white !important;
+}
+
+#arena-app .team-switch-choice:hover {
+  border-color: var(--circuit-grass) !important;
+  background: #1a4539 !important;
+}
+
+#arena-app .combat-overlay {
+  background: rgba(3, 12, 22, .76) !important;
+}
+
+#arena-app .result-stat {
+  border: 1px solid #315c78 !important;
+  border-radius: 2px !important;
+  background: #0b243a !important;
+  color: #afc8da !important;
+}
+
+#arena-app .result-stat b {
+  color: var(--circuit-gold) !important;
+  font: 700 21px var(--game-pixel);
+}
+
+#arena-app .rank-promotion-card {
+  border: 2px solid var(--rank-color) !important;
+  border-radius: 4px !important;
+  background: linear-gradient(150deg, #172c41, #332b25) !important;
+  box-shadow: 0 0 40px color-mix(in srgb, var(--rank-color) 40%, transparent) !important;
+}
+
+#arena-app .touch-action-button,
+#arena-app .touch-joystick-ring,
+#arena-app .touch-joystick-knob {
+  border-color: #70b6d5 !important;
+  background: rgba(9, 34, 53, .88) !important;
+  color: white !important;
+}
+
+#arena-app .game-dialog::backdrop {
+  background: rgba(2, 10, 20, .82) !important;
+  backdrop-filter: blur(3px);
+}
+
+#arena-app .game-dialog .dialog-card {
+  padding: clamp(20px, 3vw, 34px) !important;
+  border: 2px solid #3e7ea1 !important;
+  border-radius: 4px !important;
+  background:
+    linear-gradient(145deg, #102a43, #0a1c31) !important;
+  box-shadow: 0 8px 0 #020914, inset 0 1px 0 rgba(198, 235, 255, .13) !important;
+  color: var(--circuit-ink) !important;
+}
+
+#arena-app .dialog-card h2,
+#arena-app .dialog-card h3 {
+  color: white !important;
+  font-family: var(--game-pixel);
+}
+
+#arena-app .dialog-kicker {
+  color: var(--circuit-sky) !important;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+
+#arena-app .welcome-copy,
+#arena-app .account-recovery-note {
+  color: #b0c5d6 !important;
+}
+
+#arena-app .starter-choice-fieldset {
+  border: 1px solid #315c78 !important;
+  border-radius: 3px !important;
+  background: #0a2035 !important;
+}
+
+#arena-app .starter-choice-fieldset legend {
+  color: var(--circuit-gold) !important;
+}
+
+#arena-app .starter-choice-grid > label,
+#arena-app .starter-choice {
+  border: 1px solid #315a75 !important;
+  border-radius: 3px !important;
+  background: #112d46 !important;
+  color: #e8f3fb !important;
+}
+
+#arena-app .starter-choice-grid > label:has(input:checked) {
+  border-color: var(--circuit-grass) !important;
+  background: #1b4438 !important;
+}
+
+#arena-app .account-close,
+#arena-app .upgrade-close {
+  border: 1px solid #5485a1 !important;
+  border-radius: 2px !important;
+  background: #17374f !important;
+  color: white !important;
+}
+
+#arena-app .upgrade-dialog-heading,
+#arena-app .move-build-heading {
+  border-bottom: 1px solid #2e5873;
+}
+
+#arena-app .upgrade-pokemon,
+#arena-app .upgrade-potential,
+#arena-app .upgrade-stat-deltas > div,
+#arena-app .move-build-loadout,
+#arena-app .move-picker-panel,
+#arena-app .move-build-details,
+#arena-app .move-build-slot,
+#arena-app .move-option-card,
+#arena-app .move-details-card {
+  border-color: #315d79 !important;
+  border-radius: 3px !important;
+  background: #0d253d !important;
+  color: var(--circuit-ink) !important;
+}
+
+#arena-app .move-option-card.is-selected,
+#arena-app .move-build-slot.is-active {
+  border-color: var(--circuit-sky) !important;
+  background: #143b55 !important;
+}
+
+#arena-app .move-option-card.is-locked {
+  filter: saturate(.45);
+}
+
+#arena-app .move-filter,
+#arena-app .move-type-filter {
+  border: 1px solid #355f79 !important;
+  border-radius: 2px !important;
+  background: #102c44 !important;
+  color: #c5d8e7 !important;
+}
+
+#arena-app .move-filter.is-active,
+#arena-app .move-type-filter.is-active {
+  border-color: var(--circuit-sky) !important;
+  background: #1a4964 !important;
+  color: white !important;
+}
+
+#arena-app .move-build-status,
+#arena-app .move-details-effect,
+#arena-app .move-details-stats > div {
+  border-color: #315773 !important;
+  background: #0b2035 !important;
+  color: #bed0de !important;
+}
+
+#arena-app .pokemon-context-menu {
+  border: 1px solid #4980a0 !important;
+  border-radius: 3px !important;
+  background: #0c233a !important;
+  box-shadow: 0 6px 0 #030b14 !important;
+  color: white !important;
+}
+
+#arena-app .pokemon-context-menu button {
+  border-color: #294e69 !important;
+  background: #102e49 !important;
+  color: #e8f3fb !important;
+}
+
+#arena-app .loading-overlay {
+  background:
+    linear-gradient(180deg, rgba(4, 15, 29, .91), rgba(7, 29, 47, .84)),
+    url("../assets/ui/main-arena.png") center / cover no-repeat !important;
+}
+
+#arena-app .loading-card {
+  border: 2px solid #3d7fa2 !important;
+  border-radius: 4px !important;
+  background: #0b2238 !important;
+  box-shadow: 0 8px 0 #030a13, inset 0 1px 0 rgba(197, 235, 255, .13) !important;
+  color: var(--circuit-ink) !important;
+}
+
+#arena-app .loading-card img {
+  width: min(260px, 70%);
+  max-height: 92px;
+  object-fit: contain;
+}
+
+#arena-app .loading-kicker,
+#arena-app .loading-copy small,
+#arena-app .loading-progress-meta {
+  color: #a9c4d7 !important;
+}
+
+#arena-app .loading-copy strong {
+  color: white !important;
+  font: 700 18px/1.2 var(--game-pixel);
+}
+
+#arena-app .loading-progress {
+  height: 14px;
+  border: 1px solid #4b7f99 !important;
+  border-radius: 2px !important;
+  background: #071a2c !important;
+}
+
+#arena-app .loading-progress-bar {
+  background: repeating-linear-gradient(90deg, #54bde7 0 12px, #8de0f0 12px 16px) !important;
+}
+
+#arena-app .chest-reveal-scene {
+  border: 2px solid #a57c3a !important;
+  border-radius: 4px !important;
+  background: linear-gradient(145deg, #192e43, #0b1d30) !important;
+  box-shadow: 0 8px 0 #030b14 !important;
+  color: var(--circuit-ink) !important;
+}
+
+#arena-app .chest-reveal-scene h2 {
+  color: var(--circuit-gold) !important;
+  font-family: var(--game-pixel);
+}
+
+#arena-app .chest-reward {
+  border: 1px solid var(--rarity-color) !important;
+  border-radius: 3px !important;
+  background: #102942 !important;
+}
+
+#arena-app .chest-reward h3,
+#arena-app .chest-reward b {
+  color: white !important;
+}
+
+#arena-app .chest-reveal-skip,
+#arena-app .chest-reveal-continue {
+  border: 1px solid #477797 !important;
+  border-radius: 2px !important;
+  background: #14344e !important;
+  color: white !important;
+}
+
+#arena-app .chest-reveal-continue {
+  border-color: #66a854 !important;
+  background: #286044 !important;
+  box-shadow: 0 3px 0 #102e26 !important;
+}
+
+@media (max-width: 1050px) {
+  #arena-app .league-home-grid {
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, .8fr);
+  }
+
+  #arena-app .league-home-arena {
+    min-height: 300px;
+  }
+
+  #arena-app .league-roster-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #arena-app .setup-layout {
+    grid-template-columns: minmax(240px, .7fr) minmax(0, 1.3fr) !important;
+  }
+}
+
+@media (max-width: 760px) {
+  #arena-app .league-home-masthead {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  #arena-app .league-home-brand {
+    grid-column: 1 / -1;
+  }
+
+  #arena-app .league-home-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "arena"
+      "ranked"
+      "play"
+      "roster"
+      "utility"
+      "season";
+  }
+
+  #arena-app .league-home-arena {
+    min-height: 300px;
+  }
+
+  #arena-app .league-ranked-board {
+    min-height: 270px;
+  }
+
+  #arena-app .league-roster-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #arena-app .league-season-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #arena-app .league-local-save {
+    min-height: 37px;
+    grid-column: 1 / -1;
+  }
+
+  #arena-app .setup-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  #arena-app .setup-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(130px, .7fr);
+    align-items: center;
+  }
+
+  #arena-app .setup-heading .eyebrow,
+  #arena-app .setup-heading h1,
+  #arena-app .setup-heading > p,
+  #arena-app .lobby-controls,
+  #arena-app .pokemon-detail {
+    grid-column: 1 / -1;
+  }
+
+  #arena-app .lobby-stage {
+    min-height: 180px;
+  }
+
+  #arena-app .profile-grid,
+  #arena-app .ranked-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-areas: none;
+  }
+
+  #arena-app .profile-grid > *,
+  #arena-app .ranked-grid > * {
+    grid-area: auto !important;
+  }
+
+  #arena-app .profile-grid .progress-stat-grid,
+  #arena-app .ranked-grid .progress-stat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #arena-app .progress-stat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #arena-app .collection-grid {
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)) !important;
+  }
+
+  #arena-app .online-screen-grid,
+  #arena-app .online-friends-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+@media (max-width: 520px) {
+  #arena-app .league-home-masthead {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #arena-app .league-home-brand {
+    grid-column: auto;
+  }
+
+  #arena-app .league-home-brand img {
+    width: 164px;
+  }
+
+  #arena-app .league-home-brand {
+    flex-wrap: wrap;
+  }
+
+  #arena-app .league-home-brand .league-home-status {
+    margin-left: auto;
+  }
+
+  #arena-app .league-home-trainer,
+  #arena-app .league-home-wallet {
+    width: 100%;
+  }
+
+  #arena-app .league-home-arena {
+    min-height: 286px;
+    background-position: 54% center;
+  }
+
+  #arena-app .league-arena-copy {
+    top: 18px;
+    left: 15px;
+    width: 55%;
+  }
+
+  #arena-app .league-arena-copy h1 {
+    font-size: clamp(27px, 8vw, 37px);
+  }
+
+  #arena-app .league-arena-copy p {
+    max-width: 190px;
+    font-size: 10px;
+  }
+
+  #arena-app .league-active-pokemon {
+    right: 3%;
+    bottom: 14%;
+    width: 102px;
+    padding: 5px;
+  }
+
+  #arena-app .league-active-pokemon canvas {
+    width: 74px;
+    height: 74px;
+  }
+
+  #arena-app .league-active-pokemon strong {
+    font-size: 11px;
+  }
+
+  #arena-app .league-mode-buttons {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #arena-app .league-roster-list {
+    gap: 5px;
+  }
+
+  #arena-app .league-roster-pokemon {
+    gap: 4px;
+    padding: 4px;
+  }
+
+  #arena-app .league-roster-pokemon canvas {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+  }
+
+  #arena-app .league-utility-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #arena-app .league-season-strip > span {
+    padding: 6px 8px;
+  }
+
+  #arena-app .league-season-strip strong {
+    font-size: 9px;
+  }
+
+  #arena-app .online-screen-header {
+    align-items: flex-start !important;
+    flex-direction: column;
+  }
+
+  #arena-app .online-header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  #arena-app .chest-grid,
+  #arena-app .settings-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  #arena-app .collection-summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  #arena-app .collection-summary > span:last-child {
+    grid-column: 1 / -1;
+  }
+
+  #arena-app .trainer-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  #arena-app .trainer-currency {
+    grid-column: 1 / -1;
+    border-top: 1px solid #486274;
+    border-left: 0;
+  }
+
+  #arena-app .combat-tip {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #arena-app.league-circuit-ui *,
+  #arena-app.league-circuit-ui *::before,
+  #arena-app.league-circuit-ui *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}

@@ -1,0 +1,426 @@
+#arena-app #loading-overlay.loading-overlay {
+  position: fixed;
+  z-index: 9999;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: #fff;
+  background: #081522 url("../assets/ui/main-arena.png") center 52% / cover no-repeat;
+  opacity: 0;
+  transition: opacity .32s ease;
+}
+
+#arena-app #loading-overlay.loading-overlay::backdrop {
+  background: transparent;
+}
+
+#arena-app #loading-overlay.loading-overlay:not([open]) {
+  display: none !important;
+}
+
+#arena-app #loading-overlay.loading-overlay[hidden] {
+  display: none !important;
+}
+
+#arena-app #loading-overlay.loading-overlay::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 74% 40%, rgba(67, 196, 241, .14), transparent 38%),
+    linear-gradient(90deg, rgba(4, 12, 21, .94) 0%, rgba(4, 14, 24, .79) 37%, rgba(4, 14, 24, .28) 74%, rgba(4, 14, 24, .12) 100%),
+    linear-gradient(0deg, rgba(4, 12, 21, .92) 0%, transparent 62%);
+  content: "";
+  pointer-events: none;
+}
+
+#arena-app #loading-overlay.loading-overlay::after {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  height: auto;
+  background-image:
+    linear-gradient(rgba(199, 236, 255, .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(199, 236, 255, .035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  content: "";
+  opacity: .38;
+  pointer-events: none;
+}
+
+#arena-app #loading-overlay.loading-overlay.is-visible {
+  opacity: 1;
+}
+
+#arena-app #loading-overlay.loading-overlay.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#arena-app #loading-overlay .loading-screen {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  flex-direction: column;
+  justify-content: space-between;
+  padding:
+    max(28px, env(safe-area-inset-top))
+    max(32px, env(safe-area-inset-right))
+    max(26px, env(safe-area-inset-bottom))
+    max(32px, env(safe-area-inset-left));
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity .36s ease .04s, transform .36s ease .04s;
+}
+
+#arena-app #loading-overlay.is-visible .loading-screen {
+  opacity: 1;
+  transform: none;
+}
+
+#arena-app #loading-overlay .loading-screen-header,
+#arena-app #loading-overlay .loading-screen-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+#arena-app #loading-overlay .loading-screen-header {
+  min-height: 56px;
+}
+
+#arena-app #loading-overlay .loading-screen-logo {
+  display: block;
+  width: clamp(150px, 17vw, 228px);
+  max-height: 62px;
+  margin: 0;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 5px 16px rgba(0, 0, 0, .45));
+}
+
+#arena-app #loading-overlay .loading-screen-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 15px;
+  border: 1px solid rgba(190, 225, 255, .26);
+  border-radius: 999px;
+  background: rgba(5, 17, 29, .42);
+  color: #e4f2ff;
+  font: 700 9px var(--pixel, "Courier New", monospace);
+  letter-spacing: .12em;
+  backdrop-filter: blur(12px);
+}
+
+#arena-app #loading-overlay .loading-screen-status i,
+#arena-app #loading-overlay .loading-screen-eyebrow span {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #66e4ce;
+  box-shadow: 0 0 0 4px rgba(102, 228, 206, .13), 0 0 16px rgba(102, 228, 206, .85);
+  animation: loading-screen-pulse 1.8s ease-in-out infinite;
+}
+
+#arena-app #loading-overlay .loading-screen-main {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  align-items: center;
+  padding: clamp(36px, 7vh, 82px) 0;
+}
+
+#arena-app #loading-overlay .loading-screen-copy {
+  position: relative;
+  z-index: 2;
+  width: min(620px, 58%);
+}
+
+#arena-app #loading-overlay .loading-screen-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 22px;
+  color: #a7eaf0;
+  font: 700 10px var(--pixel, "Courier New", monospace);
+  letter-spacing: .16em;
+}
+
+#arena-app #loading-overlay .loading-screen-eyebrow span {
+  width: 7px;
+  height: 7px;
+}
+
+#arena-app #loading-overlay .loading-screen-copy h1 {
+  max-width: 640px;
+  margin: 0;
+  color: #fff;
+  font: 700 clamp(25px, 4vw, 54px)/1.22 var(--pixel, "Courier New", monospace);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, .5);
+}
+
+#arena-app #loading-overlay .loading-screen-description {
+  max-width: 445px;
+  margin: 20px 0 0;
+  color: rgba(230, 241, 252, .83);
+  font: 400 clamp(13px, 1.15vw, 16px)/1.7 var(--sans, "Segoe UI", sans-serif);
+}
+
+#arena-app #loading-overlay .loading-screen-emblem {
+  position: absolute;
+  top: 50%;
+  right: clamp(28px, 10vw, 148px);
+  display: grid;
+  width: clamp(190px, 29vw, 390px);
+  aspect-ratio: 1;
+  place-items: center;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+#arena-app #loading-overlay .loading-screen-orbit {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(173, 228, 255, .26);
+  border-radius: 50%;
+  box-shadow: inset 0 0 34px rgba(74, 199, 243, .08), 0 0 36px rgba(73, 176, 227, .09);
+  animation: loading-screen-orbit 14s linear infinite;
+}
+
+#arena-app #loading-overlay .loading-screen-orbit-two {
+  inset: 12%;
+  border-color: rgba(173, 228, 255, .19);
+  animation-direction: reverse;
+  animation-duration: 19s;
+}
+
+#arena-app #loading-overlay .loading-screen-orbit-three {
+  inset: 26%;
+  border-style: dashed;
+  border-color: rgba(173, 228, 255, .16);
+  animation-duration: 28s;
+}
+
+#arena-app #loading-overlay .loading-screen-emblem-core {
+  width: 22%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(207, 245, 255, .7);
+  border-radius: 50%;
+  background: radial-gradient(circle, #d6ffff 0 4%, #73e5e9 18%, rgba(54, 158, 206, .42) 48%, rgba(17, 57, 91, .08) 72%);
+  box-shadow: 0 0 26px rgba(114, 231, 245, .55), 0 0 90px rgba(67, 174, 231, .32);
+  animation: loading-screen-core 2.8s ease-in-out infinite;
+}
+
+#arena-app #loading-overlay .loading-progress-wrap {
+  width: min(640px, 58%);
+  margin: 0;
+}
+
+#arena-app #loading-overlay .loading-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 13px;
+  color: rgba(219, 236, 248, .78);
+  font: 700 9px var(--pixel, "Courier New", monospace);
+  letter-spacing: .12em;
+}
+
+#arena-app #loading-overlay .loading-progress-meta b {
+  color: #fff;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+#arena-app #loading-overlay .loading-progress {
+  position: relative;
+  height: 8px;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid rgba(210, 238, 255, .38);
+  border-radius: 99px;
+  background: rgba(5, 15, 26, .68);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .24);
+}
+
+#arena-app #loading-overlay .loading-progress-bar {
+  position: relative;
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #70e7d2, #5fc4ee 55%, #c3f4fb);
+  box-shadow: 0 0 18px rgba(89, 222, 231, .65);
+  transition: width .22s ease-out;
+}
+
+#arena-app #loading-overlay.is-indeterminate .loading-progress-bar {
+  width: 34%;
+  animation: loading-screen-sweep 1.2s ease-in-out infinite;
+}
+
+#arena-app #loading-overlay .loading-screen-footer-note {
+  display: flex;
+  max-width: 390px;
+  align-items: center;
+  gap: 12px;
+  color: rgba(226, 238, 248, .72);
+}
+
+#arena-app #loading-overlay .loading-screen-footer-icon {
+  color: #8be4dd;
+  font-size: 18px;
+  text-shadow: 0 0 14px rgba(113, 226, 223, .65);
+}
+
+#arena-app #loading-overlay .loading-screen-footer-note p {
+  margin: 0;
+  font: 700 8px/1.7 var(--pixel, "Courier New", monospace);
+  letter-spacing: .06em;
+}
+
+#arena-app #loading-overlay .loading-screen-footer-note p span {
+  color: #86e5e0;
+}
+
+@keyframes loading-screen-pulse {
+  50% { opacity: .45; transform: scale(.8); }
+}
+
+@keyframes loading-screen-orbit {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes loading-screen-core {
+  50% { transform: scale(.82); opacity: .72; }
+}
+
+@keyframes loading-screen-sweep {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(320%); }
+}
+
+@media (max-width: 700px) {
+  #arena-app #loading-overlay .loading-screen {
+    padding:
+      max(20px, env(safe-area-inset-top))
+      max(20px, env(safe-area-inset-right))
+      max(20px, env(safe-area-inset-bottom))
+      max(20px, env(safe-area-inset-left));
+  }
+
+  #arena-app #loading-overlay .loading-screen-header {
+    gap: 12px;
+  }
+
+  #arena-app #loading-overlay .loading-screen-status {
+    padding: 9px 11px;
+    font-size: 7px;
+  }
+
+  #arena-app #loading-overlay .loading-screen-main {
+    align-items: center;
+    padding: 40px 0;
+  }
+
+  #arena-app #loading-overlay .loading-screen-copy {
+    width: min(100%, 510px);
+  }
+
+  #arena-app #loading-overlay .loading-screen-copy h1 {
+    max-width: 500px;
+    font-size: clamp(25px, 7.5vw, 42px);
+  }
+
+  #arena-app #loading-overlay .loading-screen-emblem {
+    top: auto;
+    right: -54px;
+    bottom: 1%;
+    width: min(48vw, 230px);
+    opacity: .46;
+    transform: none;
+  }
+
+  #arena-app #loading-overlay .loading-screen-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  #arena-app #loading-overlay .loading-progress-wrap {
+    width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  #arena-app #loading-overlay .loading-screen-logo {
+    width: 130px;
+  }
+
+  #arena-app #loading-overlay .loading-screen-status {
+    gap: 7px;
+    padding: 8px;
+    font-size: 6px;
+    letter-spacing: .08em;
+  }
+
+  #arena-app #loading-overlay .loading-screen-description {
+    max-width: 320px;
+    font-size: 12px;
+  }
+
+  #arena-app #loading-overlay .loading-screen-footer-note p {
+    font-size: 7px;
+  }
+}
+
+@media (max-height: 560px) and (min-width: 701px) {
+  #arena-app #loading-overlay .loading-screen {
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  #arena-app #loading-overlay .loading-screen-main {
+    padding: 18px 0;
+  }
+
+  #arena-app #loading-overlay .loading-screen-eyebrow {
+    margin-bottom: 12px;
+  }
+
+  #arena-app #loading-overlay .loading-screen-description {
+    margin-top: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #arena-app #loading-overlay *,
+  #arena-app #loading-overlay *::before,
+  #arena-app #loading-overlay *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}

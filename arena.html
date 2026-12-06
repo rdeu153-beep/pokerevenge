@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#398fe0">
+  <meta name="description" content="PokéRevenge: arena Pokémon offline y PvP amistoso online con salas privadas.">
+  <title>PokéRevenge - arena de pokemons</title>
+  <link rel="stylesheet" href="css/arena.css?v=pixel-expedition-2">
+  <link rel="stylesheet" href="css/pixel-expedition.css?v=blue-menus-2">
+  <link rel="stylesheet" href="css/game-ui-system.css?v=trainer-skin-required-1">
+  <link rel="stylesheet" href="css/pokedex-center.css?v=pokedex-room-7">
+  <link rel="stylesheet" href="css/loading-screen.css?v=fullscreen-1">
+  <link rel="preload" as="image" href="assets/onboarding/lab-background.png">
+  <link rel="preload" as="image" href="assets/ui/main-arena.png">
+</head>
+<body>
+  <main id="arena-app" class="pixel-adventure-ui">
+    <section id="setup-screen" class="setup-screen" inert>
+      <header class="lobby-topbar pixel-topbar">
+        <div class="lobby-brand">
+          <img src="assets/ui/pokerevenge-logo.png" alt="PokéRevenge">
+          <span><small>AVENTURA DE COMBATE</small><strong>BASE DE ENTRENADORES</strong></span>
+        </div>
+        <div class="offline-pill"><i></i> ARENA ABIERTA</div>
+      </header>
+      <nav id="progression-quicknav" class="progression-quicknav pixel-quicknav" aria-label="Progreso del jugador" hidden>
+        <span id="quick-profile-summary" class="quick-profile-summary"></span>
+        <button id="account-button" type="button">VINCULAR CUENTA</button>
+        <button id="progression-menu-toggle" type="button" data-progress-page="home">VOLVER AL CAMPO <span aria-hidden="true">⌂</span></button>
+      </nav>
+      <p id="progression-startup-error" class="progression-alert startup-alert" role="alert" hidden></p>
+      <div class="setup-layout">
+        <section id="practice-world" class="practice-world" aria-label="Centro de práctica explorable" hidden>
+          <header class="practice-world-header">
+            <div class="practice-world-brand"><small>BASE DE ENTRENADORES</small><h1>Centro de práctica</h1></div>
+            <p id="practice-world-status" role="status" aria-live="polite">Muévete con WASD o las flechas. Acércate a una sala y pulsa E.</p>
+            <button id="practice-world-exit" class="practice-world-exit" type="button">SALIR AL MAPA</button>
+          </header>
+          <h2 id="setup-title" class="visually-hidden">Preparación del combate</h2>
+          <p id="setup-subtitle" class="visually-hidden">Elige tu Pokémon, modo, dificultad y terreno antes de luchar.</p>
+          <div id="practice-map" class="practice-map" role="group" aria-label="Edificio interactivo del centro de práctica">
+            <img class="practice-map-art" src="assets/ui/practice-building-map.png?v=building-2" alt="Centro Pokémon de práctica con suelo de madera, alfombra de combate, terminales y salas de servicio">
+            <button class="practice-map-zone zone-training" type="button" data-practice-zone="training" data-label="Entrenamiento" aria-label="Ir a la sala de entrenamiento"></button>
+            <button class="practice-map-zone zone-arena" type="button" data-practice-zone="arena" data-label="Arena" aria-label="Ir a la arena"></button>
+            <button class="practice-map-zone zone-board" type="button" data-practice-zone="board" data-label="Ranked" aria-label="Ir al tablón Ranked"></button>
+            <button class="practice-map-zone zone-healing" type="button" data-practice-zone="healing" data-label="Equipo" aria-label="Ir a la sala de curación"></button>
+            <button class="practice-map-zone zone-pc" type="button" data-practice-zone="pc" data-label="Pokédex" aria-label="Ir al ordenador de la Pokédex"></button>
+            <button class="practice-map-zone zone-trainer" type="button" data-practice-zone="trainer" data-label="Preparación" aria-label="Ir a la sala de preparación"></button>
+            <canvas id="selection-preview" tabindex="-1" aria-label="Tu entrenador explorando el Centro de práctica"></canvas>
+            <div id="practice-interaction-prompt" class="practice-interaction-prompt" aria-hidden="true" hidden><kbd>E</kbd><span></span></div>
+          </div>
+          <footer class="practice-world-controls"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> MOVER</span><span><kbd>E</kbd> INTERACTUAR</span><span><kbd>ESC</kbd> VOLVER</span></footer>
+        </section>
+        <section id="practice-terminal" class="practice-terminal" aria-label="Pantalla del ordenador" hidden>
+          <div class="practice-terminal-shell">
+            <div class="practice-terminal-screen">
+              <header class="practice-terminal-header">
+                <div><small>TERMINAL DEL CENTRO</small><h2 id="practice-terminal-title"></h2></div>
+                <button id="practice-terminal-close" type="button" aria-label="Cerrar pantalla y volver al edificio">VOLVER <kbd>ESC</kbd></button>
+              </header>
+              <p id="practice-terminal-message" class="practice-terminal-message" role="status" aria-live="polite"></p>
+              <div class="practice-terminal-content">
+                <section class="setup-card" aria-label="Configuración del combate">
+                  <div class="practice-terminal-pokemon">
+                    <div class="section-title"><span>01</span><div><h2>Pokédex</h2><small>Explora a los luchadores de la arena</small></div><b id="roster-count" class="roster-count">8/8</b></div>
+                    <button id="pokemon-picker-toggle" class="dex-trigger" type="button" aria-expanded="false" aria-controls="pokemon-picker">
+                      <span class="dex-trigger-mark" aria-hidden="true">◆</span>
+                      <span class="dex-trigger-copy"><small id="dex-selected-label">POKÉMON ELEGIDO</small><strong id="dex-selected-name">Pikachu</strong></span>
+                      <canvas id="dex-selected-sprite" class="dex-selected-sprite" width="64" height="64" data-pokemon="pikachu" aria-hidden="true"></canvas>
+                      <span class="dex-trigger-action">ABRIR POKÉDEX <b aria-hidden="true">▾</b></span>
+                    </button>
+                    <div id="pokemon-picker" class="pokemon-picker hidden" hidden>
+                      <div class="dex-toolbar">
+                        <label class="dex-search"><span>BUSCAR POR NOMBRE</span><input id="pokemon-search" type="search" autocomplete="off" placeholder="Ej. Pikachu" aria-label="Buscar Pokémon por nombre"></label>
+                        <div id="pokemon-type-filters" class="dex-type-filters" role="group" aria-label="Filtrar Pokémon por tipo"></div>
+                      </div>
+                      <div id="pokemon-roster" class="pokemon-roster" role="group" aria-label="Pokémon disponibles"></div>
+                      <button id="pokemon-roster-more" class="pokemon-roster-more" type="button" hidden></button>
+                      <p id="pokemon-empty" class="dex-empty hidden" hidden>No hay Pokémon que coincidan con la búsqueda.</p>
+                    </div>
+                    <section id="team-selection" class="team-selection hidden" aria-label="Equipo de combate" hidden>
+                      <div class="team-selection-heading"><b>EQUIPO DE 3</b><small>Elige quién luchará después de cada derrota</small></div>
+                      <div id="team-selection-slots" class="team-selection-slots"></div>
+                      <small id="team-selection-message" class="team-selection-message" aria-live="polite"></small>
+                    </section>
+                    <div id="pokemon-detail" class="pokemon-detail"></div>
+                  </div>
+                  <div class="setup-options">
+                    <section data-practice-panel="modes">
+                      <div class="option-heading"><b>ELIGE EL DESAFÍO</b><small>Sin conexión · solo tú y los bots</small></div>
+                      <div class="option-grid mode-grid">
+                        <button class="choice selected" data-mode="duel"><b>Duelo</b><small>EQUIPOS · 3 VS 3</small><i>03</i></button>
+                        <button class="choice" data-mode="training"><b>Entrenamiento</b><small>DUMMY + DAÑO</small><i>∞</i></button>
+                        <button class="choice" data-mode="brawl"><b>Todos contra todos</b><small>4 RIVALES</small><i>04</i></button>
+                      </div>
+                    </section>
+                    <section data-practice-panel="difficulty">
+                      <div class="option-heading"><b>DIFICULTAD</b><small>La IA cambia su ritmo y agresividad</small></div>
+                      <div class="option-grid compact-grid difficulty-grid">
+                        <button class="choice" data-difficulty="normal">Normal</button>
+                        <button class="choice selected" data-difficulty="easy">Fácil</button>
+                        <button class="choice" data-difficulty="hard">Difícil</button>
+                      </div>
+                    </section>
+                    <section data-practice-panel="terrain">
+                      <div class="option-heading"><b>TERRENO</b><small>Cambia el escenario y sus colores</small></div>
+                      <div class="option-grid compact-grid arena-grid">
+                        <button class="choice" data-arena="forest">Bosque</button>
+                        <button class="choice" data-arena="volcano">Volcán</button>
+                        <button class="choice" data-arena="cave">Cueva</button>
+                        <button class="choice" data-arena="beach">Playa</button>
+                        <button class="choice selected" data-arena="ruins">Ruinas</button>
+                      </div>
+                    </section>
+                    <div class="setup-footer" data-practice-panel="start">
+                      <div class="control-summary"><b>01</b><span>GOLPE BÁSICO</span><small>Recarga: 0,4 s</small></div>
+                      <button id="start-match" class="start-button" disabled><span>¡A LUCHAR!</span><b>→</b></button>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <section id="progression-screen" class="progression-screen" aria-labelledby="progression-title" hidden>
+        <div class="practice-terminal-shell progression-terminal-shell">
+          <div class="practice-terminal-screen progression-terminal-screen">
+            <header class="progression-screen-header pixel-page-top">
+              <div class="progression-nav-controls">
+                <button id="progression-back" class="secondary-button" type="button">← VOLVER A LA ARENA</button>
+                <label class="progression-select-wrap" for="progression-page-select">
+                  <span>IR A</span>
+                  <select id="progression-page-select" aria-label="Ir a sección">
+                    <option value="home">Menú principal</option>
+                    <option value="ranked">Ranked</option>
+                    <option value="collection">Colección Pokémon</option>
+                    <option value="chests">Cofres</option>
+                    <option value="profile">Perfil</option>
+                    <option value="settings">Ajustes</option>
+                  </select>
+                </label>
+              </div>
+              <div class="progression-heading-copy"><h2 id="progression-title">MENÚ PRINCIPAL</h2><p id="progression-subtitle"></p></div>
+            </header>
+            <p id="progression-alert" class="progression-alert" role="status" aria-live="polite" hidden></p>
+            <div id="progression-content" class="progression-content"></div>
+          </div>
+        </div>
+      </section>
+      <section id="online-screen" class="online-screen hidden" aria-labelledby="online-screen-title">
+        <header class="online-screen-header pixel-online-header">
+          <div>
+            <small class="online-screen-kicker">CENTRO DE COMBATE · PARTIDAS AMISTOSAS</small>
+            <h2 id="online-screen-title">CENTRO ONLINE</h2>
+            <p>Prepara tu equipo, comparte un código y gestiona tus amistades.</p>
+          </div>
+          <div class="online-header-actions">
+            <span id="online-account-name" class="online-account-name">SIN CUENTA</span>
+            <button id="online-back-to-menu" class="secondary-button" type="button">← MENÚ PRINCIPAL</button>
+          </div>
+        </header>
+        <nav class="online-tabs" aria-label="Secciones online">
+          <button class="online-tab selected" type="button" data-online-tab="room" aria-selected="true">CREAR O UNIRSE A SALA</button>
+          <button class="online-tab" type="button" data-online-tab="friends" aria-selected="false">AMIGOS <span id="friend-requests-count">0</span></button>
+        </nav>
+        <div id="online-room-view" class="online-screen-grid">
+          <section class="online-panel online-team-panel" aria-labelledby="online-team-title">
+            <div class="online-panel-heading">
+              <span class="online-step">01 · EQUIPO</span>
+              <h3 id="online-team-title">ELIGE TUS POKÉMON</h3>
+              <small>Tres Pokémon desbloqueados. Puedes cambiar el equipo antes de iniciar la sala.</small>
+            </div>
+            <div id="online-team-slots" class="online-team-slots"></div>
+            <p id="online-team-message" class="online-team-message" aria-live="polite"></p>
+            <div id="online-pokemon-roster" class="online-pokemon-roster" role="group" aria-label="Pokémon disponibles para PvP online"></div>
+          </section>
+          <section class="online-panel online-room-panel" aria-labelledby="online-room-title">
+            <div class="online-panel-heading">
+              <span class="online-step">02 · CONEXIÓN</span>
+              <h3 id="online-room-title">JUEGA CON UN AMIGO</h3>
+              <small>Combate amistoso privado · sin bots · no afecta a Ranked.</small>
+            </div>
+            <label class="online-arena-label" for="online-arena-select">ELIGE EL MAPA
+              <select id="online-arena-select" aria-label="Mapa para PvP online">
+                <option value="forest">Bosque</option>
+                <option value="volcano">Volcán</option>
+                <option value="cave">Cueva</option>
+                <option value="beach">Playa</option>
+                <option value="ruins">Ruinas</option>
+              </select>
+            </label>
+            <button id="online-create" class="online-action-button" type="button">CREAR SALA <span>→</span></button>
+            <div class="online-code-divider"><span>O ÚNETE CON UN CÓDIGO</span></div>
+            <label class="online-code-label" for="online-room-code">CÓDIGO DE SALA
+              <input id="online-room-code" type="text" inputmode="text" autocomplete="off" maxlength="8" placeholder="ABCDEFGH" aria-label="Código de sala de tu amigo">
+            </label>
+            <button id="online-join" class="secondary-button online-join-button" type="button">UNIRSE A SALA</button>
+            <p id="online-status" class="online-status" role="status" aria-live="polite">Selecciona tres Pokémon para crear o unirte a una sala.</p>
+            <button id="online-copy-code" class="online-copy-code" type="button" hidden>COPIAR CÓDIGO</button>
+          </section>
+        </div>
+        <section id="online-friends-view" class="online-friends-view hidden" aria-label="Amistades y solicitudes" hidden>
+          <section class="online-panel friend-search-panel">
+            <div class="online-panel-heading">
+              <span class="online-step">01 · ENTRENADORES</span>
+              <h3>AÑADIR AMIGO</h3>
+              <small>Busca por el nombre exacto de entrenador.</small>
+            </div>
+            <form id="friend-add-form" class="friend-add-form">
+              <label for="friend-username">NOMBRE DE ENTRENADOR</label>
+              <div><input id="friend-username" name="username" minlength="3" maxlength="15" autocomplete="off" placeholder="Ej. Entrenador" required><button type="submit">ENVIAR SOLICITUD</button></div>
+            </form>
+            <p id="friend-status" class="online-status" role="status" aria-live="polite">Inicia sesión para añadir amigos y ver tus solicitudes.</p>
+          </section>
+          <div class="online-friends-grid">
+            <section class="online-panel">
+              <div class="online-panel-heading">
+                <span class="online-step">02 · CONTACTOS</span>
+                <h3>TUS AMIGOS</h3>
+              </div>
+              <div id="online-friends-list" class="online-social-list" aria-live="polite"></div>
+            </section>
+            <section class="online-panel">
+              <div class="online-panel-heading">
+                <span class="online-step">03 · PENDIENTES</span>
+                <h3>SOLICITUDES DE AMISTAD</h3>
+              </div>
+              <div id="friend-requests-list" class="online-social-list" aria-live="polite"></div>
+              <h4 class="online-subheading">SOLICITUDES ENVIADAS</h4>
+              <div id="outgoing-friend-requests" class="online-social-list" aria-live="polite"></div>
+            </section>
+          </div>
+        </section>
+      </section>
+      <footer class="legal-note">
+        <span>FAN GAME · SIN FINES COMERCIALES</span>
+        <a href="assets/pmdcollab/ATTRIBUTION.txt" target="_blank" rel="noopener noreferrer">Créditos de Pokémon y sprites</a>
+        <a href="https://opengameart.org/content/stadium-background-16-bit" target="_blank" rel="noopener noreferrer">Estadio pixel 16-bit · bcsilva</a>
+        <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">Licencia CC BY 3.0</a>
+      </footer>
+    </section>
+
+    <section id="combat-screen" class="combat-screen hidden" aria-label="Arena de combate">
+      <canvas id="arena-canvas" aria-label="Campo de combate. WASD mueve y orienta al Pokémon; el dash con espacio va hacia el cursor. Los ataques priorizan automáticamente al rival más cercano."></canvas>
+      <div class="arena-vignette" aria-hidden="true"></div>
+      <header class="combat-top">
+        <div class="fighter-card">
+          <canvas id="hud-portrait" class="fighter-portrait" width="64" height="64" aria-hidden="true"></canvas>
+          <div class="fighter-meta"><strong id="hud-name">Pikachu</strong><span id="hud-type">ELÉCTRICO</span></div>
+          <div class="hp-meter"><i id="hud-hp-bar"></i><b id="hud-hp-text">100 / 100</b></div>
+          <div class="shield-meter"><i id="hud-shield-bar"></i></div>
+        </div>
+        <div class="match-readout"><span id="hud-arena">BOSQUE</span><b id="hud-timer">00:00</b><small id="hud-mode">DUELO · NORMAL</small><small id="hud-round" class="round-score" hidden></small><small id="team-status" class="team-status" hidden></small></div>
+        <div class="score-card"><small id="score-label">ELIMINACIONES</small><b id="hud-kills">0</b><span id="hud-enemies">1 rival en pie</span></div>
+        <button id="pause-button" class="pause-button" title="Pausa (Esc)">Ⅱ</button>
+      </header>
+      <div class="combat-notice" id="combat-notice" aria-live="polite"></div>
+      <div id="round-announcement" class="round-announcement hidden" aria-live="polite" aria-atomic="true">
+        <small id="round-title">RONDA 1 · CALENTAMIENTO</small>
+        <strong id="round-value">4</strong>
+        <span id="round-scoreline">TÚ 0 — RIVALES 0</span>
+      </div>
+      <div id="team-switch-overlay" class="team-switch-overlay hidden">
+        <section class="team-switch-card" role="dialog" aria-modal="true" aria-labelledby="team-switch-title" aria-describedby="team-switch-copy">
+          <span class="team-switch-kicker">CAMBIO DE COMBATIENTE</span>
+          <h2 id="team-switch-title">ELIGE TU SIGUIENTE POKÉMON</h2>
+          <p id="team-switch-copy">Escoge quién continúa la batalla.</p>
+          <div id="team-switch-options" class="team-switch-options"></div>
+          <small class="team-switch-footnote">EL RIVAL NO SE CURA AL CAMBIAR DE POKÉMON</small>
+        </section>
+      </div>
+      <div class="combat-bottom">
+        <div class="combat-tip"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>mover</span><kbd>AUTO</kbd><span>apuntado</span><kbd>CLIC</kbd><span>puño (0,4 s) · cartas: habilidades · especial: directo</span></div>
+        <div id="ability-bar" class="ability-bar"></div>
+        <div class="dash-panel"><span>DASH</span><div id="dash-charges" class="dash-charges"></div><kbd>ESPACIO</kbd></div>
+      </div>
+      <div id="touch-controls" class="touch-controls" aria-label="Controles táctiles">
+        <div id="touch-joystick" class="touch-joystick" role="group" aria-label="Joystick táctil de movimiento; arrastra para moverte">
+          <span class="touch-joystick-ring" aria-hidden="true"></span>
+          <span id="touch-joystick-knob" class="touch-joystick-knob" aria-hidden="true"></span>
+        </div>
+        <div class="touch-action-buttons">
+          <button id="touch-attack" class="touch-action-button touch-attack" type="button" aria-label="Ataque básico">GOLPE</button>
+          <button id="touch-dash" class="touch-action-button touch-dash" type="button" aria-label="Dash hacia el último punto tocado">DASH</button>
+        </div>
+      </div>
+      <div id="combat-overlay" class="combat-overlay hidden">
+        <section class="result-card" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+          <div id="overlay-eyebrow" class="result-eyebrow">PAUSA</div>
+          <h2 id="overlay-title">Combate pausado</h2>
+          <p id="overlay-copy">Respira. El combate espera.</p>
+          <div id="result-stats" class="result-stats"></div>
+          <div class="result-actions">
+            <button id="resume-button" class="start-button">Continuar <span>→</span></button>
+            <button id="retry-save-button" class="secondary-button" hidden>REINTENTAR GUARDADO</button>
+            <button id="retry-button" class="secondary-button">Reintentar</button>
+            <button id="setup-button" class="secondary-button">Cambiar selección</button>
+          </div>
+        </section>
+      </div>
+      <div id="rank-promotion-overlay" class="rank-promotion-overlay hidden" role="status" aria-live="assertive" aria-atomic="true"></div>
+    </section>
+    <dialog id="onboarding-dialog" class="game-dialog onboarding-dialog" aria-labelledby="onboarding-title">
+      <section class="onboarding-shell">
+        <header class="onboarding-topbar">
+          <img src="assets/ui/pokerevenge-logo.png" alt="PokéRevenge">
+          <div class="onboarding-step-counter" aria-live="polite">
+            <span id="onboarding-step-number">01</span>
+            <i></i>
+            <b id="onboarding-step-total">04</b>
+          </div>
+        </header>
+
+        <div id="onboarding-intro" class="onboarding-page onboarding-intro is-active" data-onboarding-page="intro">
+          <div class="onboarding-scene" aria-label="El profesor de PokéRevenge te da la bienvenida">
+            <img id="onboarding-professor" class="onboarding-professor" src="assets/onboarding/professor-idle.png" alt="Profesor PokéRevenge">
+            <div class="onboarding-dialogue">
+              <div class="onboarding-speaker">PROFESOR AZUL</div>
+              <p id="onboarding-kicker" class="onboarding-kicker">BIENVENIDO, ENTRENADOR</p>
+              <h1 id="onboarding-title">Hola, te hemos estado esperando.</h1>
+              <p id="onboarding-message" class="onboarding-message">Soy el profesor Azul. Esta región acaba de abrir sus puertas, y tú serás quien emprenda la aventura. Habrá ciudades que explorar, Pokémon por descubrir y entrenadores dispuestos a medirte en combate.</p>
+            </div>
+          </div>
+          <div class="onboarding-progress" aria-label="Progreso de introducción">
+            <button type="button" class="onboarding-dot is-active" data-onboarding-slide="0" aria-label="Ir a la presentación 1"></button>
+            <button type="button" class="onboarding-dot" data-onboarding-slide="1" aria-label="Ir a la presentación 2"></button>
+            <button type="button" class="onboarding-dot" data-onboarding-slide="2" aria-label="Ir a la presentación 3"></button>
+            <button type="button" class="onboarding-dot" data-onboarding-slide="3" aria-label="Ir a la presentación 4"></button>
+          </div>
+        </div>
+
+        <div id="onboarding-trainer" class="onboarding-page onboarding-trainer" data-onboarding-page="trainer">
+          <div class="onboarding-trainer-heading">
+            <p class="onboarding-kicker">IDENTIDAD DEL ENTRENADOR</p>
+            <h2>Crea tu personaje</h2>
+            <p>Personaliza al menos un rasgo del estilo que te acompañará por toda la aventura.</p>
+          </div>
+          <iframe id="welcome-trainer-skin" title="Creador de skin del entrenador" src="assets/trainer-editor/?v=8" loading="eager"></iframe>
+          <p id="onboarding-trainer-error" class="dialog-error onboarding-trainer-error" role="alert" hidden></p>
+        </div>
+
+        <footer class="onboarding-actions">
+          <button id="onboarding-back" class="onboarding-back" type="button" hidden>← ANTERIOR</button>
+          <button id="onboarding-next" class="onboarding-next" type="button">
+            <span>SIGUIENTE</span><b aria-hidden="true">→</b>
+          </button>
+        </footer>
+      </section>
+    </dialog>
+    <dialog id="welcome-dialog" class="game-dialog welcome-dialog" aria-labelledby="welcome-title">
+      <section class="dialog-card welcome-card">
+        <div class="dialog-mark" aria-hidden="true">✦</div>
+        <img class="welcome-logo" src="assets/ui/pokerevenge-logo.png" alt="">
+        <p class="dialog-kicker">TU AVENTURA COMIENZA AQUÍ</p>
+        <h2 id="welcome-title">¡Bienvenido a PokéRevenge!</h2>
+        <p id="welcome-copy" class="welcome-copy">Elige tu nombre y tu Pokémon inicial para empezar a jugar.</p>
+        <form id="welcome-form" class="welcome-form">
+          <fieldset id="welcome-starter-fieldset" class="starter-choice-fieldset">
+            <legend>ELIGE 3 POKÉMON INICIALES</legend>
+            <p id="starter-choice-count" class="starter-choice-count" aria-live="polite"></p>
+            <div class="starter-choice-grid"></div>
+          </fieldset>
+          <label for="welcome-username">NOMBRE DE ENTRENADOR</label>
+          <input id="welcome-username" name="username" minlength="3" maxlength="15" required autocomplete="nickname" placeholder="Ej. Entrenador">
+          <small>De 3 a 15 caracteres · letras, números, espacios, guion y guion bajo.</small>
+          <button id="welcome-account-button" class="account-inline-button" type="button">¿Ya tienes una cuenta? Inicia sesión</button>
+          <p id="welcome-error" class="dialog-error" role="alert" hidden></p>
+          <button class="start-button welcome-submit" type="submit">COMENZAR AVENTURA <span>→</span></button>
+        </form>
+      </section>
+    </dialog>
+    <dialog id="account-dialog" class="game-dialog account-dialog" aria-labelledby="account-dialog-title">
+      <section class="dialog-card account-card">
+        <button id="account-close" class="account-close" type="button" aria-label="Cerrar">×</button>
+        <p class="dialog-kicker">IDENTIDAD DE ENTRENADOR</p>
+        <h2 id="account-dialog-title">TU CUENTA POKÉREVENGE</h2>
+        <p id="account-dialog-copy" class="welcome-copy">Guarda tu progreso en la nube y accede desde otros dispositivos.</p>
+        <form id="account-form" class="account-form">
+          <label for="account-username">NOMBRE DE ENTRENADOR</label>
+          <input id="account-username" name="username" minlength="3" maxlength="15" autocomplete="username" required>
+          <label for="account-password">CONTRASEÑA</label>
+          <input id="account-password" name="password" type="password" minlength="8" maxlength="128" autocomplete="current-password" required>
+          <small id="account-password-hint">Mínimo 8 caracteres. No se solicita correo.</small>
+          <p id="account-error" class="dialog-error" role="alert" hidden></p>
+          <button id="account-submit" class="start-button" type="submit">INICIAR SESIÓN <span>→</span></button>
+        </form>
+        <button id="account-mode-toggle" class="account-inline-button" type="button">¿No tienes cuenta? Crear cuenta</button>
+        <button id="account-logout" class="secondary-button account-logout" type="button" hidden>CERRAR SESIÓN</button>
+        <p class="account-recovery-note">Sin recuperación por correo en esta versión: guarda bien tu contraseña.</p>
+      </section>
+    </dialog>
+    <dialog id="friend-request-dialog" class="game-dialog friend-request-dialog" aria-labelledby="friend-request-title">
+      <section class="dialog-card account-card">
+        <p class="dialog-kicker">NUEVA NOTIFICACIÓN</p>
+        <h2 id="friend-request-title">SOLICITUD DE AMISTAD</h2>
+        <p id="friend-request-copy" class="welcome-copy"></p>
+        <div class="friend-popup-actions">
+          <button id="friend-request-accept" class="start-button" type="button">ACEPTAR</button>
+          <button id="friend-request-decline" class="secondary-button" type="button">AHORA NO</button>
+        </div>
+      </section>
+    </dialog>
+    <dialog id="pokemon-upgrade-dialog" class="game-dialog upgrade-dialog" aria-labelledby="upgrade-dialog-title">
+      <div id="upgrade-dialog-content"></div>
+    </dialog>
+    <dialog id="pokemon-moves-dialog" class="game-dialog move-build-dialog" aria-labelledby="moves-dialog-title">
+      <div id="pokemon-moves-dialog-content"></div>
+    </dialog>
+    <dialog id="chest-confirm-dialog" class="game-dialog chest-confirm-dialog" aria-labelledby="chest-confirm-title" aria-describedby="chest-confirm-copy">
+      <section class="dialog-card chest-confirm-card">
+        <p class="dialog-kicker">TESORO DE LA REGIÓN</p>
+        <h2 id="chest-confirm-title">Abrir cofre</h2>
+        <p id="chest-confirm-copy">Confirma el coste y las probabilidades antes de abrirlo.</p>
+        <div class="chest-confirm-wallet">
+          <div><small>PRECIO</small><strong id="chest-confirm-price"></strong></div>
+          <div><small>TU SALDO</small><strong id="chest-confirm-balance"></strong></div>
+        </div>
+        <section class="chest-confirm-odds" aria-label="Probabilidades del cofre">
+          <small>PROBABILIDADES</small>
+          <div id="chest-confirm-odds"></div>
+        </section>
+        <p id="chest-confirm-status" class="chest-confirm-status" role="status" aria-live="polite"></p>
+        <div class="chest-confirm-actions">
+          <button class="secondary-button" type="button" data-action="cancel-chest-confirm">VOLVER</button>
+          <button id="chest-confirm-submit" class="start-button" type="button" data-action="confirm-open-chest">CONFIRMAR Y ABRIR</button>
+        </div>
+      </section>
+    </dialog>
+    <dialog id="loading-overlay" class="loading-overlay is-visible is-startup" open role="status" aria-live="polite">
+      <div class="loading-card loading-screen">
+        <header class="loading-screen-header">
+          <img class="loading-screen-logo" src="assets/ui/pokerevenge-logo.png" alt="PokéRevenge">
+          <span class="loading-screen-status"><i aria-hidden="true"></i> AVENTURA EN PREPARACIÓN</span>
+        </header>
+        <main class="loading-screen-main">
+          <section class="loading-screen-copy" aria-label="Estado de carga">
+            <p class="loading-screen-eyebrow"><span aria-hidden="true"></span> PREPARANDO TU PARTIDA</p>
+            <h1 id="loading-message">Preparando tu aventura...</h1>
+            <p class="loading-screen-description">El mundo Pokémon está tomando forma. Enseguida podrás continuar tu aventura.</p>
+          </section>
+          <div class="loading-screen-emblem" aria-hidden="true">
+            <span class="loading-screen-orbit loading-screen-orbit-one"></span>
+            <span class="loading-screen-orbit loading-screen-orbit-two"></span>
+            <span class="loading-screen-orbit loading-screen-orbit-three"></span>
+            <span class="loading-screen-emblem-core"></span>
+          </div>
+        </main>
+        <footer class="loading-screen-footer">
+          <section class="loading-progress-wrap" aria-label="Progreso de carga">
+            <div class="loading-progress-meta">
+              <span id="loading-progress-label">AVANCE APROXIMADO</span>
+              <b id="loading-progress-value">0%</b>
+            </div>
+            <div id="loading-progress" class="loading-progress" role="progressbar" aria-label="Progreso aproximado de carga" aria-valuemin="0" aria-valuemax="100">
+              <span id="loading-progress-bar" class="loading-progress-bar"></span>
+            </div>
+          </section>
+          <div class="loading-screen-footer-note">
+            <span class="loading-screen-footer-icon" aria-hidden="true">✦</span>
+            <p>CONSEJO <span>·</span> Puedes cambiar equipo y dificultad antes de cada combate.</p>
+          </div>
+        </footer>
+      </div>
+    </dialog>
+  </main>
+  <script type="module" src="js/arena/main.js?v=progression-onboarding-once-2"></script>
+</body>
+</html>

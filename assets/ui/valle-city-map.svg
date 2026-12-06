@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 640" preserveAspectRatio="none" shape-rendering="crispEdges">
+  <defs>
+    <pattern id="grass" width="32" height="32" patternUnits="userSpaceOnUse">
+      <rect width="32" height="32" fill="#9acb8d"/>
+      <path d="M4 6h6v3H4zm18 9h5v3h-5zM9 25h4v2H9z" fill="#8bbf82"/>
+      <path d="M18 3h3v2h-3zM2 19h3v2H2z" fill="#a8d397"/>
+    </pattern>
+    <pattern id="water" width="48" height="24" patternUnits="userSpaceOnUse">
+      <rect width="48" height="24" fill="#76c5d3"/>
+      <path d="M5 6h15v3H5zm25 12h13v3H30z" fill="#92d7dc"/>
+      <path d="M24 2h7v2h-7zM1 17h8v2H1z" fill="#5bb2c5"/>
+    </pattern>
+    <g id="tree">
+      <path d="M10 24h8v9h-8z" fill="#805d43"/>
+      <path d="M4 14h5V8h5V3h8v5h5v7h5v9h-5v5H9v-5H4z" fill="#26745f" stroke="#1b5260" stroke-width="3"/>
+      <path d="M9 12h6V7h5v6h6v7H9z" fill="#49a76f"/>
+      <path d="M11 14h4v3h-4zm10-5h3v4h-3z" fill="#7bc978"/>
+    </g>
+    <g id="smallHouse">
+      <rect x="3" y="8" width="54" height="38" fill="#f3d9a1" stroke="#6b5961" stroke-width="4"/>
+      <rect x="0" y="3" width="60" height="29" fill="#d97866" stroke="#6b4350" stroke-width="4"/>
+      <path d="M8 9h44v8H8z" fill="#e99376"/>
+      <rect x="25" y="27" width="11" height="19" fill="#537b7e"/>
+      <rect x="10" y="25" width="9" height="9" fill="#b5e1dc"/>
+      <rect x="43" y="25" width="8" height="9" fill="#b5e1dc"/>
+    </g>
+    <g id="shop">
+      <rect x="4" y="11" width="92" height="58" fill="#f1dfb8" stroke="#52636a" stroke-width="5"/>
+      <path d="M0 10 11 0h78l12 10v17H0z" fill="#537f91" stroke="#314c5e" stroke-width="5"/>
+      <path d="M11 7h78v8H11z" fill="#76aabc"/>
+      <rect x="16" y="32" width="22" height="20" fill="#a8dad5"/>
+      <rect x="58" y="32" width="22" height="20" fill="#a8dad5"/>
+      <rect x="42" y="42" width="13" height="27" fill="#586e75"/>
+    </g>
+  </defs>
+
+  <rect width="1024" height="640" fill="url(#grass)"/>
+
+  <path d="M0 0h56v195H0zm0 238h56v250H0z" fill="url(#water)"/>
+  <path d="M0 190h72v52H0z" fill="#6fbfcd"/>
+  <path d="M18 200h56v8H18zm18 13h8v36h-8zM53 211h8v36h-8z" fill="#a98158"/>
+  <path d="M12 193h50v6H12zM12 241h58v6H12z" fill="#785b4b"/>
+  <path d="M56 178h28v14H56zM56 245h28v14H56z" fill="#dfc99a"/>
+
+  <g fill="#d3c59a">
+    <rect x="0" y="112" width="1024" height="62"/>
+    <rect x="0" y="286" width="1024" height="68"/>
+    <rect x="0" y="496" width="1024" height="62"/>
+    <rect x="216" y="0" width="66" height="640"/>
+    <rect x="446" y="0" width="70" height="640"/>
+    <rect x="696" y="0" width="70" height="640"/>
+    <rect x="936" y="0" width="66" height="640"/>
+  </g>
+  <g fill="#667a78">
+    <rect x="0" y="122" width="1024" height="42"/>
+    <rect x="0" y="298" width="1024" height="44"/>
+    <rect x="0" y="506" width="1024" height="42"/>
+    <rect x="226" y="0" width="46" height="640"/>
+    <rect x="458" y="0" width="46" height="640"/>
+    <rect x="708" y="0" width="46" height="640"/>
+    <rect x="946" y="0" width="46" height="640"/>
+  </g>
+  <g fill="#ddcea5">
+    <path d="M22 141h24v4H22zm56 0h24v4H78zm56 0h24v4h-24zm56 0h24v4h-24zm112 0h24v4h-24zm56 0h24v4h-24zm56 0h24v4h-24zm112 0h24v4h-24zm56 0h24v4h-24zm56 0h24v4h-24zm112 0h24v4h-24zm56 0h24v4h-24zm56 0h24v4h-24zm56 0h24v4h-24zm-900 177h24v4H22zm56 0h24v4H78zm56 0h24v4h-24zm56 0h24v4h-24zm112 0h24v4h-24zm56 0h24v4h-24zm56 0h24v4h-24zm112 0h24v4h-24zm56 0h24v4h-24zm56 0h24v4h-24zm112 0h24v4h-24zm56 0h24v4h-24zm56 0h24v4h-24zm56 0h24v4h-24z"/>
+    <path d="M247 20h4v36h-4zm0 70h4v28h-4zm0 100h4v34h-4zm0 80h4v20h-4zm0 104h4v34h-4zm0 90h4v28h-4zm0 100h4v32h-4zM479 20h4v38h-4zm0 76h4v30h-4zm0 100h4v32h-4zm0 82h4v20h-4zm0 104h4v32h-4zm0 90h4v28h-4zm0 100h4v32h-4zM729 20h4v38h-4zm0 76h4v30h-4zm0 100h4v32h-4zm0 82h4v20h-4zm0 104h4v32h-4zm0 90h4v28h-4zm0 100h4v32h-4z"/>
+  </g>
+
+  <g fill="#e8d9ad">
+    <path d="M222 297h5v8h-5zm0 14h5v8h-5zm0 14h5v8h-5zm36-28h5v8h-5zm0 14h5v8h-5zm0 14h5v8h-5zM454 297h5v8h-5zm0 14h5v8h-5zm0 14h5v8h-5zm36-28h5v8h-5zm0 14h5v8h-5zm0 14h5v8h-5zM704 297h5v8h-5zm0 14h5v8h-5zm0 14h5v8h-5zm36-28h5v8h-5zm0 14h5v8h-5zm0 14h5v8h-5z"/>
+  </g>
+
+  <g fill="#83b978">
+    <rect x="62" y="22" width="142" height="80"/>
+    <rect x="292" y="22" width="142" height="80"/>
+    <rect x="528" y="22" width="144" height="80"/>
+    <rect x="786" y="370" width="140" height="106"/>
+    <rect x="48" y="378" width="148" height="100"/>
+    <rect x="296" y="378" width="138" height="100"/>
+    <rect x="538" y="378" width="134" height="100"/>
+  </g>
+
+  <g fill="#4a8d70">
+    <path d="M66 31h30v4H66zm36 0h20v4h-20zm42 0h45v4h-45zM297 31h40v4h-40zm52 0h18v4h-18zm32 0h46v4h-46z"/>
+    <path d="M53 388h28v4H53zm39 0h45v4H92zm57 0h38v4h-38zM301 389h28v4h-28zm43 0h23v4h-23zm41 0h43v4h-43z"/>
+  </g>
+
+  <g>
+    <use href="#smallHouse" x="75" y="34"/>
+    <use href="#smallHouse" x="135" y="34" transform="scale(.82) translate(38 11)"/>
+    <use href="#smallHouse" x="300" y="36" transform="scale(.78) translate(85 8)"/>
+    <use href="#smallHouse" x="360" y="34" transform="scale(.72) translate(145 13)"/>
+    <use href="#smallHouse" x="804" y="390" transform="scale(.78) translate(226 110)"/>
+    <use href="#smallHouse" x="870" y="390" transform="scale(.78) translate(245 110)"/>
+    <use href="#smallHouse" x="68" y="395" transform="scale(.74) translate(23 137)"/>
+    <use href="#smallHouse" x="135" y="395" transform="scale(.74) translate(46 137)"/>
+    <use href="#smallHouse" x="300" y="395" transform="scale(.74) translate(101 137)"/>
+    <use href="#smallHouse" x="360" y="395" transform="scale(.74) translate(122 137)"/>
+  </g>
+
+  <g>
+    <rect x="66" y="197" width="142" height="82" fill="#d6e5cf" stroke="#415965" stroke-width="5"/>
+    <rect x="72" y="190" width="130" height="66" fill="#e06f68" stroke="#713f50" stroke-width="5"/>
+    <path d="M81 197h112v12H81zM93 216h25v18H93zm65 0h25v18h-25z" fill="#f29a79"/>
+    <rect x="126" y="224" width="24" height="32" fill="#edf0d5"/>
+    <path d="M135 227h7v8h8v7h-8v8h-7v-8h-8v-7h8z" fill="#d95e62"/>
+    <rect x="127" y="254" width="22" height="25" fill="#597d80"/>
+    <rect x="119" y="279" width="38" height="7" fill="#d6c69b"/>
+    <text x="88" y="273" fill="#435b60" font-family="monospace" font-size="8" font-weight="700">CENTRO</text>
+  </g>
+
+  <g>
+    <rect x="536" y="194" width="125" height="72" fill="#ead7ad" stroke="#475c65" stroke-width="5"/>
+    <rect x="542" y="188" width="113" height="43" fill="#4c8294" stroke="#354d5e" stroke-width="5"/>
+    <path d="M550 196h97v10h-97z" fill="#83bdc2"/>
+    <rect x="554" y="214" width="20" height="16" fill="#a5d9d3"/>
+    <rect x="621" y="214" width="20" height="16" fill="#a5d9d3"/>
+    <rect x="587" y="227" width="20" height="39" fill="#586f75"/>
+    <rect x="577" y="266" width="40" height="7" fill="#d9c99d"/>
+    <path d="M661 226h30v8h-30zm20 0h7v40h-7zm-38 40h45v8h-45z" fill="#a47c52"/>
+    <path d="M688 224h10v45h-10z" fill="#765e4b"/>
+    <text x="563" y="253" fill="#f5ecd0" font-family="monospace" font-size="8" font-weight="700">PUERTO</text>
+  </g>
+
+  <g>
+    <rect x="779" y="28" width="162" height="86" fill="#d8e4bf" stroke="#495e61" stroke-width="6"/>
+    <rect x="793" y="41" width="134" height="59" fill="#68b77a" stroke="#e8dfb7" stroke-width="8"/>
+    <rect x="810" y="53" width="100" height="35" fill="#5bb2a5"/>
+    <rect x="821" y="60" width="78" height="21" fill="#a7d888"/>
+    <path d="M779 70h162v17H779z" fill="#e8c35e" opacity=".8"/>
+    <rect x="838" y="99" width="44" height="24" fill="#d7c79b" stroke="#495e61" stroke-width="4"/>
+    <rect x="846" y="104" width="28" height="20" fill="#627977"/>
+    <path d="M771 31h8v87h-8zm163 0h8v87h-8z" fill="#c85f5d"/>
+    <text x="819" y="48" fill="#f8f2d5" font-family="monospace" font-size="8" font-weight="700">ESTADIO</text>
+  </g>
+
+  <g>
+    <rect x="552" y="386" width="128" height="86" fill="#b6cf8c" stroke="#536959" stroke-width="5"/>
+    <rect x="565" y="398" width="103" height="62" fill="#6eac88" stroke="#e0d39d" stroke-width="5"/>
+    <path d="M617 400v58m-49-29h99" stroke="#e7d9a7" stroke-width="3"/>
+    <rect x="608" y="416" width="19" height="28" fill="#9bcf9b" stroke="#e7d9a7" stroke-width="3"/>
+    <path d="M550 380h132v7H550zM550 471h132v7H550z" fill="#d6c99c"/>
+    <text x="580" y="454" fill="#f4edcf" font-family="monospace" font-size="8" font-weight="700">CAMPO</text>
+  </g>
+
+  <g>
+    <rect x="304" y="393" width="104" height="70" fill="#83bd79"/>
+    <path d="M318 408h29v19h-29zm43 23h34v18h-34z" fill="#74c6d0"/>
+    <path d="M319 410h27v3h-27zm43 24h32v3h-32z" fill="#b7e3dd"/>
+    <use href="#tree" x="292" y="395" transform="scale(.72) translate(113 154)"/>
+    <use href="#tree" x="398" y="403" transform="scale(.68) translate(187 187)"/>
+  </g>
+
+  <g>
+    <use href="#tree" x="67" y="44" transform="scale(.68) translate(32 20)"/>
+    <use href="#tree" x="176" y="49" transform="scale(.62) translate(106 31)"/>
+    <use href="#tree" x="550" y="33" transform="scale(.62) translate(335 20)"/>
+    <use href="#tree" x="650" y="41" transform="scale(.68) translate(302 20)"/>
+    <use href="#tree" x="56" y="405" transform="scale(.64) translate(31 230)"/>
+    <use href="#tree" x="177" y="410" transform="scale(.64) translate(100 230)"/>
+    <use href="#tree" x="313" y="400" transform="scale(.6) translate(202 270)"/>
+    <use href="#tree" x="415" y="410" transform="scale(.6) translate(276 270)"/>
+    <use href="#tree" x="790" y="386" transform="scale(.66) translate(406 204)"/>
+    <use href="#tree" x="912" y="412" transform="scale(.62) translate(554 257)"/>
+  </g>
+
+  <g fill="#f4e3b2">
+    <rect x="229" y="116" width="6" height="12"/><rect x="239" y="116" width="6" height="12"/><rect x="249" y="116" width="6" height="12"/><rect x="259" y="116" width="6" height="12"/>
+    <rect x="461" y="166" width="6" height="12"/><rect x="471" y="166" width="6" height="12"/><rect x="481" y="166" width="6" height="12"/><rect x="491" y="166" width="6" height="12"/>
+    <rect x="704" y="286" width="6" height="12"/><rect x="714" y="286" width="6" height="12"/><rect x="724" y="286" width="6" height="12"/><rect x="734" y="286" width="6" height="12"/>
+    <rect x="945" y="348" width="6" height="12"/><rect x="955" y="348" width="6" height="12"/><rect x="965" y="348" width="6" height="12"/><rect x="975" y="348" width="6" height="12"/>
+  </g>
+
+  <g fill="#e8d7a8">
+    <path d="M285 184h28v5h-28zm0 8h17v4h-17zm387 108h28v5h-28zm-420 190h22v4h-22z"/>
+  </g>
+</svg>

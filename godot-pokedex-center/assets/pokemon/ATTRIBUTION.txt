@@ -1,0 +1,20 @@
+Pokémon sprite attribution for this sample project
+
+The following community-created sprites are reused from the existing PokéRevenge project:
+- Bulbasaur portrait (0001.png), idle animation, and walk animation
+- Charmander portrait (0004.png)
+- Pikachu portrait (0025.png)
+- Eevee portrait (0133.png)
+
+Source: PMD Sprite Repository / SpriteCollab
+https://github.com/PMDCollab/SpriteCollab
+https://sprites.pmdcollab.org/
+
+License: Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0).
+The license text is included as SpriteCollab-LICENSE.md. Contributor records for the
+included Pokémon are in the credits/ folder. The sprites are copied without visual
+modification. These assets may not be used commercially under this license.
+
+Pokémon and related marks are the property of their respective rights holders.
+This is an unofficial fan project and is not endorsed by Nintendo, Creatures Inc.,
+GAME FREAK, or the SpriteCollab contributors.

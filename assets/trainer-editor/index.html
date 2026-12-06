@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#397fc2"><title>Mi entrenador · PokéRevenge</title>
+<link rel="stylesheet" href="./css/editor.css?v=designer4">
+</head><body><div id="app">
+<header class="site-head"><div class="brand"><div class="eyebrow">POKÉREVENGE · IDENTIDAD</div><h1>Diseña tu entrenador</h1></div></header>
+<main class="layout">
+  <section class="panel customization" aria-labelledby="customization-title">
+    <div class="panel-head"><h2 id="customization-title">Personalización</h2>
+      <details class="design-tools" id="design-tools"><summary class="btn soft">Opciones</summary>
+        <div class="tools-menu">
+          <button class="btn" id="random">Aleatorio</button><button class="btn soft" id="reset">Restablecer</button>
+          <div class="tools-divider"></div>
+          <button class="btn" id="exportJson">Exportar diseño</button><button class="btn" id="importJson">Importar diseño</button>
+          <input id="importFile" type="file" accept=".json,application/json" hidden>
+          <button class="btn yellow" id="exportPng">Exportar PNG</button><button class="btn soft" id="exportSheet">Hoja de animación</button>
+          <p class="hint">Las copias de diseño usan JSON; las imágenes se exportan en PNG transparente.</p>
+          <details class="credits"><summary>Créditos y recursos</summary><p>Sprites de entrenador proporcionados para PokéRevenge. Diseño integrado con la identidad pixel-art azul del juego.</p></details>
+        </div>
+      </details>
+    </div>
+    <nav class="tabs" aria-label="Personalizar entrenador"><button class="nav active" data-tab="look" aria-pressed="true">Personaje</button><button class="nav" data-tab="wear" aria-pressed="false">Ropa</button><button class="nav" data-tab="extra" aria-pressed="false">Accesorios</button></nav>
+    <div class="sidebar-content" id="sidebar-scroll" aria-label="Opciones de personalización">
+      <div id="tab-look" class="category active"><div id="lookFields"></div></div>
+      <div id="tab-wear" class="category"><div class="clothing-mode" role="group" aria-label="Tipo de vestimenta"><button class="nav active" data-clothing="parts" aria-pressed="true">Por prendas</button><button class="nav" data-clothing="full" aria-pressed="false">Conjunto completo</button></div><div id="wearFields"></div></div>
+      <div id="tab-extra" class="category"><div id="extraFields"></div></div>
+      <p class="note" id="familyNote">Tu diseño se guarda automáticamente.</p>
+    </div>
+  </section>
+  <section class="panel center" aria-labelledby="preview-title">
+    <div class="canvas-top"><h2 id="preview-title">Tu entrenador</h2><span class="live" id="ready" role="status">Cargando…</span></div>
+    <div class="stage" id="preview-stage"><canvas id="hero" width="48" height="48" aria-label="Vista animada de tu entrenador"></canvas></div>
+    <div class="preview-controls">
+      <div class="strip" role="group" aria-label="Orientación"><span class="strip-label">Dirección</span><button class="chip active" data-dir="0" aria-label="Mirar de frente" aria-pressed="true">↓</button><button class="chip" data-dir="1" aria-label="Mirar a la izquierda" aria-pressed="false">←</button><button class="chip" data-dir="2" aria-label="Mirar a la derecha" aria-pressed="false">→</button><button class="chip" data-dir="3" aria-label="Mirar de espalda" aria-pressed="false">↑</button></div>
+      <div class="strip" role="group" aria-label="Animación"><span class="strip-label">Animación</span><button class="chip active" data-motion="idle" aria-pressed="true">Quieto</button><button class="chip" data-motion="walk" aria-pressed="false">Caminar</button><button class="chip" data-motion="run" aria-pressed="false">Correr</button><button class="chip" id="pause">Pausar</button></div>
+    </div>
+  </section>
+</main>
+</div><div class="toast" id="toast" role="status"></div>
+<script type="module" src="./js/editor.js?v=trainer-assets-6"></script></body></html>

@@ -1,0 +1,36 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="../scripts/player.gd" id="1_player"]
+[ext_resource type="Texture2D" path="../assets/pokemon/bulbasaur-idle.png" id="2_idle"]
+[ext_resource type="Texture2D" path="../assets/pokemon/bulbasaur-walk.png" id="3_walk"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 12.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_scanner"]
+radius = 82.0
+
+[node name="Player" type="CharacterBody2D"]
+collision_layer = 1
+collision_mask = 1
+script = ExtResource("1_player")
+idle_sheet = ExtResource("2_idle")
+walk_sheet = ExtResource("3_walk")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+offset = Vector2(0, -13)
+scale = Vector2(1.5, 1.5)
+
+[node name="BodyCollision" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="InteractionScanner" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="ScanRadius" type="CollisionShape2D" parent="InteractionScanner"]
+shape = SubResource("CircleShape2D_scanner")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position_smoothing_enabled = true
+position_smoothing_speed = 7.0

@@ -1,0 +1,32 @@
+POKEMON FORAGER — SPRITE ATTRIBUTION
+
+The following Pokémon portraits and animation sheets are from the PMD Sprite
+Repository / SpriteCollab, maintained by PMDCollab and its individual artists:
+
+Bulbasaur (0001), Ivysaur (0002), Venusaur (0003), Charmander (0004),
+Charmeleon (0005), Charizard (0006), Squirtle (0007), Wartortle (0008),
+Blastoise (0009), Pikachu (0025), Oddish (0043), Meowth (0052),
+Abra (0063), Geodude (0074), Graveler (0075), Gastly (0092), and Eevee (0133).
+
+For each listed Pokédex ID, this project uses:
+- portrait/<ID>/Normal.png
+- sprite/<ID>/Idle-Anim.png
+- sprite/<ID>/Walk-Anim.png
+- Attack and Shoot animation sheets for the eight playable Pokémon, extracted
+  from the user-provided sprites-ataques-pokesurvivor.zip.
+
+The corresponding SpriteCollab contributor records are included in credits/
+as <ID>-portrait.txt and <ID>-sprite.txt. The repository's credit_names.txt
+maps contributor IDs to their preferred names.
+
+Source repository: https://github.com/PMDCollab/SpriteCollab
+Sprite repository website: https://sprites.pmdcollab.org/
+License: Creative Commons Attribution-NonCommercial 4.0 International
+License text: SpriteCollab-LICENSE.md
+Contributor name registry: https://github.com/PMDCollab/SpriteCollab/blob/master/credit_names.txt
+
+These community-created assets are non-commercial. Do not monetize or
+commercially redistribute this fan game or these assets without obtaining
+separate permission from the relevant rights holders. Pokémon is owned by
+Nintendo, Creatures Inc. and GAME FREAK; this project is unofficial and is
+not endorsed by them.
