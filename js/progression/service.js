@@ -29,6 +29,8 @@ export const RANGE67_CREATOR_CODE = "rango67";
 export const HOOPA_UNLIMITED_ATTEMPTS_CREATOR_CODE = "hoopa111";
 export const ETERNATUS_LUNALA_CREATOR_CODE = "eternatus89";
 export const CERULEDGE_TOWER_CREATOR_CODE = "ceruledge";
+export const CERULEDGE_RESET_CREATOR_CODE = "ceruledgereset";
+export const CERULEDGE_LEVEL_19_CREATOR_CODE = "ceruledge2";
 export const CREATOR_CODES = Object.freeze([
   MEWTWO_CREATOR_CODE,
   REVERENCE_CREATOR_CODE,
@@ -36,7 +38,9 @@ export const CREATOR_CODES = Object.freeze([
   RANGE67_CREATOR_CODE,
   HOOPA_UNLIMITED_ATTEMPTS_CREATOR_CODE,
   ETERNATUS_LUNALA_CREATOR_CODE,
-  CERULEDGE_TOWER_CREATOR_CODE
+  CERULEDGE_TOWER_CREATOR_CODE,
+  CERULEDGE_RESET_CREATOR_CODE,
+  CERULEDGE_LEVEL_19_CREATOR_CODE
 ]);
 const REVERENCE_FREE_CHEST_OPENINGS = 10;
 const HOOPA_ISLAND_DAILY_ATTEMPTS = 3;
@@ -147,6 +151,29 @@ function createDefaultProfile(username = "") {
     },
     story: { boatGuardDefeated: false }
   };
+}
+
+function prepareCeruledgeTowerProfile(profile) {
+  const team = [...STARTER_POKEMON_KEYS];
+  for (const pokemonKey of team) {
+    if (!profile.collection.unlocked[pokemonKey]) {
+      profile.collection.unlocked[pokemonKey] = createPokemonRecord(pokemonKey);
+    }
+  }
+  profile.hoopaIsland.bossDefeats = HOOPA_ISLAND_BOSS_DEFEATS_REQUIRED;
+  profile.story.boatGuardDefeated = true;
+  profile.tower.unlocked = true;
+  profile.tower.hoopaDefeated = true;
+  profile.tower.investigated = true;
+  profile.tower.gengarDefeated = true;
+  profile.tower.currentFloor = 19;
+  profile.tower.floorCleared = true;
+  profile.tower.highestFloor = 19;
+  profile.tower.previousFloorPokemon = [];
+  profile.tower.defeatedGuardians = [5, 10, 15];
+  profile.tower.completed = false;
+  profile.tower.team = team;
+  profile.tower.nextObjective = "Sube las escaleras de la planta 19 y enfréntate a Ceruledge.";
 }
 
 function mergeProfile(stored) {
@@ -620,28 +647,24 @@ export class ProgressionService {
         return { unlimitedHoopaIslandAttempts: true };
       }
       if (code === CERULEDGE_TOWER_CREATOR_CODE) {
-        const team = [...STARTER_POKEMON_KEYS];
-        for (const pokemonKey of team) {
-          if (!this.profile.collection.unlocked[pokemonKey]) {
-            this.profile.collection.unlocked[pokemonKey] = createPokemonRecord(pokemonKey);
-          }
-        }
-        this.profile.hoopaIsland.bossDefeats = HOOPA_ISLAND_BOSS_DEFEATS_REQUIRED;
-        this.profile.story.boatGuardDefeated = true;
-        this.profile.tower.unlocked = true;
-        this.profile.tower.hoopaDefeated = true;
-        this.profile.tower.investigated = true;
-        this.profile.tower.gengarDefeated = true;
-        this.profile.tower.currentFloor = 19;
-        this.profile.tower.floorCleared = true;
-        this.profile.tower.highestFloor = 19;
-        this.profile.tower.previousFloorPokemon = [];
-        this.profile.tower.defeatedGuardians = [5, 10, 15];
-        this.profile.tower.completed = false;
-        this.profile.tower.team = team;
-        this.profile.tower.nextObjective = "Sube las escaleras de la planta 19 y enfréntate a Ceruledge.";
+        prepareCeruledgeTowerProfile(this.profile);
         this.profile.redeemedCreatorCodes.push(code);
         return { towerCeruledgeReady: true };
+      }
+      if (code === CERULEDGE_RESET_CREATOR_CODE) {
+        const username = this.profile.username;
+        const profileId = this.profile.id;
+        const resetProfile = createDefaultProfile(username);
+        resetProfile.id = profileId;
+        prepareCeruledgeTowerProfile(resetProfile);
+        resetProfile.redeemedCreatorCodes.push(code);
+        this.profile = resetProfile;
+        return { towerCeruledgeReset: true };
+      }
+      if (code === CERULEDGE_LEVEL_19_CREATOR_CODE) {
+        prepareCeruledgeTowerProfile(this.profile);
+        this.profile.redeemedCreatorCodes.push(code);
+        return { towerCeruledgeLevel19: true };
       }
       if (code === ETERNATUS_LUNALA_CREATOR_CODE) {
         const pokemonKeys = ["eternatus", "lunala"];

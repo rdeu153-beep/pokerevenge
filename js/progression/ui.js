@@ -2331,7 +2331,11 @@ export class ProgressionUI {
       await this.runAction(async () => {
         const reward = await this.service.redeemCreatorCode(input.value);
         this.render();
-        this.showAlert(reward.towerCeruledgeReady
+        this.showAlert(reward.towerCeruledgeReset
+          ? "Código canjeado: el progreso se reinició y la planta 19 quedó preparada para Ceruledge."
+          : reward.towerCeruledgeLevel19
+          ? "Código canjeado: estás de nuevo en la planta 19, preparado para Ceruledge."
+          : reward.towerCeruledgeReady
           ? "Código canjeado: la compuerta está abierta y la planta 19 despejada. Sube las escaleras para enfrentarte a Ceruledge."
           : reward.unlimitedChestOpenings
           ? "Código canjeado: ahora puedes abrir cofres gratis ilimitadamente."

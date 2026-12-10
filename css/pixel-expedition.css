@@ -6413,7 +6413,8 @@
 
 #arena-app.pixel-adventure-ui .world-wallet-chip strong {
   color: #17384b;
-  font: 700 11.7px "Pixelify Sans", "Courier New", monospace;
+  font: 700 11.7px "Courier New", "Lucida Console", monospace;
+  font-variant-numeric: tabular-nums;
 }
 
 #arena-app.pixel-adventure-ui .world-coin-icon {
