@@ -247,7 +247,7 @@ function drawBuilding(context, building, x, y) {
     context.fillRect(10, -5, 5, 5);
   }
   context.fillStyle = "rgba(239,239,210,.67)";
-  context.font = "9px 'DM Sans', sans-serif";
+  context.font = "8px 'Pixelify Sans', monospace";
   context.textAlign = "center";
   context.fillText(building.name, 0, 31);
   context.restore();
@@ -320,7 +320,7 @@ function drawPokemon(context, key, x, y, tick, size, moving = false) {
   } else {
     context.save();
     context.fillStyle = "rgba(17,24,21,.75)";
-    context.font = "9px 'DM Sans', sans-serif";
+    context.font = "8px 'Pixelify Sans', monospace";
     context.textAlign = "center";
     context.fillText(species.name, x, y - size * .45);
     context.restore();
@@ -344,7 +344,7 @@ function drawWild(context, wild, x, y, tick) {
     context.fillRect(x - width / 2 + 1, y - (wild.boss ? 53 : 38), (width - 2) * progress, 3);
     if (wild.boss) {
       context.fillStyle = "#f3d9a1";
-      context.font = "8px 'DM Sans', sans-serif";
+      context.font = "7px 'Pixelify Sans', monospace";
       context.textAlign = "center";
       context.fillText(wild.name, x, y - 59);
     }
@@ -428,7 +428,7 @@ export function drawWorld(context, canvas, state, world, visuals, elapsed, resol
       context.stroke();
     } else if (effect.kind === "xp") {
       context.fillStyle = "#e6e9a1";
-      context.font = "10px 'DM Sans', sans-serif";
+      context.font = "9px 'Pixelify Sans', monospace";
       context.textAlign = "center";
       context.fillText(effect.text || "+ EXP", x, y - 21 - (1 - progress) * 14);
     }

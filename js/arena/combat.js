@@ -1,9 +1,10 @@
-import { ARENAS, BASIC_ATTACK_COOLDOWN, DIFFICULTIES, getAbilityCooldown, getPokemonSizeScale, MODES, POKEMON } from "./data.js?v=pages-release-1";
-import { getAnimation, getArenaImage, getSpriteGeometry, isArenaSurfaceAt } from "./assets.js?v=dynamic-sprites-1";
-import { createCombatPokemon, getDefaultMoveIdsAtLevel, getMoveIdsUnlockedAtLevel } from "../progression/moves.js?v=pages-release-2";
-import { hydrateOnlineTeam } from "./online-team.js?v=online-builds-1";
+import { ARENAS, BASIC_ATTACK_COOLDOWN, COOLDOWN_INCREASE_SCALE, DIFFICULTIES, getAbilityCooldown, getPokemonSizeScale, MODES, POKEMON } from "./data.js?v=hoopa-cinematic-6";
+import { getAnimation, getArenaImage, getSpriteGeometry, isArenaSurfaceAt } from "./assets.js?v=hoopa-cinematic-9";
+import { createCombatPokemon, getDefaultMoveIdsAtLevel, getMoveIdsUnlockedAtLevel } from "../progression/moves.js?v=hoopa-cinematic-7";
+import { hydrateOnlineTeam } from "./online-team.js?v=hoopa-cinematic-3";
 
 const WORLD = { width: 1500, height: 960 };
+const ISLAND_WORLD = { width: WORLD.width * 3, height: WORLD.height * 3 };
 const CAMERA_ZOOM_MULTIPLIER = 1.05;
 const ONLINE_INTERPOLATION_DELAY_MS = 180;
 export const POKEMON_MOVEMENT_SPEED_MULTIPLIER = 1.05;
@@ -14,6 +15,24 @@ const AUTO_AIM_RANGE = 680;
 const DEFAULT_ABILITY_RANGE = 430;
 const BASIC_ATTACK_RANGE = 155;
 const DAMAGE_SCALE = 0.36;
+const MAX_HEALING_PER_SECOND_FRACTION = 0.03;
+// Special0 lasts 268 animation ticks in Hoopa's PMD data.
+const ISLAND_BOSS_ENRAGE_DURATION = 268 / 60;
+export const ISLAND_BOSS_SUMMON_INTERVAL = 40;
+const HOOPA_BOSS_MOVE_VFX = [
+  { shape: "shadow", palette: "ghost" },
+  { shape: "spiral", palette: "psychic" },
+  { shape: "wind", palette: "ghost" },
+  { shape: "eye", palette: "psychic" }
+];
+const getHoopaBossData = pokemon => ({
+  ...pokemon,
+  moves: pokemon.moves.map((move, index) => ({
+    ...move,
+    vfx: HOOPA_BOSS_MOVE_VFX[index] || move.vfx,
+    ...(move.key === "Q" ? { special: true } : {})
+  }))
+});
 const NORMAL_HIT_DAMAGE_CAPS = {
   projectile: 22,
   target: 20,
@@ -91,9 +110,11 @@ const ARENA_MAP_IMAGE_KEYS = {
   beach: "beach",
   cave: "cave",
   volcano: "volcano",
-  forest: "forest"
+  forest: "forest",
+  hoopaIsland: "hoopaIsland"
 };
-export const MAPS_WITHOUT_INTERNAL_COLLISIONS = new Set(["ruins", "volcano", "forest", "cave"]);
+export const MAPS_WITHOUT_INTERNAL_COLLISIONS = new Set(["ruins", "volcano", "forest", "cave", "hoopaIsland", "tower"]);
+const worldForArena = arenaKey => arenaKey === "hoopaIsland" ? ISLAND_WORLD : WORLD;
 const ARENA_MAP_REFERENCE_SIZE = { width: 1365, height: 768 };
 const ARENA_MAP_SCALE = Math.max(
   WORLD.width / ARENA_MAP_REFERENCE_SIZE.width,
@@ -213,9 +234,10 @@ const arenaMapPointIsWalkable = (arenaKey, worldX, worldY) => {
   const image = getArenaImage(ARENA_MAP_IMAGE_KEYS[arenaKey]);
   if (!image?.complete || !image.naturalWidth) return null;
 
-  const scale = Math.max(WORLD.width / image.naturalWidth, WORLD.height / image.naturalHeight);
-  const offsetX = (WORLD.width - image.naturalWidth * scale) / 2;
-  const offsetY = (WORLD.height - image.naturalHeight * scale) / 2;
+  const world = worldForArena(arenaKey);
+  const scale = Math.max(world.width / image.naturalWidth, world.height / image.naturalHeight);
+  const offsetX = (world.width - image.naturalWidth * scale) / 2;
+  const offsetY = (world.height - image.naturalHeight * scale) / 2;
   const imageX = (worldX - offsetX) / scale;
   const imageY = (worldY - offsetY) / scale;
   if (arenaKey === "forest" && !pointInPolygon(imageX, imageY, FOREST_WALKABLE_BOUNDARY)) return false;
@@ -283,10 +305,16 @@ function deserializeNetworkValue(value, actorLookup) {
 }
 
 export class ArenaCombat {
-  constructor({ onHud, onEnd, onToast, onSpecial = (ability, complete) => complete(), onSound = () => {} }) {
+  constructor({
+    onHud, onEnd, onToast, onIslandBossAwaken = complete => complete(),
+    onIslandBossEnrage = () => {},
+    onSpecial = (ability, complete) => complete(), onSound = () => {}
+  }) {
     this.onHud = onHud;
     this.onEnd = onEnd;
     this.onToast = onToast;
+    this.onIslandBossAwaken = onIslandBossAwaken;
+    this.onIslandBossEnrage = onIslandBossEnrage;
     this.onSpecial = onSpecial;
     this.onSound = onSound;
     this.keys = new Set();
@@ -295,14 +323,58 @@ export class ArenaCombat {
     this.cameraShake = 0;
     this.screenFlash = 0;
     this.paused = false;
+    this.islandBossSpecialCinematic = null;
+    this.islandBossVictoryCinematic = null;
+    this.islandBossFinalForm = false;
+    this.islandBossSummonCount = 0;
     this.roundMatch = false;
     this.teamMode = false;
+    this.islandMode = false;
+    this.islandCompanions = [];
+    this.islandCompanionsEliminatedByBoss = false;
+    this.islandSpectating = false;
+    this.islandSpectateTarget = null;
+    this.world = WORLD;
     this.teamSelectionPending = false;
     this.online = false;
     this.onlineRole = null;
     this.remoteKeys = new Set();
     this.remoteAimPoint = null;
     this.onlineActorSnapshots = new Map();
+  }
+
+  healActor(actor, requestedAmount, bypassRateLimit = false) {
+    if (
+      !actor?.alive ||
+      actor.hp <= 0 ||
+      actor.hp >= actor.maxHp ||
+      !Number.isFinite(actor.maxHp) ||
+      actor.maxHp <= 0 ||
+      !Number.isFinite(requestedAmount) ||
+      requestedAmount <= 0
+    ) return 0;
+
+    const now = Number.isFinite(this.elapsed) ? this.elapsed : 0;
+    const recentHealing = Array.isArray(actor.recentHealing) ? actor.recentHealing : [];
+    const activeHealing = recentHealing.filter(entry =>
+      Number.isFinite(entry.time) && Number.isFinite(entry.amount) &&
+      now >= entry.time && now - entry.time < 1
+    );
+    const healingInWindow = activeHealing.reduce((total, entry) => total + entry.amount, 0);
+    const healingLimit = bypassRateLimit
+      ? Infinity
+      : actor.maxHp * MAX_HEALING_PER_SECOND_FRACTION - healingInWindow;
+    const amount = Math.min(
+      requestedAmount,
+      healingLimit,
+      actor.maxHp - actor.hp
+    );
+    actor.recentHealing = activeHealing;
+    if (amount <= 0) return 0;
+
+    actor.hp += amount;
+    activeHealing.push({ time: now, amount });
+    return amount;
   }
 
   recordTeamDamage(actor, damage) {
@@ -313,12 +385,29 @@ export class ArenaCombat {
 
   start(config) {
     this.finished = false;
+    this.islandBossAwakening = false;
+    this.islandBossSpecialCinematic = null;
+    this.islandBossVictoryCinematic = null;
+    this.islandCompanionsEliminatedByBoss = false;
     this.specialPending = false;
     this.frame = 0;
     this.keys.clear();
     this.mouse = { x: 0, y: 0, hasPosition: false };
     this.selectedAbility = null;
     this.mode = config.mode;
+    this.islandMode = config.mode === "island";
+    this.towerEncounter = Boolean(config.towerEncounter);
+    this.towerFloor = Number.isInteger(config.towerFloor) ? config.towerFloor : 0;
+    this.chestRoomEncounter = Boolean(config.chestRoomEncounter);
+    this.islandBossTest = this.islandMode && Boolean(config.islandBossTest);
+    this.islandBossFinalForm = this.islandMode && Boolean(config.islandBossFinalForm);
+    this.islandBossSummonCount = 0;
+    this.world = this.islandMode ? ISLAND_WORLD : WORLD;
+    this.islandWave = this.islandMode ? 1 : 0;
+    if (this.islandBossTest) this.islandWave = 5;
+    this.islandPowerMultiplier = this.islandMode && Number.isFinite(config.islandPowerMultiplier)
+      ? Math.max(1, config.islandPowerMultiplier)
+      : 1;
     this.online = Boolean(config.online);
     this.onlineRole = config.onlineRole || null;
     this.remoteKeys = new Set();
@@ -333,12 +422,14 @@ export class ArenaCombat {
     this.arenaKey = config.arena;
     this.elapsed = 0;
     this.roundElapsed = 0;
-    this.teamMode = config.mode === "duel" || config.mode === "ranked" || this.online;
+    this.teamMode = config.mode === "duel" || config.mode === "ranked" || this.islandMode || this.online;
     this.teamSelectionPending = false;
     this.pendingTeamState = null;
     this.playerTeam = null;
     this.opponentTeams = [];
-    this.roundMatch = config.mode === "brawl";
+    this.roundMatch = config.roundMatch === true || config.mode === "brawl";
+    this.roundMatchTargetWins = this.roundMatch ? 2 : 0;
+    this.roundMatchMaxRounds = this.roundMatch ? 3 : 0;
     this.roundNumber = 0;
     this.roundWins = { player: 0, opponents: 0 };
     this.roundPhase = null;
@@ -359,12 +450,14 @@ export class ArenaCombat {
     this.weather = null;
     this.attackCombos = [];
     this.texts = [];
-    const centerX = WORLD.width / 2;
-    const centerY = WORLD.height / 2;
-    const playerSpawn = config.mode === "training"
+    const centerX = this.world.width / 2;
+    const centerY = this.world.height / 2;
+    const playerSpawn = config.chestRoomEncounter
+      ? { x: centerX - 160, y: centerY - 70 }
+      : config.mode === "training"
       ? { x: centerX, y: centerY }
       : { x: centerX - 120, y: centerY };
-    if (config.arena === "cave" && config.mode !== "training") {
+    if (config.arena === "cave" && config.mode !== "training" && !config.chestRoomEncounter) {
       playerSpawn.x += 25;
       playerSpawn.y -= 15;
     }
@@ -372,7 +465,7 @@ export class ArenaCombat {
       if (!Array.isArray(config.pokemonTeam) || config.pokemonTeam.length !== 3 ||
           new Set(config.pokemonTeam.map(member => member?.species)).size !== 3 ||
           config.pokemonTeam.some(member => !POKEMON[member?.species] || !member.data)) {
-        throw new Error("Duelo y ranked requieren un equipo de tres Pokémon únicos y preparados.");
+        throw new Error("Los combates por equipos requieren tres Pokémon únicos y preparados.");
       }
       this.playerTeam = {
         isPlayer: true,
@@ -388,86 +481,296 @@ export class ArenaCombat {
     this.player = this.teamMode
       ? this.makeTeamActor(this.playerTeam, 0)
       : this.makeActor(config.pokemon, "player", playerSpawn.x, playerSpawn.y, 0, config.playerStatMultiplier || 1, config.pokemonData);
+    this.islandCompanions = [];
+    this.islandSpectating = false;
+    this.islandSpectateTarget = null;
+    if (this.islandMode) {
+      this.islandCompanions = this.playerTeam.members.slice(1).map((_, index) => {
+        const teamIndex = index + 1;
+        const companion = this.makeTeamActor(this.playerTeam, teamIndex);
+        companion.id = `island-companion-${teamIndex}`;
+        companion.isIslandCompanion = true;
+        companion.difficulty = DIFFICULTIES.hard;
+        companion.attackMultiplier *= companion.difficulty.damage;
+        companion.spawn = {
+          x: playerSpawn.x - 56,
+          y: playerSpawn.y + (index === 0 ? -56 : 56)
+        };
+        companion.x = companion.spawn.x;
+        companion.y = companion.spawn.y;
+        return companion;
+      });
+      this.playerTeam.activeIndex = 0;
+    }
     this.cameraPosition = { x: this.player.x, y: this.player.y };
-    const botCount = MODES[config.mode].bots;
-    const availableSpecies = Object.keys(POKEMON);
-    this.bots = Array.from({ length: botCount }, (_, index) => {
-      const opponentTeam = this.online && index === 0 ? onlineOpponentTeam : null;
-      const speciesIndex = opponentTeam
-        ? availableSpecies.indexOf(opponentTeam[0].species)
-        : Math.floor(Math.random() * availableSpecies.length);
-      const [species] = availableSpecies.splice(speciesIndex, 1);
-      const angle = botCount > 1
-        ? -Math.PI / 2 + Math.PI * index / (botCount - 1)
-        : 0;
-      const spawn = config.mode === "training"
-        ? { x: centerX + 225, y: centerY + 65 }
-        : config.mode === "duel"
-          ? { x: centerX + 120, y: centerY }
-          : { x: centerX + Math.cos(angle) * 140, y: centerY + Math.sin(angle) * 140 };
-      if (config.arena === "cave") {
-        if (config.mode === "training") {
-          spawn.x -= 5;
-          spawn.y += 10;
-        } else if (config.mode === "duel") {
-          spawn.x -= 10;
-          spawn.y += 20;
-        } else if (index === 1) {
-          spawn.y -= 15;
-        }
+    if (this.islandMode) {
+      this.bots = this.createIslandWaveActors(centerX, centerY);
+    } else {
+      const botCount = MODES[config.mode].bots;
+      const availableSpecies = Object.keys(POKEMON).filter(key => !POKEMON[key].islandOnly);
+      if (config.mode === "portGuard" && !availableSpecies.includes(config.opponentPokemon)) {
+        throw new Error("El Pokémon elegido por la guardia del puerto no está disponible.");
       }
-      const botMultiplier = this.ranked ? this.difficulty.healthMultiplier : 1;
-      if (this.teamMode) {
-        const teamSpecies = opponentTeam
-          ? opponentTeam.map(member => member.species)
-          : [species];
-        if (!opponentTeam) {
-          while (teamSpecies.length < 3) {
-            const nextIndex = Math.floor(Math.random() * availableSpecies.length);
-            teamSpecies.push(availableSpecies.splice(nextIndex, 1)[0]);
+      this.bots = Array.from({ length: botCount }, (_, index) => {
+        const opponentTeam = this.towerEncounter && index === 0
+          ? config.opponentTeam
+          : this.online && index === 0 ? onlineOpponentTeam : null;
+        const speciesIndex = opponentTeam
+          ? availableSpecies.indexOf(opponentTeam[0].species)
+          : config.mode === "portGuard"
+            ? availableSpecies.indexOf(config.opponentPokemon)
+            : Math.floor(Math.random() * availableSpecies.length);
+        const [species] = availableSpecies.splice(speciesIndex, 1);
+        const angle = botCount > 1
+          ? -Math.PI / 2 + Math.PI * index / (botCount - 1)
+          : 0;
+        const spawn = config.chestRoomEncounter
+          ? { x: centerX, y: centerY - this.world.height * 0.32 }
+          : config.mode === "training"
+          ? { x: centerX + 225, y: centerY + 65 }
+          : config.mode === "duel" || config.mode === "portGuard"
+            ? { x: centerX + 120, y: centerY }
+            : { x: centerX + Math.cos(angle) * 140, y: centerY + Math.sin(angle) * 140 };
+        if (config.arena === "cave") {
+          if (config.mode === "training") {
+            spawn.x -= 5;
+            spawn.y += 10;
+          } else if (config.mode === "duel") {
+            spawn.x -= 10;
+            spawn.y += 20;
+          } else if (index === 1) {
+            spawn.y -= 15;
           }
         }
-        const team = {
-          isPlayer: false,
-          remotePlayer: Boolean(opponentTeam),
-          botIndex: index,
-          members: opponentTeam || teamSpecies.map(key => ({
-            species: key,
-            data: createCombatPokemon(key, {
-              level: 1,
-              unlockedMoveIds: getMoveIdsUnlockedAtLevel(key, 1),
-              equippedMoveIds: getDefaultMoveIdsAtLevel(key, 1)
-            }),
-            statMultiplier: botMultiplier
-          })),
-          spawn,
-          activeIndex: 0,
-          defeated: new Set(),
-          usedPokemon: new Set(),
-          pokemonStats: new Map(),
-          speedMultiplier: this.ranked ? this.difficulty.speedMultiplier : 1,
-          difficulty: this.difficulty
-        };
-        this.opponentTeams.push(team);
-        const bot = this.makeTeamActor(team, 0);
-        bot.dummy = false;
+        const botMultiplier = this.ranked ? this.difficulty.healthMultiplier : 1;
+        if (this.teamMode) {
+          const teamSpecies = opponentTeam
+            ? opponentTeam.map(member => member.species)
+            : [species];
+          if (!opponentTeam) {
+            while (teamSpecies.length < 3) {
+              const nextIndex = Math.floor(Math.random() * availableSpecies.length);
+              teamSpecies.push(availableSpecies.splice(nextIndex, 1)[0]);
+            }
+          }
+          const team = {
+            isPlayer: false,
+            remotePlayer: Boolean(this.online && opponentTeam),
+            botIndex: index,
+            members: opponentTeam || teamSpecies.map(key => ({
+              species: key,
+              data: createCombatPokemon(key, {
+                level: 1,
+                unlockedMoveIds: getMoveIdsUnlockedAtLevel(key, 1),
+                equippedMoveIds: getDefaultMoveIdsAtLevel(key, 1)
+              }),
+              statMultiplier: botMultiplier
+            })),
+            spawn,
+            activeIndex: 0,
+            defeated: new Set(),
+            usedPokemon: new Set(),
+            pokemonStats: new Map(),
+            speedMultiplier: this.ranked ? this.difficulty.speedMultiplier : 1,
+            difficulty: this.difficulty
+          };
+          this.opponentTeams.push(team);
+          const bot = this.makeTeamActor(team, 0);
+          bot.dummy = false;
+          return bot;
+        }
+        const botData = createCombatPokemon(species, {
+          level: 1,
+          unlockedMoveIds: getMoveIdsUnlockedAtLevel(species, 1),
+          equippedMoveIds: getDefaultMoveIdsAtLevel(species, 1)
+        });
+        const bot = this.makeActor(species, `bot-${index}`, spawn.x, spawn.y, index + 1, botMultiplier, botData);
+        bot.speedMultiplier = this.ranked ? this.difficulty.speedMultiplier : 1;
+        bot.dummy = config.mode === "training";
+        bot.difficulty = this.difficulty;
         return bot;
-      }
-      const botData = createCombatPokemon(species, {
-        level: 1,
-        unlockedMoveIds: getMoveIdsUnlockedAtLevel(species, 1),
-        equippedMoveIds: getDefaultMoveIdsAtLevel(species, 1)
       });
-      const bot = this.makeActor(species, `bot-${index}`, spawn.x, spawn.y, index + 1, botMultiplier, botData);
-      bot.speedMultiplier = this.ranked ? this.difficulty.speedMultiplier : 1;
-      bot.dummy = config.mode === "training";
-      bot.difficulty = this.difficulty;
-      return bot;
-    });
-    this.combatants = [this.player, ...this.bots];
+    }
+    this.combatants = [this.player, ...this.islandCompanions, ...this.bots];
     this.paused = false;
+    if (this.islandBossTest) {
+      if (!this.islandBossFinalForm) this.eliminateIslandCompanions();
+      this.islandBossAwakening = true;
+      this.paused = true;
+      this.onIslandBossAwaken(() => this.revealIslandBoss());
+    }
     if (this.roundMatch) this.beginRound(1);
     this.onHud(this.getHudState());
+  }
+
+  createIslandWaveActors(centerX, centerY) {
+    const bossWave = this.islandWave === 5;
+    const speciesPool = Object.keys(POKEMON).filter(key => !POKEMON[key].islandOnly);
+    const species = bossWave ? ["hoopa"] : Array.from({ length: 2 }, () => {
+      const index = Math.floor(Math.random() * speciesPool.length);
+      return speciesPool.splice(index, 1)[0];
+    });
+    return species.map((key, index) => {
+      const finalForm = key === "hoopa" && this.islandBossFinalForm;
+      const actorSpecies = finalForm ? "hoopa_unbound" : key;
+      const spawn = {
+        x: centerX + 150,
+        y: centerY + (species.length === 1 ? 0 : (index === 0 ? -85 : 85))
+      };
+      const data = key === "hoopa"
+        ? getHoopaBossData(finalForm ? POKEMON.hoopa_unbound : POKEMON.hoopa)
+        : createCombatPokemon(key, {
+          level: 1,
+          unlockedMoveIds: getMoveIdsUnlockedAtLevel(key, 1),
+          equippedMoveIds: getDefaultMoveIdsAtLevel(key, 1)
+        });
+      const multiplier = key === "hoopa" ? this.islandPowerMultiplier : 1;
+      const bot = this.makeActor(actorSpecies, `bot-${index}`, spawn.x, spawn.y, 1, multiplier, data);
+      if (key === "hoopa") {
+        bot.islandBoss = true;
+        bot.islandBossHidden = true;
+        bot.islandBossBaseSpriteWidth = bot.spriteWidth;
+        bot.islandBossBaseSpriteHeight = bot.spriteHeight;
+        bot.islandBossBaseHitboxRadius = bot.hitboxRadius;
+        bot.islandBossFinalForm = finalForm;
+        bot.islandBossScale = finalForm ? 2 : 1;
+        if (finalForm) {
+          bot.islandBossEnraged = true;
+          bot.spriteWidth = bot.islandBossBaseSpriteWidth * 2;
+          bot.hitboxRadius = bot.islandBossBaseHitboxRadius * 2;
+          bot.islandBossSummonTimer = ISLAND_BOSS_SUMMON_INTERVAL;
+          bot.enrageAnimationTimer = 0;
+          const geometry = getSpriteGeometry(actorSpecies, bot.spriteWidth);
+          bot.spriteHeight = geometry?.bodyHeight || bot.islandBossBaseSpriteHeight * 2;
+          bot.spriteGeometryReady = Boolean(geometry);
+        }
+      }
+      const bossDamageMultiplier = finalForm ? 1.2 : key === "hoopa" ? 0.55 : 1;
+      bot.speedMultiplier = key === "hoopa" ? finalForm ? 1.2 : 0.8 : 1;
+      bot.attackMultiplier = multiplier * bossDamageMultiplier;
+      bot.difficulty = {
+        ...this.difficulty,
+        damage: this.difficulty.damage * multiplier * bossDamageMultiplier
+      };
+      return bot;
+    });
+  }
+
+  advanceIslandWave() {
+    if (!this.islandMode || !this.finished || this.islandWave >= 5) return false;
+    for (const actor of this.combatants) {
+      if (actor.teamState !== this.playerTeam || !actor.alive) continue;
+      const recovery = Math.round(actor.maxHp * 0.3);
+      actor.hp = Math.min(actor.maxHp, actor.hp + recovery);
+      actor.recentHealing = [];
+    }
+    this.islandWave += 1;
+    this.bots = this.createIslandWaveActors(this.world.width / 2, this.world.height / 2);
+    this.combatants = [this.player, ...this.islandCompanions, ...this.bots];
+    this.projectiles = [];
+    this.effects = [];
+    this.pendingCasts = [];
+    this.turrets = [];
+    this.decoys = [];
+    this.attackCombos = [];
+    this.texts = [];
+    this.finished = false;
+    if (this.islandWave === 5) {
+      if (!this.islandBossFinalForm) this.eliminateIslandCompanions();
+      if (this.finished) return true;
+      this.islandBossAwakening = true;
+      this.paused = true;
+      this.onIslandBossAwaken(() => this.revealIslandBoss());
+    } else {
+      this.onToast(`Oleada ${this.islandWave} de 5 · aparecen dos Pokémon`);
+    }
+    this.onHud(this.getHudState());
+    return true;
+  }
+
+  startIslandBossCinematic(actor, animationName, title, onComplete = null) {
+    if (!actor || actor.islandBossHidden) return false;
+    const animation = getAnimation(actor.species, animationName);
+    const animationDuration = animation?.durations?.reduce((sum, duration) => sum + duration, 0) / 60;
+    if (!animation || !Number.isFinite(animationDuration) || animationDuration <= 0) return false;
+    const preludeDuration = actor.islandBossEnraged && animationName === "special0" ? 0.82 : 0;
+    this.islandBossSpecialCinematic = {
+      actor,
+      animationName,
+      title,
+      animationDuration,
+      preludeDuration,
+      duration: preludeDuration + Math.max(1.05, animationDuration + 0.3),
+      startedAt: performance.now(),
+      onComplete
+    };
+    this.paused = true;
+    this.keys.clear();
+    this.onHud(this.getHudState());
+    return true;
+  }
+
+  eliminateIslandCompanions() {
+    const boss = this.bots.find(actor => actor.islandBoss);
+    if (!boss || !this.islandCompanions.some(actor => actor.alive)) return;
+    this.islandCompanionsEliminatedByBoss = true;
+    for (const companion of this.islandCompanions) {
+      if (companion.alive) this.handleDeath(companion, boss);
+    }
+    this.islandCompanions = [];
+    this.islandSpectateTarget = null;
+  }
+
+  revealIslandBoss() {
+    if (!this.islandBossAwakening) return;
+    const boss = this.bots.find(actor => actor.islandBoss);
+    if (boss) {
+      boss.islandBossHidden = false;
+      boss.anim = "shoot";
+      boss.animTime = 0;
+      boss.islandBossEntranceTimer = 0.9;
+      boss.islandBossBurstTimer = 0.9;
+      boss.invulnerable = Math.max(boss.invulnerable, 0.9);
+    }
+    if (this.islandCompanionsEliminatedByBoss) {
+      this.islandCompanionsEliminatedByBoss = false;
+    }
+    this.islandBossAwakening = false;
+    this.paused = false;
+    this.cameraShake = Math.max(this.cameraShake, 8);
+    this.screenFlash = Math.max(this.screenFlash, 0.65);
+    this.onHud(this.getHudState());
+  }
+
+  finishIslandWave(skipVictoryCinematic = false) {
+    if (this.finished) return;
+    const boss = this.islandMode ? this.bots.find(actor => actor.islandBoss) : null;
+    if (!skipVictoryCinematic && this.islandWave === 5 && boss && !boss.alive) {
+      boss.islandBossHidden = true;
+      this.islandBossVictoryCinematic = {
+        actor: boss,
+        startedAt: performance.now(),
+        duration: 4.4
+      };
+      this.paused = true;
+      this.onHud(this.getHudState());
+      return;
+    }
+    this.finished = true;
+    this.onHud(this.getHudState());
+    this.onEnd({
+      win: this.islandWave === 5,
+      islandWaveComplete: true,
+      islandWave: this.islandWave,
+      kills: this.kills,
+      damage: Math.round(this.damageDone),
+      time: this.elapsed,
+      reason: this.islandWave === 5 ? "¡Hoopa ha sido derrotado!" : `Oleada ${this.islandWave} superada`,
+      mode: "island",
+      matchId: this.matchId,
+      pokemonKey: this.playerTeam.members[0].species,
+      pokemonKeys: this.playerTeam.members.map(member => member.species)
+    });
   }
 
   makeActor(species, id, x, y, team, statMultiplier = 1, dataOverride = null) {
@@ -511,7 +814,13 @@ export class ArenaCombat {
     );
     actor.teamState = team;
     actor.teamIndex = memberIndex;
+    actor.isIslandCompanion = this.islandMode && team.isPlayer && memberIndex > 0;
     actor.isRemotePlayer = Boolean(team.remotePlayer);
+    actor.spectral = Boolean(member.spectral);
+    actor.boss = Boolean(member.boss);
+    actor.bossName = member.bossName || null;
+    actor.secondPhase = Boolean(member.secondPhase);
+    actor.secondPhaseTriggered = Boolean(team.pokemonStats.get(member.species)?.secondPhaseTriggered);
     actor.invulnerable = 1;
     if (!team.isPlayer) {
       actor.speedMultiplier = team.speedMultiplier;
@@ -621,8 +930,38 @@ export class ArenaCombat {
     this.roundPhaseTimer = 4;
     this.roundPhasePrepared = true;
     this.keys.clear();
+    if (this.roundMatch && this.teamMode && roundNumber > 1) {
+      this.resetRoundTeams();
+    }
     this.resetRoundActors("idle");
     this.onHud(this.getHudState());
+  }
+
+  resetRoundTeams() {
+    const teams = [this.playerTeam, ...this.opponentTeams].filter(Boolean);
+    for (const team of teams) {
+      const previousActor = this.combatants.find(actor =>
+        actor.teamState === team && actor.teamIndex === team.activeIndex
+      );
+      team.defeated.clear();
+      team.activeIndex = 0;
+      team.usedPokemon.clear();
+      for (const stats of team.pokemonStats.values()) {
+        stats.secondPhaseTriggered = false;
+      }
+      const actor = this.makeTeamActor(team, 0);
+      this.combatants = this.combatants.filter(combatant => combatant.teamState !== team);
+      this.combatants.push(actor);
+      if (team.isPlayer) {
+        this.player = actor;
+      } else {
+        const botIndex = this.bots.indexOf(previousActor);
+        if (botIndex >= 0) this.bots[botIndex] = actor;
+        else this.bots.push(actor);
+      }
+    }
+    this.teamSelectionPending = false;
+    this.pendingTeamState = null;
   }
 
   resetRoundActors(animation) {
@@ -738,7 +1077,10 @@ export class ArenaCombat {
         this.onToast(`¡Ronda ${this.roundNumber}, empieza!`);
         this.onHud(this.getHudState());
       } else if (phase === "victory") {
-        const nextPhase = this.roundNumber === 3 ? "final" : "intermission";
+        const matchComplete = this.roundNumber >= this.roundMatchMaxRounds ||
+          this.roundWins.player >= this.roundMatchTargetWins ||
+          this.roundWins.opponents >= this.roundMatchTargetWins;
+        const nextPhase = matchComplete ? "final" : "intermission";
         const animation = nextPhase === "final" ? "deepbreath" : "sleep";
         this.roundPhase = nextPhase;
         this.roundPhaseTimer = this.roundAnimationDuration(animation, nextPhase === "final" ? 1.5 : 1.2);
@@ -790,12 +1132,29 @@ export class ArenaCombat {
     });
   }
 
+  finishPortGuard(playerWon) {
+    if (this.finished) return;
+    this.finished = true;
+    this.roundPhase = null;
+    this.roundPhaseTimer = 0;
+    this.onHud(this.getHudState());
+    this.onEnd({
+      win: playerWon,
+      kills: this.kills,
+      damage: Math.round(this.damageDone),
+      time: this.elapsed,
+      reason: playerWon ? "¡Has ganado el duelo!" : "La guardia te ha vencido.",
+      mode: this.mode,
+      matchId: this.matchId
+    });
+  }
+
   setPaused(value) {
     this.paused = value;
   }
 
   handleKeyDown(event) {
-    if (this.paused || this.roundPhase || this.teamSelectionPending) return;
+    if (this.paused || this.roundPhase || this.teamSelectionPending || this.islandSpectating) return;
     this.keys.add(event.code);
     if (event.code === "Space") this.dash(this.player, this.mouseAimDirection());
     if (event.code === "Digit1") this.useAbility(this.player, 0);
@@ -817,8 +1176,8 @@ export class ArenaCombat {
   screenToWorld(x, y) {
     const camera = this.camera;
     return {
-      x: clamp((x - camera.offsetX) / camera.zoom + camera.x, 0, WORLD.width),
-      y: clamp((y - camera.offsetY) / camera.zoom + camera.y, 0, WORLD.height)
+      x: clamp((x - camera.offsetX) / camera.zoom + camera.x, 0, this.world.width),
+      y: clamp((y - camera.offsetY) / camera.zoom + camera.y, 0, this.world.height)
     };
   }
 
@@ -842,14 +1201,14 @@ export class ArenaCombat {
     if (!actor || !actor.alive || this.teamSelectionPending || this.paused) return;
     if (input.aimPoint && Number.isFinite(input.aimPoint.x) && Number.isFinite(input.aimPoint.y)) {
       this.remoteAimPoint = {
-        x: clamp(input.aimPoint.x, 0, WORLD.width),
-        y: clamp(input.aimPoint.y, 0, WORLD.height)
+        x: clamp(input.aimPoint.x, 0, this.world.width),
+        y: clamp(input.aimPoint.y, 0, this.world.height)
       };
     }
     if (input.kind === "pointer" && Number.isFinite(input.x) && Number.isFinite(input.y)) {
       this.remoteAimPoint = {
-        x: clamp(input.x, 0, WORLD.width),
-        y: clamp(input.y, 0, WORLD.height)
+        x: clamp(input.x, 0, this.world.width),
+        y: clamp(input.y, 0, this.world.height)
       };
       return;
     }
@@ -1025,6 +1384,25 @@ export class ArenaCombat {
   }
 
   update(dt) {
+    if (this.islandBossVictoryCinematic) {
+      const cinematic = this.islandBossVictoryCinematic;
+      const elapsed = Math.max(0, (performance.now() - cinematic.startedAt) / 1000);
+      if (elapsed < cinematic.duration) return;
+      this.islandBossVictoryCinematic = null;
+      this.paused = false;
+      this.finishIslandWave(true);
+      return;
+    }
+    if (this.islandBossSpecialCinematic) {
+      const cinematic = this.islandBossSpecialCinematic;
+      const elapsed = Math.max(0, (performance.now() - cinematic.startedAt) / 1000);
+      if (elapsed < cinematic.duration) return;
+      this.islandBossSpecialCinematic = null;
+      this.paused = false;
+      cinematic.onComplete?.(elapsed);
+      this.onHud(this.getHudState());
+      return;
+    }
     if (this.paused || !this.player || this.finished || this.teamSelectionPending) return;
     dt = Math.max(0, Math.min(dt, 0.04));
     if (this.roundPhase) {
@@ -1038,6 +1416,8 @@ export class ArenaCombat {
     this.frame += 1;
     this.updateActorTimers(dt);
     if (this.teamSelectionPending || this.finished) return;
+    this.updateIslandBossSummons(dt);
+    if (this.finished) return;
     this.updateDashCombos(dt);
     this.updateAttackCombos(dt);
     if (this.roundPhase) return;
@@ -1045,6 +1425,12 @@ export class ArenaCombat {
     if (this.roundPhase || this.teamSelectionPending || this.finished) return;
     this.updateRemotePlayer(dt);
     if (this.roundPhase || this.teamSelectionPending || this.finished) return;
+    if (this.islandMode) {
+      for (const companion of this.islandCompanions) {
+        this.updateBot(companion, dt);
+        if (this.finished) return;
+      }
+    }
     for (const bot of this.bots) {
       if (bot.isRemotePlayer) continue;
       this.updateBot(bot, dt);
@@ -1064,6 +1450,52 @@ export class ArenaCombat {
     if (this.frame % 5 === 0) this.onHud(this.getHudState());
   }
 
+  updateIslandBossSummons(dt) {
+    if (!this.islandBossFinalForm) return;
+    const boss = this.bots.find(actor => actor.islandBoss);
+    if (!boss?.alive) return;
+    boss.islandBossSummonTimer = Math.max(0, boss.islandBossSummonTimer - dt);
+    if (boss.islandBossSummonTimer > 0) return;
+    boss.islandBossSummonTimer = ISLAND_BOSS_SUMMON_INTERVAL;
+
+    const speciesPool = Object.keys(POKEMON).filter(key => !POKEMON[key].islandOnly);
+    if (!speciesPool.length) throw new Error("No hay Pokémon disponibles para la invocación de Hoopa.");
+    const species = speciesPool[Math.floor(Math.random() * speciesPool.length)];
+    const data = createCombatPokemon(species, {
+      level: 1,
+      unlockedMoveIds: getMoveIdsUnlockedAtLevel(species, 1),
+      equippedMoveIds: getDefaultMoveIdsAtLevel(species, 1)
+    });
+    const angle = Math.random() * Math.PI * 2;
+    const distance = boss.hitboxRadius + 110;
+    let x = clamp(boss.x + Math.cos(angle) * distance, 48, this.world.width - 48);
+    let y = clamp(boss.y + Math.sin(angle) * distance, 48, this.world.height - 48);
+    for (let attempt = 0; attempt < 8 && this.collides(x, y, data.radius); attempt += 1) {
+      const alternateAngle = angle + (attempt + 1) * Math.PI / 4;
+      x = clamp(boss.x + Math.cos(alternateAngle) * distance, 48, this.world.width - 48);
+      y = clamp(boss.y + Math.sin(alternateAngle) * distance, 48, this.world.height - 48);
+    }
+
+    const summon = this.makeActor(
+      species, `island-summon-${++this.islandBossSummonCount}`, x, y, 1, 1, data
+    );
+    summon.islandBossSummon = true;
+    summon.attackMultiplier = this.islandPowerMultiplier;
+    summon.difficulty = {
+      ...this.difficulty,
+      damage: this.difficulty.damage * this.islandPowerMultiplier
+    };
+    summon.brain.target = this.player;
+    summon.decision = 0;
+    this.bots.push(summon);
+    this.combatants.push(summon);
+    this.effects.push({
+      kind: "impact", sprite: "impact", size: 128, x, y,
+      color: "#d8a1ff", life: 0.45, maxLife: 0.45
+    });
+    this.onToast(`${POKEMON[species].name} ha sido invocado por Hoopa. ¡Va a por ti!`);
+  }
+
   updateActorTimers(dt) {
     for (const actor of [...this.combatants, ...this.decoys]) {
       if (!actor.alive) {
@@ -1079,6 +1511,22 @@ export class ArenaCombat {
       actor.sleepTimer = Math.max(0, actor.sleepTimer - dt);
       actor.hitFlash = Math.max(0, actor.hitFlash - dt);
       actor.dashCooldown = Math.max(0, actor.dashCooldown - dt);
+      actor.enrageAnimationTimer = Math.max(0, (actor.enrageAnimationTimer || 0) - dt);
+      actor.islandBossAnimationTimer = Math.max(0, (actor.islandBossAnimationTimer || 0) - dt);
+      actor.islandBossEntranceTimer = Math.max(0, (actor.islandBossEntranceTimer || 0) - dt);
+      actor.islandBossBurstTimer = Math.max(0, (actor.islandBossBurstTimer || 0) - dt);
+      if (actor.islandBossEnraged) {
+        const growthDuration = actor.islandBossGrowthDuration || 0.8;
+        if (actor.islandBossGrowthTimer > 0) {
+          actor.islandBossGrowthTimer = Math.max(0, actor.islandBossGrowthTimer - dt);
+          const progress = 1 - actor.islandBossGrowthTimer / growthDuration;
+          actor.islandBossScale = 1 + Math.max(0, Math.min(1, progress));
+          actor.hitboxRadius = actor.islandBossBaseHitboxRadius * actor.islandBossScale;
+        } else {
+          actor.islandBossScale = 2;
+          actor.hitboxRadius = actor.islandBossBaseHitboxRadius * 2;
+        }
+      }
       actor.animTime += dt;
       if (actor.anim === "hurt" && actor.hurtTimer <= 0) actor.anim = "idle";
       if ((actor.anim === "attack" || actor.anim === "shoot" || actor.anim === "dash") && actor.animTime > 0.48) actor.anim = "idle";
@@ -1088,12 +1536,12 @@ export class ArenaCombat {
       }
       if (actor.specialBuff) {
         actor.specialBuff.timer = Math.max(0, actor.specialBuff.timer - dt);
-        actor.hp = Math.min(actor.maxHp, actor.hp + (actor.specialBuff.ability.healPerSecond || 0) * dt);
+        this.healActor(actor, (actor.specialBuff.ability.healPerSecond || 0) * dt);
         if (!actor.specialBuff.timer) actor.specialBuff = null;
       }
       if (actor.battleBuff) {
         actor.battleBuff.timer = Math.max(0, actor.battleBuff.timer - dt);
-        actor.hp = Math.min(actor.maxHp, actor.hp + (actor.battleBuff.regeneration || 0) * dt);
+        this.healActor(actor, (actor.battleBuff.regeneration || 0) * dt);
         if (!actor.battleBuff.timer) actor.battleBuff = null;
       }
       if (actor.screenGuard) {
@@ -1121,6 +1569,7 @@ export class ArenaCombat {
       if (status.damagePerSecond > 0) {
         const damage = Math.min(actor.hp, status.damagePerSecond * dt);
         actor.hp = Math.max(0, actor.hp - damage);
+        this.checkIslandBossRage(actor);
         if (this.isPlayerTeamActor(status.source)) {
           this.damageDone += damage;
           this.recordTeamDamage(status.source, damage);
@@ -1136,6 +1585,7 @@ export class ArenaCombat {
 
   updatePlayer(dt) {
     const actor = this.player;
+    if (!actor.alive || this.islandSpectating) return;
     const aim = this.mouseAimDirection(actor);
     if (aim) actor.aim = aim;
     const axisX = Number(this.keys.has("KeyD") || this.keys.has("ArrowRight")) - Number(this.keys.has("KeyA") || this.keys.has("ArrowLeft"));
@@ -1152,14 +1602,24 @@ export class ArenaCombat {
       bot.vy = 0;
       return;
     }
+    const difficulty = bot.difficulty || this.difficulty;
     bot.decision -= dt;
     const target = bot.brain.target;
     if (bot.decision <= 0 || !target?.alive) {
-      bot.decision = this.difficulty.reaction * 0.85 + Math.random() * 0.12;
-      const candidates = [...this.combatants, ...this.decoys]
-        .filter(actor => actor !== bot && actor.alive && actor.team !== bot.team);
-      bot.brain.target = candidates.sort((a, b) => distance(bot, a) - distance(bot, b))[0] || this.player;
-      if (Math.random() < 0.35 + (this.ranked ? (1 - this.difficulty.aim) * 0.12 : 0)) bot.brain.strafe *= -1;
+      bot.decision = difficulty.reaction * 0.85 + Math.random() * 0.12;
+      const candidates = this.islandMode
+        ? bot.teamState?.isPlayer
+          ? this.bots.filter(actor => actor.alive)
+          : this.getIslandPlayerParty()
+        : [...this.combatants, ...this.decoys]
+          .filter(actor => actor !== bot && actor.alive && actor.team !== bot.team);
+      const alternateTargets = bot.islandBossFinalForm
+        ? candidates.filter(actor => actor !== target)
+        : [];
+      bot.brain.target = alternateTargets.length
+        ? alternateTargets[Math.floor(Math.random() * alternateTargets.length)]
+        : candidates.sort((a, b) => distance(bot, a) - distance(bot, b))[0] || this.player;
+      if (Math.random() < 0.35 + (this.ranked ? (1 - difficulty.aim) * 0.12 : 0)) bot.brain.strafe *= -1;
       const nextTarget = bot.brain.target;
       if (!nextTarget) return;
       const d = distance(bot, nextTarget);
@@ -1169,23 +1629,23 @@ export class ArenaCombat {
       bot.aim = this.addAimError(bot, targetDirection);
       const move = bot.data.moves;
       const incoming = this.isProjectileThreatening(bot);
-      if (incoming && bot.dashCharges > 0 && Math.random() < (this.difficulty.dodgeChance ?? 0.25)) {
+      if (incoming && bot.dashCharges > 0 && Math.random() < (difficulty.dodgeChance ?? 0.25)) {
         this.dash(bot, normalized(bot.x - incoming.owner.x, bot.y - incoming.owner.y));
-      } else if (d < 175 && Math.random() < 0.14 * this.difficulty.aggression && bot.dashCharges > 0) {
+      } else if (d < 175 && Math.random() < 0.14 * difficulty.aggression && bot.dashCharges > 0) {
         this.dash(bot, normalized(bot.x - nextTarget.x, bot.y - nextTarget.y));
-      } else if (d < 205 && Math.random() < 0.22 * this.difficulty.aggression) {
+      } else if (d < 205 && Math.random() < 0.22 * difficulty.aggression) {
         this.dash(bot, normalized(nextTarget.x - bot.x, nextTarget.y - bot.y));
       }
       bot.aim = this.addAimError(bot, targetDirection);
       const ready = move.map((ability, index) => ({ ability, index })).filter(item => bot.cooldowns[item.index] <= 0);
-      const aimRangeScale = this.ranked ? 0.65 + 0.35 * this.difficulty.aim : this.difficulty.aim;
+      const aimRangeScale = this.ranked ? 0.65 + 0.35 * difficulty.aim : difficulty.aim;
       const choices = ready.filter(item => d < (item.ability.range || 430) * aimRangeScale);
-      if (choices.length && Math.random() < Math.min(0.95, 0.76 * this.difficulty.aggression)) {
+      if (choices.length && Math.random() < Math.min(0.95, 0.76 * difficulty.aggression)) {
         const choice = choices[Math.floor(Math.random() * choices.length)];
         this.useAbility(bot, choice.index, nextTarget);
         if (this.roundPhase) return;
       }
-      if (d < BASIC_ATTACK_RANGE + bot.hitboxRadius && Math.random() < this.difficulty.aggression) this.basicAttack(bot);
+      if (d < BASIC_ATTACK_RANGE + bot.hitboxRadius && Math.random() < difficulty.aggression) this.basicAttack(bot);
       if (this.roundPhase) return;
     }
     const targetNow = bot.brain.target;
@@ -1196,7 +1656,7 @@ export class ArenaCombat {
     const direction = normalized(targetNow.x - bot.x, targetNow.y - bot.y);
     const d = distance(bot, targetNow);
     const preferred = (bot.data.moves[0].kind === "slash" ? 78 : 175) *
-      (this.difficulty.preferredRangeMultiplier || 1);
+      (difficulty.preferredRangeMultiplier || 1);
     let mx = 0;
     let my = 0;
     if (d > preferred + 30) {
@@ -1221,17 +1681,18 @@ export class ArenaCombat {
     const targetCenter = bodyCenter(targetNow);
     const botCenter = bodyCenter(bot);
     bot.aim = this.addAimError(bot, normalized(targetCenter.x - botCenter.x, targetCenter.y - botCenter.y));
-    if (this.ranked && this.difficulty.pursuitMultiplier) {
-      mx *= this.difficulty.pursuitMultiplier;
-      my *= this.difficulty.pursuitMultiplier;
+    if (this.ranked && difficulty.pursuitMultiplier) {
+      mx *= difficulty.pursuitMultiplier;
+      my *= difficulty.pursuitMultiplier;
     }
     this.moveActor(bot, mx, my, dt);
   }
 
   addAimError(actor, direction) {
-    if (actor === this.player || !this.difficulty.aimError) return direction;
+    const difficulty = actor.difficulty || this.difficulty;
+    if (actor === this.player || !difficulty.aimError) return direction;
     const angle = Math.atan2(direction.y, direction.x) +
-      (Math.random() * 2 - 1) * this.difficulty.aimError;
+      (Math.random() * 2 - 1) * difficulty.aimError;
     return { x: Math.cos(angle), y: Math.sin(angle) };
   }
 
@@ -1344,32 +1805,37 @@ export class ArenaCombat {
   applyMovement(actor, dx, dy) {
     const radius = actor.hitboxRadius;
     const nextX = actor.x + dx;
-    if (withinBotZone(actor, nextX, actor.y) && !this.collides(nextX, actor.y, radius)) actor.x = nextX;
+    if ((this.islandMode || withinBotZone(actor, nextX, actor.y)) && !this.collides(nextX, actor.y, radius)) actor.x = nextX;
     const nextY = actor.y + dy;
-    if (withinBotZone(actor, actor.x, nextY) && !this.collides(actor.x, nextY, radius)) actor.y = nextY;
+    if ((this.islandMode || withinBotZone(actor, actor.x, nextY)) && !this.collides(actor.x, nextY, radius)) actor.y = nextY;
   }
 
   collides(x, y, radius) {
     if (ARENA_MAP_IMAGE_KEYS[this.arenaKey]) {
-      const edgeSamples = [
-        [0, 0], [radius, 0], [-radius, 0], [0, radius], [0, -radius],
-        [radius * 0.7, radius * 0.7], [-radius * 0.7, radius * 0.7],
-        [radius * 0.7, -radius * 0.7], [-radius * 0.7, -radius * 0.7]
-      ];
+      const edgeSamples = this.arenaKey === "hoopaIsland"
+        ? [[0, 0], ...Array.from({ length: 16 }, (_, index) => {
+          const angle = index * Math.PI / 8;
+          return [Math.cos(angle) * radius, Math.sin(angle) * radius];
+        })]
+        : [
+          [0, 0], [radius, 0], [-radius, 0], [0, radius], [0, -radius],
+          [radius * 0.7, radius * 0.7], [-radius * 0.7, radius * 0.7],
+          [radius * 0.7, -radius * 0.7], [-radius * 0.7, -radius * 0.7]
+        ];
       if (edgeSamples.some(([dx, dy]) => {
         const worldX = x + dx;
         const worldY = y + dy;
         const onWalkableSurface = arenaMapPointIsWalkable(this.arenaKey, worldX, worldY);
         if (onWalkableSurface !== null) return !onWalkableSurface;
         if (this.arenaKey === "ruins") return !insideIsland(worldX, worldY);
-        return worldX < 24 || worldX > WORLD.width - 24 ||
-          worldY < 24 || worldY > WORLD.height - 24;
+        return worldX < 24 || worldX > this.world.width - 24 ||
+          worldY < 24 || worldY > this.world.height - 24;
       })) return true;
-    } else if (x < radius + 24 || x > WORLD.width - radius - 24 ||
-               y < radius + 24 || y > WORLD.height - radius - 24) {
+    } else if (x < radius + 24 || x > this.world.width - radius - 24 ||
+               y < radius + 24 || y > this.world.height - radius - 24) {
       return true;
     }
-    return obstaclesForArena(this.arenaKey).some(rect => {
+    return (this.chestRoomEncounter ? [] : obstaclesForArena(this.arenaKey)).some(rect => {
       const nearestX = clamp(x, rect.x - rect.w / 2, rect.x + rect.w / 2);
       const nearestY = clamp(y, rect.y - rect.h / 2, rect.y + rect.h / 2);
       return Math.hypot(x - nearestX, y - nearestY) < radius + 3;
@@ -1404,7 +1870,7 @@ export class ArenaCombat {
     }
   }
 
-  useAbility(actor, index, explicitTarget = null, explicitPoint = null, specialReady = false) {
+  useAbility(actor, index, explicitTarget = null, explicitPoint = null, specialReady = false, cinematicComplete = false) {
     const ability = actor?.data.moves[index];
     if (this.paused || this.roundPhase || this.finished || !actor?.alive || !ability || ability.empty || actor.cooldowns[index] > 0 || actor.stun > 0 || actor.sleepTimer > 0) return;
     if (actor.root > 0 && (ability.kind === "dash" || ability.kind === "blink" || ability.specialKind === "ultradash")) {
@@ -1423,6 +1889,16 @@ export class ArenaCombat {
         this.useAbility(actor, index, explicitTarget, explicitPoint, true);
       });
       return;
+    }
+    const bossAnimation = actor.islandBossEnraged && ability.special &&
+      ability.specialKind !== "ultradash"
+      ? ability.specialKind === "shadowVortex" ? "special2" : "special1"
+      : null;
+    if (bossAnimation && !cinematicComplete) {
+      this.startIslandBossCinematic(actor, bossAnimation, ability.name, () => {
+        this.useAbility(actor, index, explicitTarget, explicitPoint, specialReady, true);
+      });
+      if (this.islandBossSpecialCinematic) return;
     }
     if (actor === this.player && !ability.special) this.onSound("ability");
     const sprite = abilityEffectSprite(actor, ability);
@@ -1469,7 +1945,7 @@ export class ArenaCombat {
         damage: ability.damage, moveKind: ability.kind, special: ability.special,
         range, travelled: 0, radius, collisionRadius, visualRadius: clamp(radius * 0.18, 7, 18),
         color: ability.color, effect: ability.effect, sprite, vfx: ability.vfx, projectileImage: ability.projectileImage,
-        trail: ability.projectileImage ? [] : null,
+        trail: ability.projectileImage || actor.islandBoss ? [] : null,
         age: 0,
         ttl: range / speed * (1 + (ability.bounceCount || 0) + Number(Boolean(ability.returnToOwner))) + 0.3,
         bounceRemaining: ability.bounceCount || 0, returnToOwner: Boolean(ability.returnToOwner),
@@ -1493,6 +1969,7 @@ export class ArenaCombat {
           radius, collisionRadius: clamp(radius * 0.35, 5, 12),
           visualRadius: clamp(radius * 0.8, 8, 14), color: ability.color,
           effect: ability.effect || "star", sprite, vfx: ability.vfx,
+          trail: actor.islandBoss ? [] : null,
           age: -shotIndex * (ability.shotInterval || 0.05),
           ttl: range / ability.speed * (1 + (ability.bounceCount || 0) + Number(Boolean(ability.returnToOwner))) + 0.3,
           bounceRemaining: ability.bounceCount || 0, returnToOwner: Boolean(ability.returnToOwner),
@@ -1537,8 +2014,8 @@ export class ArenaCombat {
     } else if (ability.kind === "shield") {
       actor.shield = Math.max(actor.shield, ability.shield);
       actor.shieldTime = ability.duration;
-      if (ability.heal) actor.hp = Math.min(actor.maxHp, actor.hp + ability.heal);
-      if (ability.healFraction) actor.hp = Math.min(actor.maxHp, actor.hp + Math.round(actor.maxHp * ability.healFraction));
+      if (ability.heal) this.healActor(actor, ability.heal);
+      if (ability.healFraction) this.healActor(actor, Math.round(actor.maxHp * ability.healFraction));
       this.effects.push({
         kind: "shield", sprite: "shield", size: 144, x: origin.x, y: origin.y,
         color: ability.color, vfx: ability.vfx, vfxSize: 132, life: ability.duration, maxLife: ability.duration
@@ -1798,7 +2275,7 @@ export class ArenaCombat {
       if (ability.buffStat === "specialAttack") buff.specialAttack = multiplier;
       if (ability.buffStat === "speed") buff.speed = multiplier;
       if (ability.buffStat === "defense") buff.defense = 1 / multiplier;
-      if (ability.buffStat === "regeneration") buff.regeneration = 4 * buff.stacks;
+      if (ability.buffStat === "regeneration") buff.regeneration = 1.5 * buff.stacks;
       actor.battleBuff = buff;
       addEffect("specialAura", ability.buffDuration, { owner: actor, radius: 64, spriteSize: 116 });
       this.onToast(`${actor.data.name}: ${ability.name} · ${buff.stacks}/3`);
@@ -1828,7 +2305,7 @@ export class ArenaCombat {
       return true;
     }
     if (ability.behavior === "rest") {
-      actor.hp = Math.min(actor.maxHp, actor.hp + Math.round(actor.maxHp * ability.healFraction));
+      this.healActor(actor, Math.round(actor.maxHp * ability.healFraction), ability.bypassHealingRateLimit);
       actor.sleepTimer = ability.sleepDuration || 1.8;
       actor.vx = 0;
       actor.vy = 0;
@@ -1857,6 +2334,7 @@ export class ArenaCombat {
     if (ability.behavior === "boom") {
       const selfCost = Math.min(Math.max(0, actor.hp - 1), Math.round(actor.hp * (ability.selfCostFraction || 0.25)));
       actor.hp -= selfCost;
+      this.checkIslandBossRage(actor);
       this.effects.push({
         kind: "area", x: origin.x, y: origin.y, radius: 180, size: 220,
         color, vfx: ability.vfx, vfxSize: 180, life: 0.5, maxLife: 0.5
@@ -2015,7 +2493,7 @@ export class ArenaCombat {
         }
         break;
       case "starEvolution":
-        actor.hp = Math.min(actor.maxHp, actor.hp + 18);
+        this.healActor(actor, 8);
         actor.shield = Math.max(actor.shield, ability.shield);
         actor.shieldTime = Math.max(actor.shieldTime, ability.duration);
         actor.specialBuff = { timer: ability.duration, ability };
@@ -2131,7 +2609,7 @@ export class ArenaCombat {
         special: ability.special, tick: ability.burnTick, tickTimer: 0.2, root: ability.root || 0, owner: actor
       });
     }
-    if (ability.heal) actor.hp = Math.min(actor.maxHp, actor.hp + ability.heal);
+    if (ability.heal) this.healActor(actor, ability.heal);
   }
 
   startDashCombo(actor, ability, target, direction) {
@@ -2199,8 +2677,8 @@ export class ArenaCombat {
     const direction = distanceToPoint > 0.001 ? normalized(offsetX, offsetY) : actor.aim;
     const distanceInRange = Math.min(distanceToPoint, range);
     return {
-      x: clamp(center.x + direction.x * distanceInRange, 24, WORLD.width - 24),
-      y: clamp(center.y + direction.y * distanceInRange, 24, WORLD.height - 24)
+      x: clamp(center.x + direction.x * distanceInRange, 24, this.world.width - 24),
+      y: clamp(center.y + direction.y * distanceInRange, 24, this.world.height - 24)
     };
   }
 
@@ -2212,8 +2690,15 @@ export class ArenaCombat {
   }
 
   enemiesOf(actor) {
+    if (this.islandMode && actor !== this.player && !actor?.teamState?.isPlayer) {
+      return this.getIslandPlayerParty();
+    }
     return [...this.combatants, ...this.decoys]
       .filter(other => other !== actor && other.alive && other.team !== actor.team);
+  }
+
+  getIslandPlayerParty() {
+    return [this.player, ...this.islandCompanions].filter(actor => actor?.alive);
   }
 
   updateSummons(dt) {
@@ -2246,7 +2731,7 @@ export class ArenaCombat {
         burnDuration: turret.burnDuration, burnTick: turret.burnTick,
         age: 0, ttl: turret.range / turret.speed, dead: false
       });
-      turret.cooldown = 0.65;
+      turret.cooldown = 0.65 * COOLDOWN_INCREASE_SCALE;
     }
     this.turrets = this.turrets.filter(turret => turret.life > 0 && turret.owner.alive);
   }
@@ -2292,6 +2777,54 @@ export class ArenaCombat {
     return true;
   }
 
+  checkIslandBossRage(actor) {
+    if (!actor.islandBoss || actor.islandBossHidden || actor.islandBossEnraged ||
+        actor.hp <= 0 || actor.hp > actor.maxHp * 0.5) return false;
+    actor.islandBossEnraged = true;
+    actor.species = "hoopa_unbound";
+    actor.data = getHoopaBossData(POKEMON.hoopa_unbound);
+    const baseSpriteWidth = actor.islandBossBaseSpriteWidth || actor.spriteWidth;
+    const baseSpriteHeight = actor.islandBossBaseSpriteHeight || actor.spriteHeight;
+    const baseHitboxRadius = actor.islandBossBaseHitboxRadius || actor.hitboxRadius;
+    actor.spriteWidth = baseSpriteWidth * 2;
+    actor.hitboxRadius = baseHitboxRadius;
+    actor.islandBossScale = 1;
+    actor.islandBossGrowthDuration = 0.8;
+    actor.islandBossGrowthTimer = actor.islandBossGrowthDuration;
+    const geometry = getSpriteGeometry(actor.species, actor.spriteWidth);
+    if (geometry) {
+      actor.spriteHeight = geometry.bodyHeight;
+      actor.spriteGeometryReady = true;
+    } else {
+      actor.spriteHeight = baseSpriteHeight * 2;
+      actor.spriteGeometryReady = false;
+    }
+    actor.anim = "idle";
+    actor.animTime = 0;
+    actor.enrageAnimationTimer = ISLAND_BOSS_ENRAGE_DURATION;
+    actor.islandBossBurstTimer = 1.2;
+    actor.invulnerable = Math.max(actor.invulnerable, ISLAND_BOSS_ENRAGE_DURATION);
+    actor.stun = Math.max(actor.stun || 0, ISLAND_BOSS_ENRAGE_DURATION);
+    actor.speedMultiplier = 1.15;
+    actor.attackMultiplier = this.islandPowerMultiplier * 1.25;
+    actor.difficulty = {
+      ...actor.difficulty,
+      damage: this.difficulty.damage * this.islandPowerMultiplier * 1.25
+    };
+    this.cameraShake = Math.max(this.cameraShake, 18);
+    this.screenFlash = Math.max(this.screenFlash, 0.8);
+    this.onToast("Hoopa se ha enfurecido!");
+    this.onSound("special");
+    const cinematicStarted = this.startIslandBossCinematic(actor, "special0", "HOOPA DESATADO", elapsed => {
+      actor.enrageAnimationTimer = 0;
+      actor.animTime = 0;
+      actor.invulnerable = Math.max(0, actor.invulnerable - elapsed);
+      actor.stun = Math.max(0, actor.stun - elapsed);
+    });
+    if (!cinematicStarted) this.onIslandBossEnrage();
+    return true;
+  }
+
   hit(target, source, damage, direction, knockback = 160, ability = {}) {
     if (this.paused || this.roundPhase || this.teamSelectionPending || this.finished ||
         !target.alive || target.invulnerable > 0 || target.decoyInvulnerable) return false;
@@ -2325,11 +2858,21 @@ export class ArenaCombat {
       if (!target.shield) target.shieldTime = 0;
     }
     target.hp = Math.max(0, target.hp - remaining);
+    if (target.boss && target.secondPhase && !target.secondPhaseTriggered &&
+        target.hp > 0 && target.hp <= target.maxHp * 0.5) {
+      target.secondPhaseTriggered = true;
+      target.hp = Math.min(target.maxHp, target.hp + target.maxHp * 0.2);
+      target.attackMultiplier *= 1.2;
+      target.speedMultiplier *= 1.12;
+      target.teamState.pokemonStats.get(target.species).secondPhaseTriggered = true;
+      this.onToast(`${target.bossName || target.data.name} desata su segunda fase`);
+    }
     target.invulnerable = 0.04;
     target.hitFlash = 0.13;
     target.hurtTimer = 0.22;
     target.anim = target.hp <= 0 ? "faint" : "hurt";
     target.animTime = 0;
+    this.checkIslandBossRage(target);
     const center = bodyCenter(target);
     const force = normalized(direction.x, direction.y);
     const knockbackScale = source.species === "meowth" ? 0.58 : 1;
@@ -2387,7 +2930,7 @@ export class ArenaCombat {
         maxLife: 0.46
       });
     }
-    if (ability.heal) source.hp = Math.min(source.maxHp, source.hp + ability.heal);
+    if (ability.heal) this.healActor(source, ability.heal);
     if (target.hp <= 0) this.handleDeath(target, source);
     return true;
   }
@@ -2430,11 +2973,12 @@ export class ArenaCombat {
     if (effects.includes("freeze")) target.stun = Math.max(target.stun, ability.freeze || 1.3);
     if (effects.includes("root")) target.root = Math.max(target.root, ability.root || 1.2);
     if (effects.includes("heal") && ability.heal) {
-      source.hp = Math.min(source.maxHp, source.hp + ability.heal);
+      this.healActor(source, ability.heal);
     }
   }
 
   handleDeath(actor, source) {
+    if (!actor?.alive) return;
     actor.alive = false;
     actor.dashCombo = null;
     actor.deathTimer = actor.dummy ? 1.3 : 1.1;
@@ -2446,8 +2990,8 @@ export class ArenaCombat {
     this.effects.push({ kind: "impact", sprite: "impact", size: 188, x: center.x, y: center.y, color: "#fff2a1", life: 0.48, maxLife: 0.48 });
     this.texts.push({ x: center.x, y: center.y - 52, text: "¡KO!", color: "#fff2a1", life: 0.9, maxLife: 0.9, critical: true });
     this.onSound("ko");
-    source.kills += 1;
-    if (this.isPlayerTeamActor(source) && !actor.dummy) {
+    if (source) source.kills += 1;
+    if (this.isPlayerTeamActor(source) && !this.isPlayerTeamActor(actor) && !actor.dummy) {
       this.kills += 1;
       const stats = source.teamState?.pokemonStats.get(source.species);
       if (stats) stats.kos += 1;
@@ -2457,8 +3001,25 @@ export class ArenaCombat {
       team.defeated.add(actor.teamIndex);
       const remaining = this.getRemainingTeamMembers(team);
       if (team.isPlayer) {
-        if (!remaining.length) {
-          this.finishTeamMatch(false);
+        if (this.islandMode) {
+          if (!remaining.length) {
+            this.islandSpectating = false;
+            this.islandSpectateTarget = null;
+            this.finishTeamMatch(false, "Tu equipo ha caído en la Isla de Hoopa");
+          } else {
+            if (actor === this.player) {
+              this.islandSpectating = true;
+              this.islandSpectateTarget = this.islandCompanions.find(companion => companion.alive) || null;
+              this.keys.clear();
+              this.onToast("Has caído. Ahora solo puedes observar a tus compañeros.");
+            } else if (this.islandSpectateTarget === actor) {
+              this.islandSpectateTarget = this.islandCompanions.find(companion => companion.alive) || null;
+            }
+            this.onHud(this.getHudState());
+          }
+        } else if (!remaining.length) {
+          if (this.roundMatch) this.finishRound(false);
+          else this.finishTeamMatch(false);
         } else {
           this.teamSelectionPending = true;
           this.pendingTeamState = team;
@@ -2472,13 +3033,31 @@ export class ArenaCombat {
         this.onHud(this.getHudState());
       } else if (!remaining.length) {
         if (this.opponentTeams.every(opponent => this.getRemainingTeamMembers(opponent).length === 0)) {
-          this.finishTeamMatch(true);
+          if (this.roundMatch) this.finishRound(true);
+          else this.finishTeamMatch(true);
         }
       } else {
-        this.activateTeamMember(team, remaining[Math.floor(Math.random() * remaining.length)].index);
+        const nextMember = this.towerEncounter
+          ? remaining.find(({ index }) => index > team.activeIndex) || remaining[0]
+          : remaining[Math.floor(Math.random() * remaining.length)];
+        this.activateTeamMember(team, nextMember.index);
       }
       return;
     }
+    if (this.mode === "portGuard") {
+      if (actor === this.player) this.finishPortGuard(false);
+      else if (this.bots.every(bot => !bot.alive)) this.finishPortGuard(true);
+      return;
+    }
+    if (this.islandMode && actor.islandBoss) {
+      for (const summon of this.bots) {
+        if (!summon.islandBossSummon || !summon.alive) continue;
+        summon.alive = false;
+        summon.deathTimer = 0;
+        summon.islandBossHidden = true;
+      }
+    }
+    if (this.islandMode && this.bots.every(bot => !bot.alive)) this.finishIslandWave();
     if (this.roundMatch) {
       if (actor === this.player) {
         this.finishRound(false);
@@ -2789,24 +3368,30 @@ export class ArenaCombat {
   get camera() {
     const width = this.canvasWidth || 1280;
     const height = this.canvasHeight || 720;
-    const focus = this.cameraPosition || { x: this.player?.x || WORLD.width / 2, y: this.player?.y || WORLD.height / 2 };
+    const focus = this.cameraPosition || { x: this.player?.x || this.world.width / 2, y: this.player?.y || this.world.height / 2 };
     const zoom = Math.max(width / WORLD.width, height / WORLD.height) * CAMERA_ZOOM_MULTIPLIER;
     const visibleWidth = width / zoom;
     const visibleHeight = height / zoom;
     return {
-      x: clamp(focus.x - visibleWidth / 2, 0, Math.max(0, WORLD.width - visibleWidth)),
-      y: clamp(focus.y - visibleHeight / 2, 0, Math.max(0, WORLD.height - visibleHeight)),
+      x: clamp(focus.x - visibleWidth / 2, 0, Math.max(0, this.world.width - visibleWidth)),
+      y: clamp(focus.y - visibleHeight / 2, 0, Math.max(0, this.world.height - visibleHeight)),
       zoom,
-      offsetX: Math.max(0, (width - WORLD.width * zoom) / 2),
-      offsetY: Math.max(0, (height - WORLD.height * zoom) / 2)
+      offsetX: Math.max(0, (width - this.world.width * zoom) / 2),
+      offsetY: Math.max(0, (height - this.world.height * zoom) / 2)
     };
   }
 
   updateCamera(dt) {
     if (!this.player || !this.cameraPosition) return;
+    if (this.islandMode && this.islandSpectating && !this.islandSpectateTarget?.alive) {
+      this.islandSpectateTarget = this.islandCompanions.find(actor => actor.alive) || null;
+    }
+    const focus = this.islandSpectating && this.islandSpectateTarget
+      ? this.islandSpectateTarget
+      : this.player;
     const follow = 1 - Math.exp(-dt * 16);
-    this.cameraPosition.x += (this.player.x - this.cameraPosition.x) * follow;
-    this.cameraPosition.y += (this.player.y - this.cameraPosition.y) * follow;
+    this.cameraPosition.x += (focus.x - this.cameraPosition.x) * follow;
+    this.cameraPosition.y += (focus.y - this.cameraPosition.y) * follow;
   }
 
   setViewport(width, height) {
@@ -2818,6 +3403,14 @@ export class ArenaCombat {
     const opponentTeamRemaining = this.opponentTeams.reduce(
       (total, team) => total + this.getRemainingTeamMembers(team).length, 0
     );
+    const islandBoss = this.islandMode ? this.bots.find(actor => actor.islandBoss) : null;
+    const towerBoss = this.towerEncounter
+      ? this.bots.find(actor => actor.boss && actor.alive)
+      : null;
+    const activeTowerTeam = this.towerEncounter
+      ? this.opponentTeams.find(team => team.activeIndex >= 0 && team.activeIndex < team.members.length)
+      : null;
+    const activeTowerOpponent = activeTowerTeam?.members[activeTowerTeam.activeIndex];
     return {
       hp: Math.max(0, this.player.hp), maxHp: this.player.maxHp, shield: this.player.shield,
       pokemon: this.player.data, species: this.player.species, cooldowns: [...this.player.cooldowns],
@@ -2829,7 +3422,32 @@ export class ArenaCombat {
       enemies: this.bots.filter(bot => bot.alive).length,
       teamMode: this.teamMode,
       playerTeamRemaining: this.playerTeam ? this.getRemainingTeamMembers(this.playerTeam).length : 0,
-      opponentTeamRemaining,
+      islandCompanionsRemaining: this.islandCompanions.filter(actor => actor.alive).length,
+      islandSpectating: this.islandSpectating,
+      boss: islandBoss ? {
+        hp: Math.max(0, islandBoss.hp),
+        maxHp: islandBoss.maxHp,
+        enraged: Boolean(islandBoss.islandBossEnraged),
+        name: islandBoss.islandBossEnraged ? "HOOPA DESATADO" : "HOOPA"
+      } : null,
+      towerBoss: towerBoss ? {
+        hp: Math.max(0, towerBoss.hp),
+        maxHp: towerBoss.maxHp,
+        name: towerBoss.bossName || towerBoss.data.name,
+        secondPhase: Boolean(towerBoss.secondPhaseTriggered)
+      } : null,
+      towerOpponent: activeTowerOpponent ? {
+        species: activeTowerOpponent.species,
+        name: activeTowerOpponent.data.name,
+        index: activeTowerTeam.activeIndex,
+        count: activeTowerTeam.members.length,
+        boss: Boolean(activeTowerOpponent.boss)
+      } : null,
+      specialCinematic: Boolean(this.islandBossSpecialCinematic),
+      bossVictoryCinematic: Boolean(this.islandBossVictoryCinematic),
+      opponentTeamRemaining: this.islandMode
+        ? this.bots.filter(bot => bot.alive).length
+        : opponentTeamRemaining,
       teamSelectionPending: this.teamSelectionPending && Boolean(this.pendingTeamState?.isPlayer),
       teamSelectionOptions: this.teamSelectionPending && this.pendingTeamState?.isPlayer
         ? this.getRemainingTeamMembers(this.pendingTeamState).map(({ member }) => ({
@@ -2839,8 +3457,9 @@ export class ArenaCombat {
           hp: Math.round(member.data.hp * (member.statMultiplier || 1))
         }))
         : [],
-      round: this.roundMatch ? this.roundNumber : 0,
-      roundsTotal: this.roundMatch ? 3 : 0,
+      round: this.islandMode ? this.islandWave : this.roundMatch ? this.roundNumber : 0,
+      roundsTotal: this.islandMode ? 5 : this.roundMatch ? this.roundMatchMaxRounds : 0,
+      islandWave: this.islandMode ? this.islandWave : 0,
       playerRoundWins: this.roundWins.player,
       opponentRoundWins: this.roundWins.opponents,
       roundPhase: this.roundPhase,

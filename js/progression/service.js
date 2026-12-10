@@ -1,15 +1,15 @@
-import { POKEMON } from "../arena/data.js?v=pages-release-1";
-import { CHESTS, RARITIES, getPokemonKeysByRarity, getPokemonRarity, rollChestRarity } from "./catalog.js?v=chest-room-1";
-import { loadProgressionSnapshot, saveProgressionSnapshot } from "./persistence.js";
+import { POKEMON } from "../arena/data.js?v=hoopa-cinematic-3";
+import { CHESTS, RARITIES, getPokemonKeysByRarity, getPokemonRarity, rollChestRarity } from "./catalog.js?v=hoopa-cinematic-3";
+import { isTowerTestMode, loadProgressionSnapshot, saveProgressionSnapshot } from "./persistence.js";
 import {
   getDefaultMoveIds, getMoveIdsUnlockedAtLevel, isValidMoveId, migrateMoveId
-} from "./moves.js?v=pages-release-2";
+} from "./moves.js?v=hoopa-cinematic-3";
 import {
   INITIAL_ELO, MAX_ELO, MIN_ELO, RANKS, calculateEloChange,
   getRankForElo, getRankProgress, getRankedBotTuning, getRankedOpponentElo
 } from "./ranks.js";
 
-const PROFILE_VERSION = 8;
+const PROFILE_VERSION = 11;
 const MAX_HISTORY = 200;
 const MAX_WALLET = 999999999;
 const MAX_POKEMON_LEVEL = 15;
@@ -25,12 +25,32 @@ export const STARTER_CHOICE_KEYS = Object.freeze([
 export const MEWTWO_CREATOR_CODE = "mewtwo6767";
 export const REVERENCE_CREATOR_CODE = "reverence";
 export const UNLIMITED_CHESTS_CREATOR_CODE = "hhhhhh";
+export const RANGE67_CREATOR_CODE = "rango67";
+export const HOOPA_UNLIMITED_ATTEMPTS_CREATOR_CODE = "hoopa111";
+export const ETERNATUS_LUNALA_CREATOR_CODE = "eternatus89";
+export const CERULEDGE_TOWER_CREATOR_CODE = "ceruledge";
 export const CREATOR_CODES = Object.freeze([
   MEWTWO_CREATOR_CODE,
   REVERENCE_CREATOR_CODE,
-  UNLIMITED_CHESTS_CREATOR_CODE
+  UNLIMITED_CHESTS_CREATOR_CODE,
+  RANGE67_CREATOR_CODE,
+  HOOPA_UNLIMITED_ATTEMPTS_CREATOR_CODE,
+  ETERNATUS_LUNALA_CREATOR_CODE,
+  CERULEDGE_TOWER_CREATOR_CODE
 ]);
 const REVERENCE_FREE_CHEST_OPENINGS = 10;
+const HOOPA_ISLAND_DAILY_ATTEMPTS = 3;
+const HOOPA_ISLAND_REWARD = 1000;
+const HOOPA_ISLAND_FINAL_REWARD = 5000;
+const HOOPA_ISLAND_FINAL_ELO_REWARD = 400;
+const HOOPA_ISLAND_BOSS_DEFEATS_REQUIRED = 3;
+
+function getLocalDateKey(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
 
 function makeId() {
   if (globalThis.crypto && typeof globalThis.crypto.randomUUID === "function") return globalThis.crypto.randomUUID();
@@ -103,7 +123,29 @@ function createDefaultProfile(username = "") {
       upgradeHistory: [],
       levelUpgradeHistory: []
     },
-    chests: { opened: 0, history: [] }
+    chests: { opened: 0, history: [] },
+    hoopaIsland: {
+      dailyDate: getLocalDateKey(),
+      attemptsToday: 0,
+      totalEntries: 0,
+      bossDefeats: 0,
+      unlimitedAttempts: false,
+      activeRunId: null
+    },
+    tower: {
+      unlocked: false,
+      hoopaDefeated: false,
+      investigated: false,
+      gengarDefeated: false,
+      currentFloor: 1,
+      highestFloor: 0,
+      defeatedGuardians: [],
+      claimedMysteryFloors: [],
+      completed: false,
+      team: [],
+      nextObjective: "Derrota a Hoopa Desatado para abrir la compuerta de la sala de cofres."
+    },
+    story: { boatGuardDefeated: false }
   };
 }
 
@@ -140,6 +182,29 @@ function mergeProfile(stored) {
   profile.createdAt = typeof stored.createdAt === "string" ? stored.createdAt : profile.createdAt;
   profile.level = Number.isInteger(stored.level) && stored.level > 0 ? stored.level : 1;
   profile.experience = Number.isFinite(stored.experience) && stored.experience >= 0 ? stored.experience : 0;
+  const storedIsland = stored.hoopaIsland && typeof stored.hoopaIsland === "object"
+    ? stored.hoopaIsland
+    : {};
+  const hasStoredBossDefeats = Number.isSafeInteger(storedIsland.bossDefeats);
+  const today = getLocalDateKey();
+  const sameIslandDay = storedIsland.dailyDate === today;
+  profile.hoopaIsland = {
+    dailyDate: today,
+    attemptsToday: sameIslandDay && Number.isInteger(storedIsland.attemptsToday)
+      ? Math.max(0, Math.min(HOOPA_ISLAND_DAILY_ATTEMPTS, storedIsland.attemptsToday))
+      : 0,
+    totalEntries: Number.isSafeInteger(storedIsland.totalEntries) && storedIsland.totalEntries >= 0
+      ? storedIsland.totalEntries
+      : 0,
+    bossDefeats: Number.isSafeInteger(storedIsland.bossDefeats)
+      ? Math.max(0, Math.min(HOOPA_ISLAND_BOSS_DEFEATS_REQUIRED, storedIsland.bossDefeats))
+      : 0,
+    unlimitedAttempts: storedIsland.unlimitedAttempts === true,
+    activeRunId: typeof storedIsland.activeRunId === "string" ? storedIsland.activeRunId : null
+  };
+  profile.story = {
+    boatGuardDefeated: stored.story?.boatGuardDefeated === true
+  };
 
   if (stored.wallet && Number.isInteger(stored.wallet.balance) && stored.wallet.balance >= 0) {
     profile.wallet.balance = Math.min(MAX_WALLET, stored.wallet.balance);
@@ -147,6 +212,47 @@ function mergeProfile(stored) {
       ? stored.wallet.transactions.filter(item => item && typeof item.id === "string").slice(-MAX_HISTORY)
       : [];
   }
+  if (!hasStoredBossDefeats) {
+    profile.hoopaIsland.bossDefeats = Math.min(
+      HOOPA_ISLAND_BOSS_DEFEATS_REQUIRED,
+      profile.wallet.transactions.filter(item => item.type === "hoopa-island-reward").length
+    );
+  }
+  const savedTower = stored.tower && typeof stored.tower === "object" ? stored.tower : {};
+  const hoopaDefeated = profile.hoopaIsland.bossDefeats >= HOOPA_ISLAND_BOSS_DEFEATS_REQUIRED ||
+    savedTower.hoopaDefeated === true;
+  profile.tower = {
+    unlocked: savedTower.unlocked === true && hoopaDefeated,
+    hoopaDefeated,
+    investigated: savedTower.investigated === true,
+    gengarDefeated: savedTower.gengarDefeated === true,
+    currentFloor: Number.isInteger(savedTower.currentFloor)
+      ? Math.max(1, Math.min(20, savedTower.currentFloor))
+      : 1,
+    floorCleared: savedTower.floorCleared === true,
+    highestFloor: Number.isInteger(savedTower.highestFloor)
+      ? Math.max(0, Math.min(20, savedTower.highestFloor))
+      : 0,
+    previousFloorPokemon: Array.isArray(savedTower.previousFloorPokemon)
+      ? [...new Set(savedTower.previousFloorPokemon.filter(key => POKEMON[key]))].slice(0, 3)
+      : [],
+    defeatedGuardians: Array.isArray(savedTower.defeatedGuardians)
+      ? [...new Set(savedTower.defeatedGuardians.filter(floor => [5, 10, 15].includes(floor)))]
+      : [],
+    claimedMysteryFloors: Array.isArray(savedTower.claimedMysteryFloors)
+      ? [...new Set(savedTower.claimedMysteryFloors.filter(floor =>
+        Number.isInteger(floor) && floor >= 1 && floor <= 20))]
+      : [],
+    completed: savedTower.completed === true,
+    team: Array.isArray(savedTower.team)
+      ? [...new Set(savedTower.team.filter(key => POKEMON[key]))].slice(0, 3)
+      : [],
+    nextObjective: typeof savedTower.nextObjective === "string"
+      ? savedTower.nextObjective.slice(0, 160)
+      : hoopaDefeated
+        ? "Investiga el resplandor que sale de la compuerta de la sala de cofres."
+        : "Derrota a Hoopa Desatado para abrir la compuerta de la sala de cofres."
+  };
 
   if (stored.ranked && Number.isInteger(stored.ranked.elo)) {
     const elo = Math.max(MIN_ELO, Math.min(MAX_ELO, stored.ranked.elo));
@@ -179,7 +285,7 @@ function mergeProfile(stored) {
   if (stored.collection && stored.collection.unlocked && typeof stored.collection.unlocked === "object") {
     const unlocked = {};
     for (const [key, record] of Object.entries(stored.collection.unlocked)) {
-      if (!POKEMON[key] || !record || typeof record !== "object") continue;
+      if (!POKEMON[key] || POKEMON[key].islandOnly || !record || typeof record !== "object") continue;
       const upgrades = Number.isInteger(record.upgrades) && record.upgrades >= 0 ? record.upgrades : 0;
       const level = Number.isInteger(record.level)
         ? Math.max(1, Math.min(MAX_POKEMON_LEVEL, record.level))
@@ -300,12 +406,29 @@ function normalizeUsername(value) {
 }
 
 export class ProgressionService {
-  static async create({ random = Math.random } = {}) {
-    const snapshot = await loadProgressionSnapshot();
-    const profile = snapshot ? mergeProfile(snapshot.profile) : createDefaultProfile();
+  static async create({ random = Math.random, towerTestMode = false, towerTestCeruledge = false } = {}) {
+    const snapshot = towerTestMode ? null : await loadProgressionSnapshot();
+    const profile = snapshot ? mergeProfile(snapshot.profile) : createDefaultProfile(towerTestMode ? "TorrePrueba" : "");
+    if (towerTestMode) {
+      profile.starterSelectionCompleted = true;
+      profile.onboardingCompleted = true;
+      profile.hoopaIsland.bossDefeats = HOOPA_ISLAND_BOSS_DEFEATS_REQUIRED;
+      profile.tower.hoopaDefeated = true;
+      profile.tower.nextObjective = "Derrota a los Pokémon espectrales que han invadido el salón de cofres.";
+      if (towerTestCeruledge) {
+        profile.tower.unlocked = true;
+        profile.tower.investigated = true;
+        profile.tower.gengarDefeated = true;
+        profile.tower.currentFloor = 20;
+        profile.tower.highestFloor = 19;
+        profile.tower.defeatedGuardians = [5, 10, 15];
+        profile.tower.team = ["bulbasaur", "pikachu", "charmander"];
+        profile.tower.nextObjective = "Derrota a Ceruledge en la planta 20 de la Torre.";
+      }
+    }
     const service = new ProgressionService(profile, {
       random,
-      needsProfileSetup: !snapshot || !profile.username
+      needsProfileSetup: !towerTestMode && (!snapshot || !profile.username)
     });
     if (snapshot && (snapshot.schemaVersion !== 3 || snapshot.profile.version !== PROFILE_VERSION)) {
       await service.persist();
@@ -338,7 +461,7 @@ export class ProgressionService {
   async persist() {
     const snapshot = { schemaVersion: 3, profile: this.profile };
     await saveProgressionSnapshot(snapshot);
-    globalThis.pokerevengeAccountSync?.syncProfile(snapshot);
+    if (!isTowerTestMode()) globalThis.pokerevengeAccountSync?.syncProfile(snapshot);
   }
 
   async replaceFromAccount(snapshot, username) {
@@ -481,6 +604,62 @@ export class ProgressionService {
         this.profile.redeemedCreatorCodes.push(code);
         return { unlimitedChestOpenings: true };
       }
+      if (code === RANGE67_CREATOR_CODE) {
+        const eliteRank = RANKS.find(rank => rank.id === "elite");
+        if (!eliteRank) throw new Error("No se encontró el rango Élite para canjear este código.");
+        const ranked = this.profile.ranked;
+        ranked.elo = Math.max(ranked.elo, eliteRank.minElo);
+        ranked.peakElo = Math.max(ranked.peakElo, ranked.elo);
+        ranked.highestRankId = getRankForElo(ranked.elo).id;
+        this.profile.redeemedCreatorCodes.push(code);
+        return { rank: ranked.highestRankId, elo: ranked.elo };
+      }
+      if (code === HOOPA_UNLIMITED_ATTEMPTS_CREATOR_CODE) {
+        this.profile.hoopaIsland.unlimitedAttempts = true;
+        this.profile.redeemedCreatorCodes.push(code);
+        return { unlimitedHoopaIslandAttempts: true };
+      }
+      if (code === CERULEDGE_TOWER_CREATOR_CODE) {
+        const team = [...STARTER_POKEMON_KEYS];
+        for (const pokemonKey of team) {
+          if (!this.profile.collection.unlocked[pokemonKey]) {
+            this.profile.collection.unlocked[pokemonKey] = createPokemonRecord(pokemonKey);
+          }
+        }
+        this.profile.hoopaIsland.bossDefeats = HOOPA_ISLAND_BOSS_DEFEATS_REQUIRED;
+        this.profile.story.boatGuardDefeated = true;
+        this.profile.tower.unlocked = true;
+        this.profile.tower.hoopaDefeated = true;
+        this.profile.tower.investigated = true;
+        this.profile.tower.gengarDefeated = true;
+        this.profile.tower.currentFloor = 19;
+        this.profile.tower.floorCleared = true;
+        this.profile.tower.highestFloor = 19;
+        this.profile.tower.previousFloorPokemon = [];
+        this.profile.tower.defeatedGuardians = [5, 10, 15];
+        this.profile.tower.completed = false;
+        this.profile.tower.team = team;
+        this.profile.tower.nextObjective = "Sube las escaleras de la planta 19 y enfréntate a Ceruledge.";
+        this.profile.redeemedCreatorCodes.push(code);
+        return { towerCeruledgeReady: true };
+      }
+      if (code === ETERNATUS_LUNALA_CREATOR_CODE) {
+        const pokemonKeys = ["eternatus", "lunala"];
+        for (const pokemonKey of pokemonKeys) {
+          const record = this.profile.collection.unlocked[pokemonKey]
+            || createPokemonRecord(pokemonKey, undefined, MAX_POKEMON_LEVEL);
+          record.level = MAX_POKEMON_LEVEL;
+          record.potential = 1;
+          record.upgrades = Math.max(record.upgrades, 8);
+          record.unlockedMoveIds = [...new Set([
+            ...record.unlockedMoveIds,
+            ...getMoveIdsUnlockedAtLevel(pokemonKey, MAX_POKEMON_LEVEL)
+          ])];
+          this.profile.collection.unlocked[pokemonKey] = record;
+        }
+        this.profile.redeemedCreatorCodes.push(code);
+        return { pokemonKeys, level: MAX_POKEMON_LEVEL, potential: 1, upgrades: 8 };
+      }
       const record = this.profile.collection.unlocked.mewtwo || createPokemonRecord("mewtwo");
       record.level = MAX_POKEMON_LEVEL;
       record.potential = 1;
@@ -492,6 +671,118 @@ export class ProgressionService {
       this.profile.collection.unlocked.mewtwo = record;
       this.profile.redeemedCreatorCodes.push(code);
       return { pokemonKey: "mewtwo", level: record.level, potential: record.potential };
+    });
+  }
+
+  getHoopaIslandStatus() {
+    const state = this.profile.hoopaIsland;
+    const today = getLocalDateKey();
+    const attemptsToday = state.dailyDate === today ? state.attemptsToday : 0;
+    return {
+      attemptsToday,
+      attemptsRemaining: state.unlimitedAttempts
+        ? Infinity
+        : Math.max(0, HOOPA_ISLAND_DAILY_ATTEMPTS - attemptsToday),
+      unlimitedAttempts: state.unlimitedAttempts,
+      totalEntries: state.totalEntries,
+      bossDefeats: state.bossDefeats
+    };
+  }
+
+  async startHoopaIslandRun() {
+    return this.commit(() => {
+      const eliteRank = RANKS.find(rank => rank.id === "elite");
+      if (!eliteRank) throw new Error("No se encontró el rango Élite para comprobar el acceso a la isla.");
+      if (getRankForElo(this.profile.ranked.elo).minElo < eliteRank.minElo) {
+        throw new Error("Necesitas alcanzar el rango Élite para entrar en la Isla de Hoopa.");
+      }
+
+      const state = this.profile.hoopaIsland;
+      const today = getLocalDateKey();
+      if (state.dailyDate !== today) {
+        state.dailyDate = today;
+        state.attemptsToday = 0;
+      }
+      if (!state.unlimitedAttempts && state.attemptsToday >= HOOPA_ISLAND_DAILY_ATTEMPTS) {
+        throw new Error("Ya has usado tus tres intentos de hoy. Vuelve mañana.");
+      }
+
+      const entriesBefore = state.totalEntries;
+      const bossDefeats = Math.min(HOOPA_ISLAND_BOSS_DEFEATS_REQUIRED, state.bossDefeats);
+      const runId = makeId();
+      if (!state.unlimitedAttempts) state.attemptsToday += 1;
+      state.totalEntries += 1;
+      state.activeRunId = runId;
+      return {
+        runId,
+        entriesBefore,
+        bossDefeats,
+        attemptsRemaining: state.unlimitedAttempts
+          ? Infinity
+          : HOOPA_ISLAND_DAILY_ATTEMPTS - state.attemptsToday
+      };
+    });
+  }
+
+  async completeHoopaIslandRun(runId) {
+    if (typeof runId !== "string" || !runId.trim()) throw new Error("La incursión de Hoopa no tiene un identificador válido.");
+    return this.commit(() => {
+      const operationId = `hoopa-island:${runId}:reward`;
+      const existingTransaction = this.profile.wallet.transactions.find(item => item.id === operationId);
+      if (existingTransaction) {
+        return {
+          duplicate: true,
+          amount: existingTransaction.amount,
+          balance: existingTransaction.balance,
+          eloAmount: existingTransaction.eloAmount || 0,
+          finalVictory: existingTransaction.finalVictory === true
+        };
+      }
+
+      if (this.profile.hoopaIsland.activeRunId !== runId) {
+        throw new Error("La incursión activa no coincide con esta recompensa.");
+      }
+      const state = this.profile.hoopaIsland;
+      const finalVictory = state.bossDefeats === HOOPA_ISLAND_BOSS_DEFEATS_REQUIRED - 1;
+      const coinReward = finalVictory ? HOOPA_ISLAND_FINAL_REWARD : HOOPA_ISLAND_REWARD;
+      const transaction = this.transact(
+        operationId,
+        coinReward,
+        finalVictory ? "Victoria final en la Isla de Hoopa" : "Victoria en la Isla de Hoopa",
+        "hoopa-island-reward"
+      );
+      let eloAmount = 0;
+      if (finalVictory) {
+        const ranked = this.profile.ranked;
+        const eloBefore = ranked.elo;
+        ranked.elo = Math.min(MAX_ELO, ranked.elo + HOOPA_ISLAND_FINAL_ELO_REWARD);
+        eloAmount = ranked.elo - eloBefore;
+        ranked.peakElo = Math.max(ranked.peakElo, ranked.elo);
+        const newRank = getRankForElo(ranked.elo);
+        const highestRankIndex = RANKS.findIndex(rank => rank.id === ranked.highestRankId);
+        if (RANKS.indexOf(newRank) > highestRankIndex) ranked.highestRankId = newRank.id;
+      }
+      const savedTransaction = this.profile.wallet.transactions.find(item => item.id === operationId);
+      savedTransaction.eloAmount = eloAmount;
+      savedTransaction.finalVictory = finalVictory;
+      state.bossDefeats = Math.min(
+        HOOPA_ISLAND_BOSS_DEFEATS_REQUIRED,
+        state.bossDefeats + 1
+      );
+      state.activeRunId = null;
+      if (finalVictory) {
+        this.profile.tower.hoopaDefeated = true;
+        this.profile.tower.nextObjective = "Investiga el resplandor que sale de la compuerta de la sala de cofres.";
+      }
+      return { ...transaction, eloAmount, finalVictory };
+    });
+  }
+
+  async completeBoatGuardChallenge() {
+    if (this.profile.story.boatGuardDefeated) return false;
+    return this.commit(() => {
+      this.profile.story.boatGuardDefeated = true;
+      return true;
     });
   }
 

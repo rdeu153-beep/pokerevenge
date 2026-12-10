@@ -1,11 +1,12 @@
-import { POKEMON, POKEMON_KEYS } from "../arena/data.js?v=pages-release-1";
-import { CHESTS, getPokemonRarity, RARITIES } from "./catalog.js?v=chest-room-1";
+import { MODES, POKEMON, POKEMON_KEYS } from "../arena/data.js?v=hoopa-cinematic-3";
+import { CHESTS, getPokemonRarity, RARITIES } from "./catalog.js?v=hoopa-cinematic-3";
 import { getRankForElo, getRankProgress, getRankedBotTuning, getRankedOpponentElo, RANKS } from "./ranks.js?v=pages-release-1";
-import { getPokemonEffectiveStats, CREATOR_CODES, STARTER_CHOICE_KEYS } from "./service.js?v=creator-code-3";
-import { getMoveOptions, MOVE_TYPE_COLORS } from "./moves.js?v=pages-release-2";
+import { getPokemonEffectiveStats, CREATOR_CODES, STARTER_CHOICE_KEYS } from "./service.js?v=hoopa-cinematic-5";
+import { getMoveOptions, MOVE_TYPE_COLORS } from "./moves.js?v=hoopa-cinematic-3";
 import { ASSETS as TRAINER_ASSETS } from "../../assets/trainer-editor/js/data/sprites.js?v=trainer-assets-4";
 import { pDefaults as getTrainerDefaults } from "../../assets/trainer-editor/js/core/state.js?v=trainer-profile-1";
 import { createPainter as createTrainerPainter } from "../../assets/trainer-editor/js/core/renderer.js?v=trainer-assets-5";
+import { GameGuideAssistant } from "./assistant.js?v=local-guide-13";
 
 const $ = selector => document.querySelector(selector);
 const TRAINER_SKIN_APPEARANCE_FIELDS = [
@@ -83,6 +84,12 @@ const CHEST_ROOM_COLLISION_MASK_URL = new URL(
   "../../assets/ui/treasure-room-collision-mask.png?v=treasure-room-mask-1",
   import.meta.url
 );
+const CHEST_ROOM_CHEST_COLLISIONS = Object.freeze([
+  { left: 0.225, right: 0.315, top: 0.29, bottom: 0.395 },
+  { left: 0.685, right: 0.775, top: 0.29, bottom: 0.395 },
+  { left: 0.225, right: 0.315, top: 0.59, bottom: 0.70 },
+  { left: 0.685, right: 0.775, top: 0.59, bottom: 0.70 }
+]);
 const RANKED_ROOM_COLLISION_MASK_URL = new URL(
   "../../assets/ui/ranked-room-collision-mask.png?v=ranked-room-1",
   import.meta.url
@@ -165,7 +172,13 @@ function loadChestRoomCollisionMask() {
             summedArea[sumRow + x + 1] = summedArea[previousSumRow + x + 1] + rowTotal;
           }
         }
-        resolve({ width, height, stride, summedArea });
+        resolve({
+          width,
+          height,
+          stride,
+          summedArea,
+          collisionAreas: CHEST_ROOM_CHEST_COLLISIONS
+        });
       } catch (error) {
         reject(error);
       }
@@ -274,6 +287,10 @@ export class ProgressionUI {
     onSelectPokemon,
     onStartRanked,
     onStartOnline,
+    onStartBoat = () => {},
+    onOpenTower = () => {},
+    onOpenChestTowerEvent = () => {},
+    onEnterTowerGate = () => {},
     drawSprite,
     drawWorldSprite = () => {},
     loadPokemonAssets,
@@ -290,6 +307,10 @@ export class ProgressionUI {
     this.onSelectPokemon = onSelectPokemon;
     this.onStartRanked = onStartRanked;
     this.onStartOnline = onStartOnline;
+    this.onStartBoat = onStartBoat;
+    this.onOpenTower = onOpenTower;
+    this.onOpenChestTowerEvent = onOpenChestTowerEvent;
+    this.onEnterTowerGate = onEnterTowerGate;
     this.drawSprite = drawSprite;
     this.drawWorldSprite = drawWorldSprite;
     this.trainerWorldSprite = null;
@@ -305,9 +326,33 @@ export class ProgressionUI {
     this.trainerSkinSaveTimer = null;
     this.onboardingSlide = 0;
     this.onboardingPage = "intro";
+    this.onboardingGuideStep = 0;
     this.onboardingTyping = false;
     this.onboardingTypingTimer = null;
     this.onboardingVoiceAudio = onboardingVoiceAudio;
+    this.onboardingGuideSlides = [
+      {
+        kicker: "EXPLORA LA CIUDAD",
+        title: "Este es el menú principal",
+        message: "Este es el menú principal. El mapa muestra las salas disponibles: elige un edificio para entrar. En el Centro de Práctica puedes moverte con WASD o las flechas y pulsar E para interactuar."
+      },
+      {
+        kicker: "FORMA TU ESCUADRÓN",
+        title: "Tú eliges cómo luchar",
+        message: "Los combates son 3 contra 3: eliges un Pokémon y dos compañeros. Cada vez que cae uno, aparece el siguiente de tu equipo. La partida termina cuando los tres han caído."
+      },
+      {
+        kicker: "EXPLORA A TU RITMO",
+        title: "Cada sala tiene su propósito",
+        message: "Visita la Pokédex, los cofres, el circuito Ranked y el Centro de Práctica. Lemi te explicará cada sala cuando entres. Pulsa ESC para volver atrás."
+      },
+      {
+        kicker: "TU PRIMER EQUIPO",
+        title: "¡Ahora escogerás 3 Pokémon!",
+        message: "Ahora escogerás 3 Pokémon que te acompañarán al principio. Elige a tus favoritos para formar tu primer equipo."
+      }
+    ];
+    this.helper = new GameGuideAssistant({ service });
     this.onboardingSlides = [
       {
         kicker: "BIENVENIDO, ENTRENADOR",
@@ -383,6 +428,7 @@ export class ProgressionUI {
     this.chestRoomCollisionMaskPromise = null;
     this.chestRoomCollisionMaskError = null;
     this.chestNearbyId = null;
+    this.chestGateTransitionStarted = false;
     this.rankedPlayer = { x: 0.5, y: 0.43 };
     this.rankedFacing = 0;
     this.rankedCamera = { x: 0, y: 0, zoom: 1.24, initialized: false };
@@ -434,6 +480,7 @@ export class ProgressionUI {
     document.addEventListener("keyup", event => this.handleRankedRoomKeyUp(event));
     document.addEventListener("keydown", event => this.handlePokedexRoomKeyDown(event));
     document.addEventListener("keyup", event => this.handlePokedexRoomKeyUp(event));
+    document.addEventListener("keydown", event => this.handleProgressionKeyDown(event));
     window.addEventListener("blur", () => this.chestHeldKeys.clear());
     window.addEventListener("blur", () => this.rankedHeldKeys.clear());
     window.addEventListener("blur", () => this.pokedexRoomHeldKeys.clear());
@@ -566,6 +613,7 @@ export class ProgressionUI {
       this.chestMoveTarget = null;
       this.chestFacing = 0;
       this.chestCamera = { x: 0, y: 0, zoom: 1.24, initialized: false };
+      this.chestGateTransitionStarted = false;
     }
     if (page === "ranked" && previousPage !== "ranked") {
       this.rankedPlayer = { x: 0.5, y: 0.43 };
@@ -620,6 +668,18 @@ export class ProgressionUI {
     } else {
       this.stopPokedexRoomMovement();
     }
+    const tower = this.service.profile.tower || {};
+    const towerHoopaDefeated = tower.hoopaDefeated === true ||
+      Number(this.service.profile.hoopaIsland?.bossDefeats) >= 3;
+    const guideContext = page === "chests" && towerHoopaDefeated
+      ? tower.gengarDefeated && !tower.unlocked
+        ? "tower-gate-open"
+        : !tower.gengarDefeated ? "tower-awakening" : "chests"
+      : practiceWorldActive && page === "ranked" ? "practice-ranked" : page;
+    this.helper.setContext(guideContext);
+    if (page === "chests" && towerHoopaDefeated && !tower.gengarDefeated) {
+      this.onOpenChestTowerEvent();
+    }
   }
 
   close() {
@@ -628,6 +688,7 @@ export class ProgressionUI {
     this.stopPokedexRoomMovement();
     this.pokedexTerminalOpen = false;
     this.onMenuStateChange(false);
+    this.helper.setContext(null);
     $("#progression-screen").hidden = true;
     $("#setup-screen").classList.remove("on-main-menu");
     $("#setup-screen").classList.remove("exploration-room-active");
@@ -638,6 +699,15 @@ export class ProgressionUI {
       $("#practice-world-status").textContent = "Muévete con WASD o las flechas. Acércate a una sala y pulsa E.";
     }
     this.clearAlert();
+  }
+
+  handleProgressionKeyDown(event) {
+    if (event.code !== "Escape" || $("#progression-screen").hidden
+      || !["profile", "settings"].includes(this.currentPage)
+      || document.querySelector("dialog[open]")) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.open("home");
   }
 
   drawTrainerSkin(canvas, skin) {
@@ -944,11 +1014,38 @@ export class ProgressionUI {
     this.playOnboardingSound();
     this.onboardingPage = "trainer";
     $("#onboarding-intro").classList.remove("is-active");
+    $("#onboarding-guide").classList.remove("is-active");
     $("#onboarding-trainer").classList.add("is-active");
     $("#onboarding-step-number").textContent = "05";
-    $("#onboarding-step-total").textContent = "05";
+    $("#onboarding-step-total").textContent = "09";
     $("#onboarding-back").hidden = false;
     $("#onboarding-next span").textContent = "GUARDAR Y CONTINUAR";
+  }
+
+  showOnboardingGuide() {
+    this.playOnboardingSound();
+    this.onboardingPage = "guide";
+    this.onboardingGuideStep = 0;
+    $("#onboarding-trainer").classList.remove("is-active");
+    $("#onboarding-guide").classList.add("is-active");
+    this.renderOnboardingGuide();
+    $("#onboarding-back").hidden = false;
+    $("#onboarding-next span").textContent = "SIGUIENTE";
+  }
+
+  renderOnboardingGuide() {
+    const slide = this.onboardingGuideSlides[this.onboardingGuideStep];
+    $("#onboarding-guide-kicker").textContent = slide.kicker;
+    $("#onboarding-guide-title").textContent = slide.title;
+    $("#onboarding-guide-message").textContent = slide.message;
+    $("#onboarding-step-number").textContent = String(6 + this.onboardingGuideStep).padStart(2, "0");
+    $("#onboarding-step-total").textContent = "09";
+    document.querySelectorAll("[data-guide-step]").forEach((dot, index) => {
+      dot.classList.toggle("is-active", index === this.onboardingGuideStep);
+    });
+    $("#onboarding-next span").textContent = this.onboardingGuideStep === this.onboardingGuideSlides.length - 1
+      ? "EMPEZAR AVENTURA"
+      : "SIGUIENTE";
   }
 
   async advanceOnboarding() {
@@ -963,6 +1060,16 @@ export class ProgressionUI {
         return;
       }
       this.showOnboardingTrainer();
+      return;
+    }
+    if (this.onboardingPage === "guide") {
+      if (this.onboardingGuideStep < this.onboardingGuideSlides.length - 1) {
+        this.onboardingGuideStep += 1;
+        this.renderOnboardingGuide();
+        return;
+      }
+      $("#onboarding-dialog").close();
+      this.showWelcomeDialog();
       return;
     }
     const trainerError = $("#onboarding-trainer-error");
@@ -989,6 +1096,7 @@ export class ProgressionUI {
           this.service.profile.trainerSkin = trainerSkin;
           this.service.profile.onboardingCompleted = true;
         });
+        this.helper.setAvailable(true);
         $("#onboarding-dialog").close();
       } catch (error) {
         console.error("No se pudo guardar la finalización del onboarding.", error);
@@ -997,14 +1105,23 @@ export class ProgressionUI {
       }
       return;
     }
-    $("#onboarding-dialog").close();
-    const dialog = $("#welcome-dialog");
-    if (!dialog.open) dialog.showModal();
-    dialog.scrollTop = 0;
-    $("#welcome-username").focus({ preventScroll: true });
+    this.showOnboardingGuide();
   }
 
   backOnboarding() {
+    if (this.onboardingPage === "guide") {
+      if (this.onboardingGuideStep > 0) {
+        this.onboardingGuideStep -= 1;
+        this.renderOnboardingGuide();
+        return;
+      }
+      this.onboardingPage = "trainer";
+      $("#onboarding-guide").classList.remove("is-active");
+      $("#onboarding-trainer").classList.add("is-active");
+      $("#onboarding-step-number").textContent = "05";
+      $("#onboarding-next span").textContent = "GUARDAR Y CONTINUAR";
+      return;
+    }
     if (this.onboardingPage === "trainer") {
       this.onboardingPage = "intro";
       $("#onboarding-trainer").classList.remove("is-active");
@@ -1058,6 +1175,7 @@ export class ProgressionUI {
   startChestWorldMovement() {
     this.chestHeldKeys.clear();
     this.chestMovementLastFrame = 0;
+    this.chestGateTransitionStarted = false;
     if (!this.chestMovementFrame) {
       this.chestMovementFrame = window.requestAnimationFrame(timestamp => this.updateChestWorldMovement(timestamp));
     }
@@ -1076,6 +1194,15 @@ export class ProgressionUI {
   handleChestWorldKeyDown(event) {
     if (this.currentPage !== "chests" || $("#progression-screen").hidden
       || this.chestConfirmDialog.open || !this.chestRevealPortal.hidden) return;
+    const towerEventOverlay = $("#tower-screen.chest-room-event:not([hidden])");
+    if (towerEventOverlay) {
+      if (event.code === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        $("#tower-back").click();
+      }
+      return;
+    }
     if (event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable='true']")) return;
 
     if (event.code === "Escape") {
@@ -1253,18 +1380,80 @@ export class ProgressionUI {
     return true;
   }
 
-  isRoomPositionWalkable(mask, x, y, radiusX, radiusY) {
-    if (!mask || x < radiusX || x > 1 - radiusX || y < radiusY || y > 1 - radiusY) return false;
+  isRoomPositionWalkable(mask, x, y, radiusX, radiusYTop, radiusYBottom = radiusYTop) {
+    if (!mask || x < radiusX || x > 1 - radiusX ||
+        y < radiusYTop || y > 1 - radiusYBottom) return false;
     const left = Math.max(0, Math.floor((x - radiusX) * mask.width));
     const right = Math.min(mask.width, Math.ceil((x + radiusX) * mask.width));
-    const top = Math.max(0, Math.floor((y - radiusY) * mask.height));
-    const bottom = Math.min(mask.height, Math.ceil((y + radiusY) * mask.height));
+    const top = Math.max(0, Math.floor((y - radiusYTop) * mask.height));
+    const bottom = Math.min(mask.height, Math.ceil((y + radiusYBottom) * mask.height));
     const { stride, summedArea } = mask;
     const collisionCount = summedArea[bottom * stride + right]
       - summedArea[top * stride + right]
       - summedArea[bottom * stride + left]
       + summedArea[top * stride + left];
-    return collisionCount === 0;
+    if (collisionCount > 0) return false;
+    return !(mask.collisionAreas || []).some(area =>
+      x + radiusX > area.left && x - radiusX < area.right &&
+      y + radiusYBottom > area.top && y - radiusYTop < area.bottom
+    );
+  }
+
+  isChestRoomGateRevealed() {
+    const tower = this.service.profile.tower || {};
+    return (tower.hoopaDefeated || Number(this.service.profile.hoopaIsland?.bossDefeats) >= 3)
+      && !tower.completed;
+  }
+
+  isChestRoomGateReady() {
+    const tower = this.service.profile.tower || {};
+    return this.isChestRoomGateRevealed() && tower.gengarDefeated === true;
+  }
+
+  isChestRoomGateTouchPosition(x, y, radiusX, radiusYTop, radiusYBottom) {
+    const insideGateWidth = x - radiusX >= 0.445 && x + radiusX <= 0.555;
+    const touchesGateWall = y - radiusYTop <= 0.215 && y + radiusYBottom >= 0.16;
+    return this.isChestRoomGateReady() && insideGateWidth && touchesGateWall;
+  }
+
+  async animateChestTowerGateApproach() {
+    const scene = $("#progression-content .treasure-room-scene");
+    const map = scene?.querySelector(".treasure-room-map");
+    const player = map?.querySelector(".treasure-room-player");
+    if (!scene || !map || !player) {
+      throw new Error("No se encontró la sala de cofres para iniciar la animación de entrada.");
+    }
+    this.stopChestWorldMovement();
+    const reducedMotion = this.preferences.reducedMotion ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const duration = reducedMotion ? 250 : 1450;
+    const targetZoom = Math.max(this.chestCamera.zoom, 1.34);
+    const maxCameraY = Math.max(0, (map.offsetHeight * targetZoom - scene.clientHeight) / 2);
+    const targetCameraY = Math.max(-maxCameraY, Math.min(maxCameraY,
+      (0.5 - 0.2) * map.offsetHeight * targetZoom));
+    map.classList.add("is-entering-tower");
+    map.style.transition = `transform ${duration}ms ease-in-out`;
+    map.style.setProperty("--camera-zoom", targetZoom.toFixed(3));
+    map.style.setProperty("--camera-x", "0px");
+    map.style.setProperty("--camera-y", `${targetCameraY.toFixed(1)}px`);
+    player.style.transition = `left ${duration}ms ease-in-out, top ${duration}ms ease-in-out`;
+    player.classList.add("is-moving");
+    const companions = [...map.querySelectorAll(".treasure-room-party-member")];
+    companions.forEach((companion, index) => {
+      companion.style.transition = `left ${duration}ms ease-in-out, top ${duration}ms ease-in-out`;
+      companion.style.left = index === 0 ? "46%" : "54%";
+      companion.style.top = "19%";
+      companion.classList.add("is-approaching-gate");
+    });
+    await new Promise(resolve => {
+      requestAnimationFrame(() => {
+        player.style.left = "50%";
+        player.style.top = "18%";
+        window.setTimeout(resolve, duration + 80);
+      });
+    });
+    player.classList.remove("is-moving");
+    return this.onEnterTowerGate();
   }
 
   updateChestWorldMovement(timestamp) {
@@ -1291,11 +1480,13 @@ export class ProgressionUI {
 
     const viewportBounds = scene.getBoundingClientRect();
     const bounds = map.getBoundingClientRect();
+    const playerBounds = player.getBoundingClientRect();
     const delta = this.chestMovementLastFrame
       ? Math.min((timestamp - this.chestMovementLastFrame) / 1000, 0.05)
       : 0;
     this.chestMovementLastFrame = timestamp;
-    const blocked = this.chestConfirmDialog.open || !this.chestRevealPortal.hidden;
+    const chestTowerOverlayOpen = Boolean($("#tower-screen.chest-room-event:not([hidden])"));
+    const blocked = this.chestConfirmDialog.open || !this.chestRevealPortal.hidden || chestTowerOverlayOpen;
     if (blocked) {
       this.chestHeldKeys.clear();
       this.chestMoveTarget = null;
@@ -1306,6 +1497,7 @@ export class ProgressionUI {
     let dy = Number(this.chestHeldKeys.has("ArrowDown") || this.chestHeldKeys.has("KeyS"))
       - Number(this.chestHeldKeys.has("ArrowUp") || this.chestHeldKeys.has("KeyW"));
     let moving = false;
+    let towerGateTouched = false;
     if (!blocked && (dx || dy)) {
       const length = Math.hypot(dx, dy);
       dx /= length;
@@ -1326,27 +1518,31 @@ export class ProgressionUI {
     if (!blocked && (dx || dy)) {
       this.chestFacing = ((Math.round((Math.PI / 2 - Math.atan2(dy, dx)) / (Math.PI / 4)) % 8) + 8) % 8;
       const speed = 190 * delta;
-      const playerBounds = player.getBoundingClientRect();
       const radiusX = playerBounds.width / (2 * bounds.width);
-      const radiusY = playerBounds.height / (2 * bounds.height);
       const previousX = this.chestPlayer.x;
       const previousY = this.chestPlayer.y;
+      const anchorY = bounds.top + previousY * bounds.height;
+      const radiusYTop = Math.max(0, (anchorY - playerBounds.top) / bounds.height);
+      const radiusYBottom = Math.max(0, (playerBounds.bottom - anchorY) / bounds.height);
       const nextX = previousX + dx * speed / bounds.width;
       const nextY = previousY + dy * speed / bounds.height;
       let blockedX = false;
       let blockedY = false;
       if (dx) {
-        if (this.isRoomPositionWalkable(this.chestRoomCollisionMask, nextX, previousY, radiusX, radiusY)) {
+        if (this.isRoomPositionWalkable(this.chestRoomCollisionMask, nextX, previousY, radiusX, radiusYTop, radiusYBottom)) {
           this.chestPlayer.x = nextX;
         } else {
           blockedX = true;
+          towerGateTouched = this.isChestRoomGateTouchPosition(nextX, previousY, radiusX, radiusYTop, radiusYBottom);
         }
       }
       if (dy) {
-        if (this.isRoomPositionWalkable(this.chestRoomCollisionMask, this.chestPlayer.x, nextY, radiusX, radiusY)) {
+        if (this.isRoomPositionWalkable(this.chestRoomCollisionMask, this.chestPlayer.x, nextY, radiusX, radiusYTop, radiusYBottom)) {
           this.chestPlayer.y = nextY;
         } else {
           blockedY = true;
+          towerGateTouched = towerGateTouched ||
+            this.isChestRoomGateTouchPosition(this.chestPlayer.x, nextY, radiusX, radiusYTop, radiusYBottom);
         }
       }
       moving = this.chestPlayer.x !== previousX || this.chestPlayer.y !== previousY;
@@ -1375,8 +1571,9 @@ export class ProgressionUI {
     map.style.setProperty("--camera-y", `${this.chestCamera.y.toFixed(1)}px`);
 
     const updatedBounds = map.getBoundingClientRect();
-    const playerX = updatedBounds.left + this.chestPlayer.x * updatedBounds.width;
-    const playerY = updatedBounds.top + this.chestPlayer.y * updatedBounds.height;
+    const updatedPlayerBounds = player.getBoundingClientRect();
+    const playerX = updatedPlayerBounds.left + updatedPlayerBounds.width / 2;
+    const playerY = updatedPlayerBounds.top + updatedPlayerBounds.height / 2;
     const reach = Math.min(updatedBounds.width, updatedBounds.height) * 0.22;
     let nearestChest = null;
     let nearestDistance = reach;
@@ -1395,10 +1592,37 @@ export class ProgressionUI {
     for (const button of chestButtons) button.classList.toggle("is-near", button === nearestChest);
     this.chestNearbyId = nearestChest?.dataset.chest || null;
     const prompt = $("#treasure-room-prompt");
-    const promptText = nearestChest
-      ? `Pulsa E para abrir ${CHESTS.find(chest => chest.id === this.chestNearbyId)?.name || "el cofre"}.`
-      : "WASD / flechas para moverte · clic en el suelo para caminar.";
+    const towerGateNear = this.isChestRoomGateRevealed() &&
+      Math.abs(this.chestPlayer.x - 0.5) <= 0.07 && this.chestPlayer.y <= 0.28;
+    const towerGateReady = towerGateNear && this.isChestRoomGateReady();
+    const promptText = towerGateNear
+      ? towerGateReady
+        ? "La compuerta está abierta · toca la pared invisible para entrar a la Torre."
+        : "La compuerta tiembla · derrota a los 15 Pokémon espectrales para cruzar."
+      : nearestChest
+        ? `Pulsa E para abrir ${CHESTS.find(chest => chest.id === this.chestNearbyId)?.name || "el cofre"}.`
+        : "WASD / flechas para moverte · clic en el suelo para caminar.";
     if (prompt && prompt.textContent !== promptText) prompt.textContent = promptText;
+
+    if (towerGateTouched && !this.chestGateTransitionStarted) {
+      this.chestGateTransitionStarted = true;
+      this.animateChestTowerGateApproach().catch(error => {
+        console.error("No se pudo completar la entrada a la Torre.", error);
+        this.chestGateTransitionStarted = false;
+        map.classList.remove("is-entering-tower");
+        map.style.transition = "";
+        player.style.transition = "";
+        map.querySelectorAll(".treasure-room-party-member").forEach((companion, index) => {
+          companion.style.transition = "";
+          companion.style.left = index === 0 ? "43%" : "57%";
+          companion.style.top = "75%";
+          companion.classList.remove("is-approaching-gate");
+        });
+        this.showAlert(error.message || "No se pudo entrar a la Torre. Inténtalo otra vez.", true);
+        this.startChestWorldMovement();
+      });
+      return;
+    }
 
     this.chestMovementFrame = window.requestAnimationFrame(time => this.updateChestWorldMovement(time));
   }
@@ -1515,8 +1739,12 @@ export class ProgressionUI {
     const targetZoom = Math.min(1.36, Math.max(1.18, 1.34 - viewportBounds.width / 10000));
     const zoomEase = this.rankedCamera.initialized ? 1 - Math.exp(-delta * 7) : 1;
     this.rankedCamera.zoom += (targetZoom - this.rankedCamera.zoom) * zoomEase;
-    const maxCameraX = Math.max(0, (map.offsetWidth * this.rankedCamera.zoom - viewportBounds.width) / 2);
-    const maxCameraY = Math.max(0, (map.offsetHeight * this.rankedCamera.zoom - viewportBounds.height) / 2);
+    const cameraInsetX = map.offsetWidth * this.rankedCamera.zoom * 0.05;
+    const cameraInsetY = map.offsetHeight * this.rankedCamera.zoom * 0.05;
+    const maxCameraX = Math.max(0,
+      (map.offsetWidth * this.rankedCamera.zoom - viewportBounds.width) / 2 - cameraInsetX);
+    const maxCameraY = Math.max(0,
+      (map.offsetHeight * this.rankedCamera.zoom - viewportBounds.height) / 2 - cameraInsetY);
     const targetCameraX = Math.max(-maxCameraX, Math.min(maxCameraX,
       (0.5 - this.rankedPlayer.x) * map.offsetWidth * this.rankedCamera.zoom));
     const targetCameraY = Math.max(-maxCameraY, Math.min(maxCameraY,
@@ -1805,6 +2033,10 @@ export class ProgressionUI {
     const button = event.target.closest("[data-action]");
     if (!button) return;
     const { action, pokemon, chest, type } = button.dataset;
+    if (action === "open-tower-portal") {
+      this.onOpenTower();
+      return;
+    }
     if (action === "exit-ranked-room") {
       this.open("home");
       return;
@@ -1925,6 +2157,10 @@ export class ProgressionUI {
     }
     if (action === "open-online") {
       this.onStartOnline();
+      return;
+    }
+    if (action === "open-boat") {
+      this.onStartBoat();
       return;
     }
     if (action === "close-upgrade") {
@@ -2095,10 +2331,18 @@ export class ProgressionUI {
       await this.runAction(async () => {
         const reward = await this.service.redeemCreatorCode(input.value);
         this.render();
-        this.showAlert(reward.unlimitedChestOpenings
+        this.showAlert(reward.towerCeruledgeReady
+          ? "Código canjeado: la compuerta está abierta y la planta 19 despejada. Sube las escaleras para enfrentarte a Ceruledge."
+          : reward.unlimitedChestOpenings
           ? "Código canjeado: ahora puedes abrir cofres gratis ilimitadamente."
+          : reward.unlimitedHoopaIslandAttempts
+          ? "Código canjeado: ahora tienes intentos ilimitados para la Isla de Hoopa."
+          : reward.pokemonKeys
+          ? `Código canjeado: Eternatus y Lunala desbloqueados y maxeados (nivel ${reward.level}, potencial ${Math.round(reward.potential * 100)}%, ${reward.upgrades} mejoras).`
           : reward.freeChestOpenings
           ? `Código canjeado: ${reward.freeChestOpenings} aperturas gratis para cualquier cofre.`
+          : reward.rank
+          ? `Código canjeado: rango ${RANKS.find(rank => rank.id === reward.rank)?.name || "Élite"} · ${reward.elo} ELO.`
           : "Código canjeado correctamente.");
       }, "Canjeando código de creador...");
       if (submit.isConnected) submit.disabled = false;
@@ -2150,6 +2394,7 @@ export class ProgressionUI {
         starterPokemonKeys,
         trainerSkin
       ));
+      this.helper.setAvailable(true);
       await this.onSelectPokemon(this.service.profile.collection.selected);
       this.open("home");
       $("#welcome-dialog").close();
@@ -2716,6 +2961,16 @@ export class ProgressionUI {
   renderHome() {
     const profile = this.service.profile;
     const rank = getRankForElo(profile.ranked.elo);
+    const eliteRankIndex = RANKS.findIndex(item => item.id === "elite");
+    const hasEliteRank = eliteRankIndex >= 0 && RANKS.indexOf(rank) >= eliteRankIndex;
+    const boatGuardDefeated = profile.story?.boatGuardDefeated === true;
+    const canBoardBoat = hasEliteRank && boatGuardDefeated;
+    const boatSign = canBoardBoat ? "PASE CONCEDIDO" : hasEliteRank ? "RETO 1 VS 1" : "ACCESO RESTRINGIDO";
+    const boatHint = canBoardBoat
+      ? "Embarca hacia la Isla de Hoopa"
+      : hasEliteRank
+        ? "Derrota a Squirtle para embarcar"
+        : "La guardia exige rango Élite";
     const username = profile.username || "Entrenador";
     const coinBalance = new Intl.NumberFormat("es-ES").format(profile.wallet.balance);
     return `<section class="pixel-home pixel-explorer-home" aria-label="Mapa explorable de PokéRevenge">
@@ -2757,12 +3012,16 @@ export class ProgressionUI {
           <button class="world-map-point world-map-point-profile" type="button" data-progress-page="profile" aria-label="Abrir Perfil">
             <span class="world-map-tooltip"><small>PUERTA DE LA CIUDAD</small><strong>Perfil</strong><em>Consulta tu historia y progreso</em></span>
           </button>
-          <button class="world-map-point world-map-point-online" type="button" data-action="open-online" aria-label="Abrir PvP Online y salas amistosas">
+          <button class="world-map-point world-map-point-online" type="button" data-action="open-online" aria-label="Consultar el estado del Centro Online">
             <span class="world-map-online-sign" aria-hidden="true">
               <i class="world-online-beacon"></i>
-              <span><small>MUELLE · SALAS</small><strong>PvP Online</strong></span>
+              <span><small>FUENTE CENTRAL</small><strong>ONLINE CERRADO</strong></span>
             </span>
-            <span class="world-map-tooltip"><small>MUELLE DE CASCADAS</small><strong>PvP Online</strong><em>Crea o únete a una sala</em></span>
+            <span class="world-map-tooltip"><small>FUENTE CENTRAL</small><strong>Online en mantenimiento</strong><em>Consulta el aviso del servicio</em></span>
+          </button>
+          <button class="world-map-point world-map-point-boat" type="button" data-action="open-boat" aria-label="Hablar con la guardia del puerto y consultar el acceso al barco">
+            <span class="world-map-boat-sign" aria-hidden="true"><small>PUERTO</small><strong>${boatSign}</strong></span>
+            <span class="world-map-tooltip"><small>PUERTO</small><strong>El barco</strong><em>${boatHint}</em></span>
           </button>
         </div>
 
@@ -2784,6 +3043,11 @@ export class ProgressionUI {
               <svg class="world-stat-icon world-stat-coins" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="10" fill="#e6b94f" stroke="#fff0a3" stroke-width="2"></circle><path d="M16 9v14m4-10c-.6-1.5-2-2-4-2s-4 1-4 2.5 1.4 2.2 4 2.5 4 1 4 2.5-1.5 2.5-4 2.5-3.7-.7-4.2-2" fill="none" stroke="#765321" stroke-linecap="round" stroke-width="1.7"></path></svg>
               <span class="world-stat-copy"><small>MONEDAS</small><strong>${coinBalance}</strong><em>RECOMPENSAS</em></span>
             </button>
+          </nav>
+          <nav class="world-community-actions" aria-label="Comunidad y novedades">
+            <a class="community-action community-action-kofi" href="https://ko-fi.com/pokerevenge" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">♥</span> APOYA EL JUEGO</a>
+            <a class="community-action community-action-discord" href="https://discord.gg/SttE6DNxNk" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">◉</span> DISCORD</a>
+            <button class="community-action community-action-news" type="button" data-action="open-news"><span aria-hidden="true">✦</span> NOVEDADES</button>
           </nav>
         </header>
 
@@ -3418,6 +3682,16 @@ export class ProgressionUI {
 
   renderChests() {
     const profile = this.service.profile;
+    const tower = profile.tower || {};
+    const hoopaDefeated = tower.hoopaDefeated === true ||
+      Number(profile.hoopaIsland?.bossDefeats) >= 3;
+    const towerGateOpen = hoopaDefeated && tower.gengarDefeated && !tower.completed;
+    const towerParty = towerGateOpen && Array.isArray(tower.team) && tower.team.length === 3
+      ? tower.team.slice(1)
+      : [];
+    const gateCompanions = towerParty.map((key, index) =>
+      `<canvas class="treasure-room-party-member treasure-room-party-member-${index + 1}" width="96" height="96" data-pokemon="${escapeHtml(key)}" aria-hidden="true"></canvas>`
+    ).join("");
     const result = this.lastChestResult;
     const resultPokemon = result ? POKEMON[result.pokemon] : null;
     const resultTypes = resultPokemon ? resultPokemon.types || [resultPokemon.type] : [];
@@ -3501,10 +3775,23 @@ export class ProgressionUI {
         <div class="treasure-room-map">
           <img class="treasure-room-art" src="assets/ui/treasure-room-map.png?v=chest-room-2" alt="Sala de piedra pixel-art con cuatro cofres y una alfombra roja central" fetchpriority="high">
           <div class="treasure-room-atmosphere" aria-hidden="true"><i></i><i></i><i></i></div>
+          ${hoopaDefeated ? `<div class="treasure-room-tower-gate${towerGateOpen ? " is-open" : ""}" aria-hidden="true"></div>` : ""}
           ${chestButtons}
+          ${gateCompanions}
           <canvas class="treasure-room-player" width="128" height="128" role="img" aria-label="${escapeHtml(profile.username || "Entrenador")} explorando la sala"></canvas>
         </div>
       </section>
+      ${hoopaDefeated ? `<section class="tower-alert-entry${towerGateOpen ? " is-investigated" : ""}" aria-labelledby="tower-alert-title">
+        <span class="tower-alert-sigil" aria-hidden="true">✦</span>
+        <div><small>${tower.completed ? "NUEVO OBJETIVO DE HISTORIA" : tower.investigated ? "SEÑAL ESPECTRAL · ACTIVA" : "NOTIFICACIÓN URGENTE · LEMI"}</small>
+          <h3 id="tower-alert-title">${tower.completed ? "La compuerta vuelve a estar en silencio" : towerGateOpen ? "La guardia ha abierto el paso" : tower.gengarDefeated ? "Las escaleras de la torre siguen abiertas" : "¡Quince espectros salen de la compuerta!"}</h3>
+          <p>${tower.completed ? "La energía señala ahora hacia un lugar más allá de la torre." : towerGateOpen ? "Acércate a la puerta oscura del fondo. Tu equipo entrará contigo." : tower.gengarDefeated ? `Expedición: ${tower.highestFloor}/20 plantas superadas.` : "Elige tres Pokémon para defender el salón de cofres."}</p>
+        </div>
+        ${tower.gengarDefeated ? tower.unlocked
+          ? `<button type="button" class="tower-alert-button" data-action="open-tower-portal">CONTINUAR EXPEDICIÓN <span aria-hidden="true">→</span></button>`
+          : ""
+          : `<button type="button" class="tower-alert-button" data-action="open-tower-portal">${tower.team?.length === 3 ? "DEFENDER EL SALÓN" : "ELEGIR 3 POKÉMON"} <span aria-hidden="true">→</span></button>`}
+      </section>` : ""}
       <p id="treasure-room-prompt" class="treasure-room-prompt" role="status" aria-live="polite">WASD / flechas para moverte · clic en el suelo para caminar.</p>
       <footer class="treasure-room-controls"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> MOVER</span><span><kbd>E</kbd> ABRIR COFRE</span><span><kbd>ESC</kbd> VOLVER AL HUB</span></footer>
       <details class="treasure-room-history">
@@ -3523,7 +3810,7 @@ export class ProgressionUI {
       <header class="pixel-settings-intro"><span class="pixel-settings-mark">${iconMarkup("settings")}</span><div><small class="pixel-page-eyebrow">PREFERENCIAS DE JUEGO</small><h3>Prepara tu aventura</h3><p>Controles de pantalla, accesibilidad y recompensas especiales.</p></div></header>
       <div class="pixel-settings-list">
       <article class="pixel-settings-row creator-code-card">
-        <span class="pixel-setting-number">01</span><div class="pixel-setting-copy"><small class="pixel-page-eyebrow">CÓDIGOS DE CREADOR</small><h3>Canjea una recompensa</h3><p>Reverence añade 10 aperturas gratis; hhhhhh desbloquea aperturas ilimitadas para cualquier cofre.</p></div>
+        <span class="pixel-setting-number">01</span><div class="pixel-setting-copy"><small class="pixel-page-eyebrow">CÓDIGOS DE CREADOR</small><h3>Canjea una recompensa</h3><p>Introduce un código de creador para desbloquear la recompensa que le corresponde. Los códigos no se muestran en esta pantalla.</p></div>
         <form id="creator-code-form" class="creator-code-form">
           <label class="screen-reader-only" for="creator-code-input">Pon tu código aquí</label>
           <div class="creator-code-entry">

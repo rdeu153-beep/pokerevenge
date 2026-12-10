@@ -66,6 +66,10 @@ export function playSound(name) {
     tone(220, 390, 0.35, "triangle", 0.12);
     tone(330, 620, 0.32, "sine", 0.1, 0.18);
     tone(490, 920, 0.3, "square", 0.08, 0.38);
+  } else if (name === "explosion") {
+    tone(155, 32, 0.48, "sawtooth", 0.24);
+    tone(74, 24, 0.58, "triangle", 0.2, 0.02);
+    tone(920, 140, 0.12, "square", 0.08, 0.01);
   } else if (name === "ultradash") {
     tone(760, 210, 0.28, "sawtooth", 0.2);
     tone(125, 45, 0.3, "square", 0.18);

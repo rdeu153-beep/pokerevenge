@@ -1,5 +1,5 @@
-import { getAnimation, getArenaImage, getAttackVfx, getSprite, getSpriteGeometry, loadPokemonAssets } from "./assets.js?v=dynamic-sprites-1";
-import { bodyCenter, clamp, MAPS_WITHOUT_INTERNAL_COLLISIONS, OBSTACLES, WORLD } from "./combat.js?v=pages-release-4";
+import { getAnimation, getArenaImage, getAttackVfx, getSprite, getSpriteGeometry, loadPokemonAssets } from "./assets.js?v=hoopa-cinematic-9";
+import { bodyCenter, clamp, MAPS_WITHOUT_INTERNAL_COLLISIONS, OBSTACLES, WORLD } from "./combat.js?v=hoopa-cinematic-23";
 
 const PROJECTILE_VISUAL_SCALE = 3;
 const PROJECTILE_EFFECT_SCALE = 1.5;
@@ -10,10 +10,14 @@ const ARENA_MAP_IMAGE_KEYS = {
   beach: "beach",
   cave: "cave",
   volcano: "volcano",
-  forest: "forest"
+  forest: "forest",
+  hoopaIsland: "hoopaIsland",
+  chestRoom: "treasureRoom"
 };
 const pendingSpriteLoads = new Set();
 const failedSpriteLoads = new Set();
+const spriteLoadAttempts = new Map();
+const spriteLoadRetryTimers = new Map();
 
 function drawCoverImage(ctx, image, x, y, width, height) {
   const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
@@ -96,6 +100,7 @@ export class ArenaRenderer {
     this.combat = combat;
     this.isScreenShakeDisabled = isScreenShakeDisabled;
     this.frame = 0;
+    this.islandBossAwakeningStartedAt = 0;
     this.ambientPixels = Array.from({ length: 30 }, (_, index) => ({
       x: (index * 317 + 73) % WORLD.width,
       y: (index * 193 + 51) % WORLD.height,
@@ -133,8 +138,12 @@ export class ArenaRenderer {
     const arena = this.combat.arena;
     ctx.fillStyle = arena.ground;
     ctx.fillRect(0, 0, this.width, this.height);
-    const sideBackground = this.combat.arenaKey === "ruins"
+    const sideBackground = this.combat.chestRoomEncounter
+      ? getArenaImage("treasureRoom")
+      : this.combat.arenaKey === "ruins"
       ? getArenaImage("sky")
+      : this.combat.arenaKey === "tower"
+      ? getArenaImage(this.combat.towerFloor % 2 === 1 ? "towerFloorPurple" : "towerFloorBlue")
       : getArenaImage(ARENA_MAP_IMAGE_KEYS[this.combat.arenaKey]);
     if (sideBackground?.complete && sideBackground.naturalWidth) {
       drawCoverImage(ctx, sideBackground, 0, 0, this.width, this.height);
@@ -161,42 +170,380 @@ export class ArenaRenderer {
       ctx.restore();
     }
     this.drawAim(ctx);
+    if (this.combat.islandBossAwakening) {
+      if (!this.islandBossAwakeningStartedAt) this.islandBossAwakeningStartedAt = performance.now();
+      this.drawIslandBossAwakening(ctx, this.islandBossAwakeningStartedAt);
+    } else {
+      this.islandBossAwakeningStartedAt = 0;
+    }
+    if (this.combat.islandBossSpecialCinematic) this.drawIslandBossSpecialCinematic(ctx);
+    if (this.combat.islandBossVictoryCinematic) this.drawIslandBossVictoryCinematic(ctx);
+  }
+
+  drawIslandBossAwakening(ctx, startedAt) {
+    const boss = this.combat.bots.find(actor => actor.islandBoss);
+    if (!boss) return;
+    const elapsed = Math.max(0, (performance.now() - startedAt) / 1000);
+    const reveal = clamp(elapsed / 0.62, 0, 1);
+    const easedReveal = 1 - (1 - reveal) ** 3;
+    const centerX = this.width / 2;
+    const centerY = this.height * 0.39;
+    const glowRadius = Math.min(this.height * 0.47, 330);
+
+    ctx.save();
+    ctx.fillStyle = "rgba(8, 6, 25, .79)";
+    ctx.fillRect(0, 0, this.width, this.height);
+    const glow = ctx.createRadialGradient(centerX, centerY, 8, centerX, centerY, glowRadius);
+    glow.addColorStop(0, "rgba(207, 123, 255, .36)");
+    glow.addColorStop(0.52, "rgba(108, 65, 196, .2)");
+    glow.addColorStop(1, "rgba(15, 9, 44, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, this.width, this.height);
+
+    ctx.save();
+    ctx.translate(centerX, centerY + Math.sin(elapsed * 2.2) * 5);
+    ctx.rotate(elapsed * 0.3);
+    ctx.strokeStyle = "rgba(231, 173, 255, .82)";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([14, 8, 3, 10]);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, glowRadius * 0.66, glowRadius * 0.3, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.rotate(-elapsed * 0.85);
+    ctx.strokeStyle = "rgba(255, 219, 147, .8)";
+    ctx.setLineDash([3, 12]);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, glowRadius * 0.48, glowRadius * 0.72, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    for (let index = 0; index < 10; index += 1) {
+      const angle = elapsed * (index % 2 ? -0.75 : 0.62) + index * Math.PI / 5;
+      const radius = glowRadius * (0.36 + index % 3 * 0.09);
+      ctx.globalAlpha = 0.58 + Math.sin(elapsed * 4 + index) * 0.28;
+      ctx.fillStyle = index % 2 ? "#ffe7a4" : "#f1b6ff";
+      ctx.fillRect(Math.cos(angle) * radius - 2, Math.sin(angle) * radius - 2, 4, 4);
+    }
+    ctx.restore();
+
+    const sprite = getSprite(boss.species);
+    const animation = getAnimation(boss.species, "idle");
+    const image = sprite?.idle;
+    if (animation && image?.complete && image.naturalWidth >= animation.width &&
+        image.naturalHeight >= animation.height) {
+      const direction = Math.min(boss.facing, Math.max(0, Math.floor(image.naturalHeight / animation.height) - 1));
+      const frame = this.animationFrame(animation, elapsed * 1.15, direction);
+      const frameIndex = Math.floor(frame.x / animation.width);
+      const bounds = animation.frameBounds?.[direction]?.[frameIndex];
+      const sourceX = frame.x + (bounds?.left || 0);
+      const sourceY = frame.y + (bounds?.top || 0);
+      const sourceWidth = bounds ? bounds.right - bounds.left : animation.width;
+      const sourceHeight = bounds ? bounds.bottom - bounds.top : animation.height;
+      const height = Math.min(this.height * 0.42, 300) * (0.84 + easedReveal * 0.16);
+      const width = height * sourceWidth / sourceHeight;
+      ctx.save();
+      ctx.translate(centerX, centerY + Math.sin(elapsed * 2.2) * 5);
+      ctx.rotate(Math.sin(elapsed * 1.3) * 0.025);
+      ctx.globalAlpha = clamp(elapsed / 0.2, 0, 1);
+      ctx.globalCompositeOperation = "screen";
+      ctx.shadowColor = "#e7a4ff";
+      ctx.shadowBlur = height * 0.09;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(
+        image, sourceX, sourceY, sourceWidth, sourceHeight,
+        -width / 2, -height / 2, width, height
+      );
+      ctx.restore();
+    }
+
+    ctx.globalAlpha = clamp(1 - elapsed / 0.2, 0, 1) * 0.7;
+    ctx.fillStyle = "#fff3ff";
+    ctx.fillRect(0, 0, this.width, this.height);
+    ctx.restore();
+  }
+
+  drawIslandBossSpecialCinematic(ctx) {
+    const cinematic = this.combat.islandBossSpecialCinematic;
+    if (!cinematic) return;
+    const elapsed = Math.max(0, (performance.now() - cinematic.startedAt) / 1000);
+    const {
+      actor, animationName, animationDuration, preludeDuration = 0, title
+    } = cinematic;
+    const transformation = actor.islandBossEnraged && animationName === "special0";
+    const inPrelude = transformation && elapsed < preludeDuration;
+    const actionElapsed = Math.max(0, elapsed - preludeDuration);
+    const progress = clamp(elapsed / cinematic.duration, 0, 1);
+    const release = transformation ? clamp(actionElapsed / 0.82, 0, 1) : 1;
+    const centerX = this.width / 2;
+    const centerY = this.height * 0.46;
+    const displayHeight = Math.min(this.height * 0.52, 380);
+    const stageTitle = inPrelude ? "EL SELLO SE QUIEBRA" : title;
+    const glowColor = transformation
+      ? inPrelude ? "#c474ff" : "#ff9c4c"
+      : "#df9cff";
+    const spriteSpecies = inPrelude ? "hoopa" : actor.species;
+    const spriteAnimation = inPrelude ? "idle" : animationName;
+    const spriteTime = inPrelude
+      ? elapsed * 1.15
+      : Math.min(actionElapsed, Math.max(0, animationDuration - 1 / 60));
+    const spriteHeight = inPrelude ? displayHeight * 0.72 : displayHeight;
+    const spriteAlpha = inPrelude ? clamp(elapsed / 0.18, 0, 1) : clamp(actionElapsed / 0.12, 0, 1);
+
+    ctx.save();
+    ctx.fillStyle = transformation ? "rgba(14, 5, 19, .9)" : "rgba(5, 7, 23, .86)";
+    ctx.fillRect(0, 0, this.width, this.height);
+    const glow = ctx.createRadialGradient(centerX, centerY, 8, centerX, centerY, displayHeight * 1.2);
+    glow.addColorStop(0, transformation
+      ? inPrelude ? "rgba(185, 92, 255, .4)" : "rgba(255, 116, 65, .48)"
+      : "rgba(195, 91, 255, .36)");
+    glow.addColorStop(0.55, transformation ? "rgba(112, 31, 75, .2)" : "rgba(91, 45, 154, .16)");
+    glow.addColorStop(1, "rgba(20, 12, 49, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, this.width, this.height);
+
+    ctx.save();
+    ctx.translate(centerX, centerY);
+    ctx.rotate(elapsed * (inPrelude ? 0.72 : 0.38));
+    ctx.globalAlpha = transformation ? 0.82 - release * 0.22 : 0.78;
+    ctx.strokeStyle = transformation ? glowColor : "#df9cff";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([12, 8, 3, 8]);
+    ctx.beginPath();
+    const ringScale = inPrelude ? 0.82 - progress * 0.12 : transformation ? 0.7 + release * 0.58 : 1;
+    ctx.ellipse(0, 0, displayHeight * 0.48 * ringScale, displayHeight * 0.31 * ringScale, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([4, 12]);
+    ctx.rotate(-elapsed * 1.1);
+    ctx.strokeStyle = transformation ? "#ffd078" : "#fff0a8";
+    ctx.beginPath();
+    ctx.ellipse(0, 0, displayHeight * 0.36 * ringScale, displayHeight * 0.52 * ringScale, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    for (let index = 0; index < 12; index += 1) {
+      const angle = elapsed * (index % 2 ? -0.8 : 0.65) + index * Math.PI / 6;
+      const innerRadius = displayHeight * (inPrelude ? 0.3 : 0.36);
+      const outerRadius = displayHeight * (inPrelude ? 0.46 : 0.5 + release * 0.38);
+      ctx.globalAlpha = transformation ? 0.42 + release * 0.32 : 0.42;
+      ctx.strokeStyle = index % 2 ? "#fff0a8" : glowColor;
+      ctx.lineWidth = index % 3 === 0 ? 2 : 1;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(angle) * innerRadius, Math.sin(angle) * innerRadius);
+      ctx.lineTo(Math.cos(angle) * outerRadius, Math.sin(angle) * outerRadius);
+      ctx.stroke();
+      ctx.save();
+      const radius = outerRadius;
+      ctx.translate(Math.cos(angle) * radius, Math.sin(angle) * radius);
+      ctx.rotate(angle);
+      ctx.fillStyle = index % 2 ? "#fff0a8" : glowColor;
+      ctx.globalAlpha = 0.62 + Math.sin(elapsed * 5 + index) * 0.25;
+      ctx.fillRect(-4, -4, 8, 8);
+      ctx.restore();
+    }
+    ctx.restore();
+
+    this.drawCinematicSprite(
+      ctx, spriteSpecies, spriteAnimation, spriteTime, actor.facing,
+      centerX, centerY, spriteHeight, glowColor, spriteAlpha
+    );
+
+    const flash = transformation && !inPrelude ? clamp(1 - actionElapsed / 0.2, 0, 1) : 0;
+    if (flash > 0) {
+      ctx.globalAlpha = flash * 0.72;
+      ctx.fillStyle = "#fff1d2";
+      ctx.fillRect(0, 0, this.width, this.height);
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.shadowColor = transformation ? "#ff5a48" : "#bb65ed";
+    ctx.shadowBlur = 22;
+    ctx.fillStyle = transformation ? "#ffe6b0" : "#fff0ff";
+    ctx.font = "800 16px Pixelify Sans, Consolas, monospace";
+    ctx.fillText(stageTitle, centerX, centerY + displayHeight * 0.57);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#e9cfff";
+    ctx.font = "700 8px Pixelify Sans, Consolas, monospace";
+    const subtitle = inPrelude
+      ? "LA ENERGÍA SE ACUMULA"
+      : transformation ? "FORMA DESATADA · SPECIAL 0" : "ANIMACIÓN ESPECIAL · PMD";
+    ctx.fillText(subtitle, centerX, centerY + displayHeight * 0.57 + 24);
+    ctx.fillStyle = "rgba(255,255,255,.2)";
+    ctx.fillRect(0, this.height - 4, this.width, 4);
+    ctx.fillStyle = transformation ? "#ffba60" : "#dc8bff";
+    ctx.fillRect(0, this.height - 4, this.width * progress, 4);
+    ctx.restore();
+  }
+
+  drawCinematicSprite(ctx, species, animationName, time, facing, centerX, centerY, height, glowColor, opacity) {
+    const animation = getAnimation(species, animationName);
+    const image = getSprite(species)?.[animationName];
+    if (!animation || !image?.complete || image.naturalWidth < animation.width ||
+        image.naturalHeight < animation.height) return;
+    const direction = Math.min(facing, Math.max(0, Math.floor(image.naturalHeight / animation.height) - 1));
+    const frame = this.animationFrame(animation, time, direction);
+    frame.x = Math.min(frame.x, (Math.floor(image.naturalWidth / animation.width) - 1) * animation.width);
+    const frameIndex = Math.floor(frame.x / animation.width);
+    const bounds = animation.frameBounds?.[direction]?.[frameIndex];
+    const sourceX = frame.x + (bounds?.left || 0);
+    const sourceY = frame.y + (bounds?.top || 0);
+    const sourceWidth = bounds ? bounds.right - bounds.left : animation.width;
+    const sourceHeight = bounds ? bounds.bottom - bounds.top : animation.height;
+    const width = height * sourceWidth / sourceHeight;
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    ctx.globalCompositeOperation = "screen";
+    ctx.shadowColor = glowColor;
+    ctx.shadowBlur = height * 0.09;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(
+      image, sourceX, sourceY, sourceWidth, sourceHeight,
+      centerX - width / 2, centerY - height / 2, width, height
+    );
+    ctx.restore();
+  }
+
+  drawIslandBossVictoryCinematic(ctx) {
+    const cinematic = this.combat.islandBossVictoryCinematic;
+    if (!cinematic) return;
+    const { actor, startedAt, duration } = cinematic;
+    const elapsed = Math.max(0, (performance.now() - startedAt) / 1000);
+    const centerX = this.width / 2;
+    const centerY = this.height * 0.41;
+    const displayHeight = Math.min(this.height * 0.48, 350);
+    const impactDuration = 0.42;
+    const fallProgress = clamp((elapsed - impactDuration) / 0.72, 0, 1);
+    const fadeProgress = clamp((elapsed - 1.05) / 2.8, 0, 1);
+    const sprites = getSprite(actor.species);
+    const hasAnimation = name => getAnimation(actor.species, name) &&
+      sprites?.[name]?.complete && sprites[name].naturalWidth > 0;
+    const animationName = elapsed < impactDuration && hasAnimation("hurt")
+      ? "hurt"
+      : hasAnimation("sleep") ? "sleep"
+        : hasAnimation("hurt") ? "hurt" : "idle";
+    const animationTime = animationName === "hurt"
+      ? Math.min(elapsed, impactDuration)
+      : Math.max(0, elapsed - impactDuration);
+    const spriteOpacity = 1 - fadeProgress * 0.62;
+
+    ctx.save();
+    ctx.fillStyle = "rgba(8, 5, 23, .92)";
+    ctx.fillRect(0, 0, this.width, this.height);
+    const glow = ctx.createRadialGradient(centerX, centerY, 8, centerX, centerY, displayHeight * 1.55);
+    glow.addColorStop(0, "rgba(171, 107, 255, .34)");
+    glow.addColorStop(0.52, "rgba(87, 47, 150, .2)");
+    glow.addColorStop(1, "rgba(18, 12, 42, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, this.width, this.height);
+
+    ctx.save();
+    ctx.translate(centerX, centerY + fallProgress * displayHeight * 0.12);
+    ctx.rotate(-fallProgress * 0.16);
+    const impactFlash = clamp(1 - elapsed / 0.24, 0, 1);
+    for (let index = 0; index < 3; index += 1) {
+      const ringProgress = (elapsed * 0.42 + index / 3) % 1;
+      ctx.globalAlpha = (1 - ringProgress) * 0.58;
+      ctx.strokeStyle = index % 2 ? "#f5cf7a" : "#c89aff";
+      ctx.lineWidth = Math.max(1, 3 * (1 - ringProgress));
+      ctx.beginPath();
+      ctx.ellipse(
+        0, displayHeight * 0.19,
+        displayHeight * (0.25 + ringProgress * 0.62),
+        displayHeight * (0.1 + ringProgress * 0.2),
+        0, 0, Math.PI * 2
+      );
+      ctx.stroke();
+    }
+    for (let index = 0; index < 16; index += 1) {
+      const angle = index * Math.PI / 8 + elapsed * (index % 2 ? 0.22 : -0.17);
+      const radius = displayHeight * (0.43 + (index % 4) * 0.09 + Math.min(elapsed, 2.5) * 0.035);
+      ctx.globalAlpha = (0.5 + Math.sin(elapsed * 3 + index) * 0.22) * spriteOpacity;
+      ctx.fillStyle = index % 3 ? "#d6a5ff" : "#ffe7a0";
+      ctx.save();
+      ctx.translate(Math.cos(angle) * radius, Math.sin(angle) * radius);
+      ctx.rotate(angle + elapsed);
+      ctx.fillRect(-3, -3, 6, 6);
+      ctx.restore();
+    }
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(centerX, centerY + fallProgress * displayHeight * 0.12);
+    ctx.rotate(-fallProgress * 0.16);
+    this.drawCinematicSprite(
+      ctx, actor.species, animationName, animationTime, actor.facing,
+      0, 0,
+      displayHeight * (1 - fallProgress * 0.08), "#c89aff", spriteOpacity
+    );
+    ctx.restore();
+
+    if (impactFlash > 0) {
+      ctx.globalAlpha = impactFlash * 0.55;
+      ctx.fillStyle = "#fff1d2";
+      ctx.fillRect(0, 0, this.width, this.height);
+    }
+
+    const titleAlpha = clamp((elapsed - 0.62) / 0.38, 0, 1);
+    ctx.globalAlpha = titleAlpha;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.shadowColor = "#b66cff";
+    ctx.shadowBlur = 22;
+    ctx.fillStyle = "#fff0c1";
+    ctx.font = `800 ${Math.min(16, this.width * 0.044)}px Pixelify Sans, Consolas, monospace`;
+    ctx.fillText("¡HAS DERROTADO A HOOPA!", centerX, centerY + displayHeight * 0.57);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#ead8ff";
+    ctx.font = "700 8px Pixelify Sans, Consolas, monospace";
+    ctx.fillText("LA ISLA ESTÁ A SALVO · SELLO RESTAURADO", centerX, centerY + displayHeight * 0.57 + 24);
+    ctx.fillStyle = "rgba(255,255,255,.2)";
+    ctx.fillRect(0, this.height - 4, this.width, 4);
+    ctx.fillStyle = "#c89aff";
+    ctx.fillRect(0, this.height - 4, this.width * clamp(elapsed / duration, 0, 1), 4);
+    ctx.restore();
   }
 
   drawAmbientPixels(ctx) {
+    const world = this.combat.world;
+    const scaleX = world.width / WORLD.width;
+    const scaleY = world.height / WORLD.height;
     const palette = {
       forest: "#d8e995",
       volcano: "#ffc078",
       cave: "#a9e8dc",
       beach: "#fff0a5",
-      ruins: "#e1d8a4"
+      ruins: "#e1d8a4",
+      hoopaIsland: "#d5f69b"
     };
     ctx.fillStyle = palette[this.combat.arenaKey];
     for (const pixel of this.ambientPixels) {
-      const x = (pixel.x + this.frame * pixel.speed) % WORLD.width;
-      const y = pixel.y + Math.sin(this.frame * 0.025 + pixel.phase) * 6;
+      const x = (pixel.x * scaleX + this.frame * pixel.speed) % world.width;
+      const y = pixel.y * scaleY + Math.sin(this.frame * 0.025 + pixel.phase) * 6 * scaleY;
       ctx.globalAlpha = 0.2 + (Math.sin(this.frame * 0.04 + pixel.phase) + 1) * 0.2;
-      ctx.fillRect(x, y, pixel.size, pixel.size);
+      ctx.fillRect(x, y, pixel.size * scaleX, pixel.size * scaleY);
     }
     ctx.globalAlpha = 1;
   }
 
   drawGround(ctx) {
     const arena = this.combat.arena;
+    const world = this.combat.world;
     ctx.fillStyle = arena.ground;
-    ctx.fillRect(0, 0, WORLD.width, WORLD.height);
+    ctx.fillRect(0, 0, world.width, world.height);
     if (this.combat.arenaKey === "ruins") {
       const sky = getArenaImage("sky");
       if (sky?.complete && sky.naturalWidth) this.drawWorldImage(ctx, sky);
     }
-    const mapImage = getArenaImage(ARENA_MAP_IMAGE_KEYS[this.combat.arenaKey]);
+    const mapImage = this.combat.chestRoomEncounter
+      ? getArenaImage("treasureRoom")
+      : this.combat.arenaKey === "tower"
+      ? getArenaImage(this.combat.towerFloor % 2 === 1 ? "towerFloorPurple" : "towerFloorBlue")
+      : getArenaImage(ARENA_MAP_IMAGE_KEYS[this.combat.arenaKey]);
     if (mapImage?.complete && mapImage.naturalWidth) {
       this.drawWorldImage(ctx, mapImage);
       return;
     }
     const tile = 32;
-    for (let y = 0; y < WORLD.height; y += tile) {
-      for (let x = 0; x < WORLD.width; x += tile) {
+    for (let y = 0; y < world.height; y += tile) {
+      for (let x = 0; x < world.width; x += tile) {
         const seed = ((x * 17 + y * 31 + (x * y) % 97) % 13);
         if (seed === 1 || seed === 6) {
           ctx.globalAlpha = seed === 1 ? 0.12 : 0.07;
@@ -208,29 +555,30 @@ export class ArenaRenderer {
     ctx.globalAlpha = 1;
     this.drawBiomeDecorations(ctx);
     ctx.fillStyle = arena.dark;
-    ctx.fillRect(0, 0, WORLD.width, 22);
-    ctx.fillRect(0, WORLD.height - 22, WORLD.width, 22);
-    ctx.fillRect(0, 0, 22, WORLD.height);
-    ctx.fillRect(WORLD.width - 22, 0, 22, WORLD.height);
+    ctx.fillRect(0, 0, world.width, 22);
+    ctx.fillRect(0, world.height - 22, world.width, 22);
+    ctx.fillRect(0, 0, 22, world.height);
+    ctx.fillRect(world.width - 22, 0, 22, world.height);
     ctx.strokeStyle = `${arena.accent}55`;
     ctx.lineWidth = 3;
     ctx.setLineDash([12, 12]);
-    ctx.strokeRect(42, 42, WORLD.width - 84, WORLD.height - 84);
+    ctx.strokeRect(42, 42, world.width - 84, world.height - 84);
     ctx.setLineDash([]);
     this.drawObstacles(ctx);
     ctx.fillStyle = `${arena.accent}22`;
     ctx.beginPath();
-    ctx.arc(WORLD.width / 2, WORLD.height / 2, 84, 0, Math.PI * 2);
+    ctx.arc(world.width / 2, world.height / 2, 84, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = `${arena.accent}55`;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(WORLD.width / 2, WORLD.height / 2, 84, 0, Math.PI * 2);
+    ctx.arc(world.width / 2, world.height / 2, 84, 0, Math.PI * 2);
     ctx.stroke();
   }
 
   drawWorldImage(ctx, image) {
-    drawCoverImage(ctx, image, 0, 0, WORLD.width, WORLD.height);
+    const world = this.combat.world;
+    drawCoverImage(ctx, image, 0, 0, world.width, world.height);
   }
 
   drawBiomeDecorations(ctx) {
@@ -330,19 +678,13 @@ export class ArenaRenderer {
   }
 
   drawActor(ctx, actor) {
+    if (actor.islandBossHidden) return;
     if (!actor.alive && actor.deathTimer <= 0.65) return;
     const isPlayer = actor.id === "player";
     if (!getAnimation(actor.species, "idle")
       && !pendingSpriteLoads.has(actor.species)
       && !failedSpriteLoads.has(actor.species)) {
-      pendingSpriteLoads.add(actor.species);
-      loadPokemonAssets(actor.species).then(() => {
-        pendingSpriteLoads.delete(actor.species);
-      }).catch(error => {
-        pendingSpriteLoads.delete(actor.species);
-        failedSpriteLoads.add(actor.species);
-        console.error(`No se pudieron cargar los sprites de ${actor.data.name}.`, error);
-      });
+      this.requestSpriteLoad(actor);
     }
     if (!actor.spriteGeometryReady) {
       const geometry = getSpriteGeometry(actor.species, actor.spriteWidth);
@@ -355,7 +697,23 @@ export class ArenaRenderer {
     const moving = actor.moving;
     const introAnimation = actor.species === "pikachu" && actor.anim === "shock" ? "shock" : null;
     const comboAnimation = actor.species === "pikachu" && actor.dashCombo ? "double" : null;
-    const roundAnimation = ["sleep", "swing", "deepbreath", "pose"].includes(actor.anim) ? actor.anim : null;
+    const hoopaAnimation = actor.islandBoss && actor.species === "hoopa_unbound"
+      ? actor.anim === "hurt"
+        ? "hurt"
+        : actor.enrageAnimationTimer > 0
+          ? "special0"
+          : actor.islandBossAnimationTimer > 0
+            ? actor.islandBossAnimation
+            : actor.anim === "dash"
+              ? "hop"
+              : actor.anim === "double"
+                ? "double"
+                : actor.anim === "attack" ? "swing" : null
+      : null;
+    const roundAnimation = hoopaAnimation ||
+      (actor.enrageAnimationTimer > 0
+        ? "swing"
+        : ["sleep", "swing", "deepbreath", "pose"].includes(actor.anim) ? actor.anim : null);
     const actionName = introAnimation || comboAnimation || roundAnimation ||
       (actor.anim === "attack" || actor.anim === "shoot" ? actor.anim : null);
     const actionAnimation = actionName ? getAnimation(actor.species, actionName) : null;
@@ -368,25 +726,124 @@ export class ArenaRenderer {
       actionAnimation.width <= actionImage.naturalWidth &&
       actionAnimation.height <= actionImage.naturalHeight
     );
-    const animName = useActionAnimation ? actionName : moving ? "walk" : "idle";
-    const animation = getAnimation(actor.species, animName);
-    const image = sprite?.[animName];
-    const frame = animation ? this.animationFrame(animation, actionTime, actor.facing) : null;
-    const size = actor.spriteWidth;
-    const spriteHeight = actor.spriteHeight;
+    const preferredAnimation = useActionAnimation ? actionName : moving ? "walk" : "idle";
+    const animationNames = [...new Set([preferredAnimation, moving ? "walk" : "idle", "idle", "walk"])];
+    const renderable = animationNames
+      .map(name => ({ animation: getAnimation(actor.species, name), image: sprite?.[name] }))
+      .find(({ animation, image }) =>
+        animation && image?.complete && image.naturalWidth >= animation.width &&
+        image.naturalHeight >= animation.height
+      );
+    const animation = renderable?.animation;
+    const image = renderable?.image;
+    const frameDirection = animation
+      ? Math.min(actor.facing, Math.floor(image.naturalHeight / animation.height) - 1)
+      : 0;
+    const frame = animation
+      ? this.animationFrame(animation, actionTime, frameDirection)
+      : null;
+    if (frame) {
+      frame.x = Math.min(
+        frame.x,
+        (Math.floor(image.naturalWidth / animation.width) - 1) * animation.width
+      );
+    }
+    const visualScale = actor.islandBossEnraged
+      ? (actor.islandBossScale || 2) / 2
+      : actor.islandBossEntranceTimer > 0
+        ? 0.28 + (1 - actor.islandBossEntranceTimer / 0.9) * 0.72
+        : 1;
+    const size = actor.spriteWidth * visualScale;
+    const spriteHeight = actor.spriteHeight * visualScale;
     ctx.fillStyle = "rgba(15,25,18,.42)";
     ctx.fillRect(Math.round(actor.x - size * 0.24), Math.round(actor.y - 4), size * 0.48, 5);
     ctx.fillRect(Math.round(actor.x - size * 0.17), Math.round(actor.y - 6), size * 0.34, 2);
+    if (actor.spectral) {
+      ctx.save();
+      ctx.translate(actor.x, actor.y - spriteHeight * 0.42);
+      ctx.globalAlpha = 0.24 + Math.sin(this.frame * 0.09) * 0.07;
+      ctx.fillStyle = "#6d1bc1";
+      ctx.shadowColor = "#b34cff";
+      ctx.shadowBlur = size * 0.42;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, size * 0.45, spriteHeight * 0.48, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.8;
+      ctx.fillStyle = "#db9cff";
+      for (let index = 0; index < 4; index += 1) {
+        const angle = this.frame * 0.035 + index * Math.PI / 2;
+        const radius = size * (0.42 + (index % 2) * 0.12);
+        ctx.fillRect(Math.cos(angle) * radius - 2, Math.sin(angle) * spriteHeight * 0.44 - 2, 4, 4);
+      }
+      ctx.restore();
+    }
+    if (actor.islandBoss) {
+      const pulse = 0.9 + Math.sin(this.frame * 0.11) * 0.1;
+      const auraColor = actor.islandBossEnraged ? "#ff4f57" : "#b84cff";
+      ctx.save();
+      ctx.translate(actor.x, actor.y - spriteHeight * 0.48);
+      ctx.globalAlpha = 0.32 + Math.sin(this.frame * 0.08) * 0.06;
+      ctx.fillStyle = auraColor;
+      ctx.shadowColor = actor.islandBossEnraged ? "#ffb04a" : "#e195ff";
+      ctx.shadowBlur = size * 0.3;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, size * 0.43 * pulse, spriteHeight * 0.48 * pulse, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = actor.islandBossEnraged ? "#ffc56e" : "#e6a4ff";
+      ctx.lineWidth = Math.max(2, size * 0.025);
+      ctx.setLineDash([size * 0.08, size * 0.055]);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, size * 0.56, spriteHeight * 0.53, this.frame * 0.008, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      for (let index = 0; index < 4; index += 1) {
+        const angle = this.frame * 0.035 + index * Math.PI / 2;
+        ctx.fillStyle = index % 2 ? "#fff0a8" : "#f1c0ff";
+        ctx.fillRect(
+          Math.cos(angle) * size * 0.55 - 3,
+          Math.sin(angle) * spriteHeight * 0.48 - 3,
+          6,
+          6
+        );
+      }
+      ctx.restore();
+      if (actor.islandBossBurstTimer > 0) {
+        const burstDuration = actor.islandBossEnraged ? 1.2 : 0.9;
+        const progress = 1 - actor.islandBossBurstTimer / burstDuration;
+        ctx.save();
+        ctx.translate(actor.x, actor.y - spriteHeight * 0.36);
+        for (let index = 0; index < 3; index += 1) {
+          const ringProgress = Math.min(1, progress + index * 0.18);
+          ctx.globalAlpha = Math.max(0, 1 - ringProgress);
+          ctx.strokeStyle = actor.islandBossEnraged
+            ? index % 2 ? "#ffd678" : "#ff4f57"
+            : index % 2 ? "#f5d3ff" : "#b84cff";
+          ctx.lineWidth = Math.max(2, size * 0.026 * (1 - ringProgress * 0.35));
+          ctx.beginPath();
+          ctx.ellipse(
+            0, 0,
+            size * (0.28 + ringProgress * 1.1),
+            spriteHeight * (0.22 + ringProgress * 0.72),
+            this.frame * 0.012 + index * 0.24,
+            0, Math.PI * 2
+          );
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
     if (image?.complete && image.naturalWidth && frame &&
         frame.x + animation.width <= image.naturalWidth && frame.y + animation.height <= image.naturalHeight) {
       const frameIndex = Math.floor(frame.x / animation.width);
-      const bounds = animation.frameBounds?.[actor.facing]?.[frameIndex] || {
+      const bounds = animation.frameBounds?.[frameDirection]?.[frameIndex] || {
         left: 0, top: 0, right: animation.width, bottom: animation.height
       };
       const scale = spriteHeight / animationBodyHeight(animation);
       const width = animation.width * scale;
       const height = animation.height * scale;
       ctx.save();
+      if (actor.spectral) ctx.filter = "brightness(.58) saturate(1.65) hue-rotate(235deg)";
       if (actor.hitFlash > 0) ctx.globalAlpha = 0.55 + Math.sin(this.frame) * 0.35;
       ctx.drawImage(
         image, frame.x, frame.y, animation.width, animation.height,
@@ -395,10 +852,11 @@ export class ArenaRenderer {
       ctx.restore();
     } else {
       ctx.fillStyle = "#fff";
-      ctx.font = "bold 9px 'Pixelify Sans', sans-serif";
+      ctx.font = "bold 8px 'Pixelify Sans', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("Cargando…", actor.x, actor.y - 38);
+      ctx.fillText(failedSpriteLoads.has(actor.species) ? "Error de sprite" : "Cargando…", actor.x, actor.y - 38);
     }
+
     if (actor.shield > 0) {
       ctx.strokeStyle = `${actor.data.color}bb`;
       ctx.lineWidth = 3;
@@ -407,18 +865,44 @@ export class ArenaRenderer {
       ctx.arc(center.x, center.y, size * 0.48 + Math.sin(this.frame * 0.16) * 2, 0, Math.PI * 2);
       ctx.stroke();
     }
-    const barWidth = isPlayer ? 86 : 76;
+    const barWidth = isPlayer ? 86 : actor.islandBoss ? Math.max(120, size * 0.9) : 76;
     const barY = actor.y - spriteHeight - 14;
     ctx.fillStyle = "rgba(12,18,14,.82)";
     ctx.fillRect(actor.x - barWidth / 2, barY, barWidth, 9);
     ctx.fillStyle = actor.hp / actor.maxHp > 0.35 ? "#a8d875" : "#ee7968";
     ctx.fillRect(actor.x - barWidth / 2 + 1, barY + 1, (barWidth - 2) * Math.max(0, actor.hp / actor.maxHp), 7);
-    if (isPlayer || actor.dummy || actor.hp < actor.maxHp) {
+    if (isPlayer || actor.dummy || actor.islandBoss || actor.hp < actor.maxHp) {
       ctx.fillStyle = "rgba(14,20,17,.75)";
-      ctx.font = "bold 10px 'Pixelify Sans', sans-serif";
+      ctx.font = "bold 9px 'Pixelify Sans', sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(isPlayer ? "TÚ" : actor.dummy ? "DUMMY" : actor.data.name.toUpperCase(), actor.x, barY - 5);
     }
+  }
+
+  requestSpriteLoad(actor) {
+    const key = actor.species;
+    if (pendingSpriteLoads.has(key) || spriteLoadRetryTimers.has(key)) return;
+    pendingSpriteLoads.add(key);
+    loadPokemonAssets(key).then(() => {
+      pendingSpriteLoads.delete(key);
+      failedSpriteLoads.delete(key);
+      spriteLoadAttempts.delete(key);
+    }).catch(error => {
+      pendingSpriteLoads.delete(key);
+      const attempts = (spriteLoadAttempts.get(key) || 0) + 1;
+      spriteLoadAttempts.set(key, attempts);
+      if (attempts < 2) {
+        const timer = window.setTimeout(() => {
+          spriteLoadRetryTimers.delete(key);
+          if (getAnimation(key, "idle")) return;
+          this.requestSpriteLoad(actor);
+        }, 350);
+        spriteLoadRetryTimers.set(key, timer);
+        return;
+      }
+      failedSpriteLoads.add(key);
+      console.error(`No se pudieron cargar los sprites de ${actor.data.name} tras dos intentos.`, error);
+    });
   }
 
   animationFrame(animation, time, direction = 0) {
@@ -437,6 +921,7 @@ export class ArenaRenderer {
     for (const shot of this.combat.projectiles) {
       if (shot.age < 0) continue;
       const projectileScale = shot.owner?.species === "pikachu" ? 1 : 2;
+      const bossProjectile = Boolean(shot.owner?.islandBoss);
       if (shot.projectileImage) {
         const projectileImage = getArenaImage(shot.projectileImage);
         if (projectileImage?.complete && projectileImage.naturalWidth) {
@@ -458,8 +943,29 @@ export class ArenaRenderer {
       if (frames?.length) {
         const frame = frames[Math.floor(shot.age * 12) % frames.length];
         const angle = Math.atan2(shot.vy, shot.vx);
-        const size = clamp((shot.visualRadius || 8) * 4.5, 32, 84) * projectileScale;
-        drawVfxFrame(ctx, frame, shot.x, shot.y, size, angle, 0.9);
+        const size = bossProjectile
+          ? clamp((shot.visualRadius || 8) * 7.5, 80, 112)
+          : clamp((shot.visualRadius || 8) * 4.5, 32, 84) * projectileScale;
+        if (bossProjectile && shot.trail?.length > 1) {
+          ctx.save();
+          ctx.globalAlpha = 0.62;
+          ctx.strokeStyle = shot.color;
+          ctx.shadowColor = shot.color;
+          ctx.shadowBlur = size * 0.32;
+          ctx.lineWidth = size * 0.12;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(shot.trail[0].x, shot.trail[0].y);
+          for (const point of shot.trail.slice(1)) ctx.lineTo(point.x, point.y);
+          ctx.lineTo(shot.x, shot.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.save();
+        ctx.shadowColor = shot.color;
+        ctx.shadowBlur = bossProjectile ? size * 0.38 : 0;
+        drawVfxFrame(ctx, frame, shot.x, shot.y, size, angle, bossProjectile ? 1 : 0.9);
+        ctx.restore();
         continue;
       }
       if (shot.effect === "coin") {
@@ -758,7 +1264,7 @@ export class ArenaRenderer {
       ctx.globalAlpha = clamp(text.life / text.maxLife, 0, 1);
       ctx.translate(text.x, text.y);
       ctx.scale(scale, scale);
-      ctx.font = text.critical ? "bold 19px 'Pixelify Sans', sans-serif" : "bold 18px 'Pixelify Sans', sans-serif";
+      ctx.font = text.critical ? "bold 17px 'Pixelify Sans', sans-serif" : "bold 16px 'Pixelify Sans', sans-serif";
       ctx.textAlign = "center";
       ctx.lineWidth = 3;
       ctx.strokeStyle = "#231c39";
@@ -803,12 +1309,12 @@ export class ArenaRenderer {
     ctx.stroke();
     if (selectedAbility) {
       ctx.fillStyle = selectedAbility.color;
-      ctx.font = "bold 10px 'Pixelify Sans', sans-serif";
+      ctx.font = "bold 9px 'Pixelify Sans', sans-serif";
       ctx.textAlign = "left";
       ctx.fillText(selectedAbility.name.toUpperCase(), aimX + radius + 10, aimY - radius - 6);
     } else if (autoTarget) {
       ctx.fillStyle = "#fff2a1";
-      ctx.font = "bold 9px 'Pixelify Sans', sans-serif";
+      ctx.font = "bold 8px 'Pixelify Sans', sans-serif";
       ctx.textAlign = "left";
       ctx.fillText("AUTO", aimX + radius + 8, aimY - radius - 4);
     }

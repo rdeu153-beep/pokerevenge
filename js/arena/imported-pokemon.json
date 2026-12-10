@@ -15114,8 +15114,8 @@
       "pmdcollab": true,
       "spriteRoot": "assets/pmdcollab/imported/ceruledge",
       "spriteAnimations": [
-        "Sleep",
-        "Swing"
+        "Hurt",
+        "Faint"
       ],
       "moves": []
     },

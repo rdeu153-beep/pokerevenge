@@ -1,25 +1,14 @@
 let audioContext;
 let masterGain;
-let musicGain;
 let natureGain;
 let masterVolume = 0.72;
 let unlocked = false;
 let menuActive = false;
-let musicTimer = 0;
-let nextMusicStep = 0;
-let musicStep = 0;
 let windSource;
 let windOscillator;
 let birdTimer = 0;
-
-const melody = [0, null, 2, 4, null, 2, 4, 5, 4, null, 2, 0, null, 1, 2, null];
-const scale = [523.25, 587.33, 659.25, 783.99, 880];
-const chords = [
-  [261.63, 329.63, 392],
-  [196, 246.94, 293.66],
-  [220, 261.63, 329.63],
-  [174.61, 220, 261.63]
-];
+const BACKGROUND_MUSIC_VOLUME = 0.12;
+const backgroundMusic = document.querySelector("#background-music");
 
 function createAudioGraph() {
   const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
@@ -32,10 +21,6 @@ function createAudioGraph() {
   masterGain = audioContext.createGain();
   masterGain.gain.value = masterVolume;
   masterGain.connect(audioContext.destination);
-
-  musicGain = audioContext.createGain();
-  musicGain.gain.value = 0.42;
-  musicGain.connect(masterGain);
 
   natureGain = audioContext.createGain();
   natureGain.gain.value = 0.72;
@@ -58,35 +43,6 @@ function playTone(frequency, duration, volume, waveform, destination, startTime,
   envelope.connect(destination);
   oscillator.start(startTime);
   oscillator.stop(endTime + 0.02);
-}
-
-function scheduleMusicStep(time, step) {
-  const measure = Math.floor(step / 8) % chords.length;
-  const note = melody[step % melody.length];
-  if (note !== null) playTone(scale[note], 0.24, 0.038, "triangle", musicGain, time);
-  if (step % 4 === 0) {
-    playTone(chords[measure][0] / 2, 0.5, 0.036, "sine", musicGain, time);
-  }
-  if (step % 8 === 0) {
-    chords[measure].forEach((frequency, index) => {
-      playTone(frequency, 1.65, 0.009, "sine", musicGain, time, frequency * 1.002);
-      if (index === 0) playTone(frequency * 2, 0.22, 0.018, "triangle", musicGain, time + 0.04);
-    });
-  }
-}
-
-function startMusic() {
-  if (musicTimer || !audioContext) return;
-  musicStep = 0;
-  nextMusicStep = audioContext.currentTime + 0.06;
-  musicTimer = window.setInterval(() => {
-    const horizon = audioContext.currentTime + 0.14;
-    while (nextMusicStep < horizon) {
-      scheduleMusicStep(nextMusicStep, musicStep);
-      musicStep = (musicStep + 1) % 32;
-      nextMusicStep += 60 / 96 / 2;
-    }
-  }, 80);
 }
 
 function scheduleBirdsong() {
@@ -148,7 +104,6 @@ function stopNature() {
 function resumeAudio() {
   if (!audioContext || audioContext.state === "running") return;
   void audioContext.resume().then(() => {
-    startMusic();
     startNature();
   }).catch(error => {
     console.warn("No se pudo reanudar el audio del juego.", error);
@@ -160,7 +115,12 @@ function unlockAudio() {
   unlocked = true;
   document.removeEventListener("pointerdown", unlockAudio, true);
   document.removeEventListener("keydown", unlockAudio, true);
-  if (!audioContext && !createAudioGraph()) return;
+  if (!audioContext) createAudioGraph();
+  backgroundMusic.volume = BACKGROUND_MUSIC_VOLUME * masterVolume;
+  void backgroundMusic.play().catch(error => {
+    console.warn("No se pudo iniciar la música de fondo.", error);
+  });
+  if (!audioContext) return;
   resumeAudio();
 }
 
@@ -169,6 +129,7 @@ export function setWorldAudioVolume(volume) {
     throw new RangeError("El volumen de audio debe estar entre 0 y 1.");
   }
   masterVolume = volume;
+  backgroundMusic.volume = BACKGROUND_MUSIC_VOLUME * volume;
   if (masterGain && audioContext) {
     masterGain.gain.setTargetAtTime(volume, audioContext.currentTime, 0.04);
   }
@@ -184,13 +145,19 @@ export function setWorldMenuActive(active) {
 document.addEventListener("pointerdown", unlockAudio, true);
 document.addEventListener("keydown", unlockAudio, true);
 document.addEventListener("visibilitychange", () => {
-  if (!audioContext || !unlocked) return;
   if (document.hidden) {
+    backgroundMusic.pause();
+    if (!audioContext || !unlocked) return;
     stopNature();
     void audioContext.suspend().catch(error => {
       console.warn("No se pudo pausar el audio al ocultar el juego.", error);
     });
   } else {
-    resumeAudio();
+    if (unlocked) {
+      resumeAudio();
+      void backgroundMusic.play().catch(error => {
+        console.warn("No se pudo reanudar la música de fondo.", error);
+      });
+    }
   }
 });

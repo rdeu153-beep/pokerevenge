@@ -1,0 +1,844 @@
+.tower-screen[hidden],
+.tower-panel[hidden],
+.tower-combat-hud[hidden],
+.tower-floor-exploration[hidden],
+.tower-opponent-entrance[hidden] {
+  display: none;
+}
+
+.tower-screen {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  padding: clamp(14px, 3vw, 40px);
+  color: #f5efff;
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(125, 53, 181, .28), transparent 55%),
+    linear-gradient(145deg, #100d1c, #21152c 58%, #100e1d);
+  font-family: inherit;
+}
+
+.tower-screen.chest-room-event {
+  background: rgba(8, 6, 16, .28);
+  pointer-events: none;
+}
+
+.tower-screen.chest-room-event .tower-shell {
+  width: min(100%, 1040px);
+  min-height: 0;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.tower-screen.chest-room-event .tower-header,
+.tower-screen.chest-room-event .tower-progress-track,
+.tower-screen.chest-room-event .tower-objective {
+  display: none;
+}
+
+.tower-screen.chest-room-event .tower-back-button {
+  display: none;
+}
+
+.tower-screen.chest-room-event .tower-panel {
+  max-height: min(92vh, 900px);
+  overflow: auto;
+  pointer-events: auto;
+}
+
+.tower-screen.chest-room-event .tower-team-panel {
+  width: min(100%, 900px);
+}
+
+.tower-shell {
+  width: min(100%, 1120px);
+  min-height: min(760px, calc(100vh - 40px));
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2.4vh, 26px);
+}
+
+.tower-screen.is-floor-exploring {
+  display: block;
+  overflow: hidden;
+  padding: clamp(8px, 1.6vh, 18px) clamp(10px, 2vw, 28px);
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(116, 74, 173, .25), transparent 58%),
+    linear-gradient(145deg, #100d1c, #21152c 58%, #100e1d);
+}
+
+.tower-screen.is-floor-exploring .tower-shell {
+  display: none;
+}
+
+.tower-floor-exploration {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(5px, 1vh, 12px);
+}
+
+.tower-floor-toolbar {
+  width: min(100%, 125vh);
+  min-height: 48px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.tower-floor-toolbar .tower-back-button {
+  font-size: .72rem;
+}
+
+.tower-floor-heading {
+  text-align: center;
+}
+
+.tower-floor-heading small {
+  color: #c29ae8;
+  font-size: .58rem;
+  font-weight: 900;
+  letter-spacing: .12em;
+}
+
+.tower-floor-heading h1 {
+  margin: 0;
+  font-size: clamp(1rem, 2vw, 1.5rem);
+  letter-spacing: .08em;
+}
+
+.tower-floor-record {
+  justify-self: end;
+}
+
+.tower-floor-stage {
+  position: relative;
+  width: min(100%, calc(125vh - 150px));
+  height: auto;
+  aspect-ratio: 5 / 4;
+  flex: 0 1 auto;
+  overflow: hidden;
+  border: 2px solid rgba(201, 164, 255, .48);
+  border-radius: 12px;
+  background: #171426;
+  box-shadow: 0 18px 70px rgba(0, 0, 0, .56), 0 0 28px rgba(159, 99, 231, .16);
+  touch-action: none;
+  outline: none;
+}
+
+.tower-floor-stage:focus-visible {
+  border-color: #e2c8ff;
+}
+
+.tower-floor-art,
+.tower-floor-enemies,
+.tower-floor-barrier {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tower-floor-art {
+  object-fit: fill;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.tower-floor-enemy {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  width: 15%;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0 12px rgba(179, 110, 255, .7));
+  animation: tower-enemy-appear .6s cubic-bezier(.15, .85, .3, 1.2) both;
+}
+
+.tower-floor-enemy canvas {
+  width: clamp(50px, 8vw, 108px);
+  height: clamp(50px, 8vw, 108px);
+  image-rendering: pixelated;
+}
+
+.tower-floor-enemy span {
+  max-width: 100%;
+  padding: 3px 8px;
+  border: 1px solid rgba(216, 184, 255, .45);
+  border-radius: 999px;
+  color: #f7ebff;
+  background: rgba(31, 16, 49, .88);
+  font-size: clamp(.52rem, 1vw, .75rem);
+  font-weight: 900;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.tower-floor-enemy.is-boss {
+  width: 22%;
+  filter: drop-shadow(0 0 22px rgba(218, 112, 255, .9));
+}
+
+.tower-floor-enemy.is-boss canvas {
+  width: clamp(76px, 12vw, 156px);
+  height: clamp(76px, 12vw, 156px);
+}
+
+.tower-floor-barrier {
+  z-index: 4;
+  inset: 8% 42% auto;
+  width: 16%;
+  height: 15%;
+  display: grid;
+  place-items: center;
+  border: 2px solid rgba(213, 135, 255, .82);
+  border-radius: 50% 50% 6px 6px;
+  background: linear-gradient(90deg, rgba(125, 45, 205, .18), rgba(195, 106, 255, .74), rgba(125, 45, 205, .18));
+  box-shadow: 0 0 18px #bb6dff, inset 0 0 16px rgba(255, 255, 255, .38);
+  color: #fff;
+  font-size: clamp(.45rem, .8vw, .68rem);
+  font-weight: 1000;
+  letter-spacing: .05em;
+  text-shadow: 0 1px 5px #3b1261;
+  animation: tower-barrier-pulse 1.5s ease-in-out infinite alternate;
+  transition: opacity .55s ease, transform .55s ease, filter .55s ease;
+}
+
+.tower-floor-barrier.is-open {
+  opacity: 0;
+  transform: scaleY(.18);
+  filter: blur(12px);
+  pointer-events: none;
+}
+
+.tower-floor-stairs {
+  position: absolute;
+  z-index: 2;
+  left: 44%;
+  width: 12%;
+  height: 11%;
+  pointer-events: none;
+}
+
+.tower-floor-stairs-lower {
+  bottom: 1%;
+}
+
+.tower-floor-stairs-upper {
+  top: 0;
+}
+
+.tower-floor-trainer {
+  position: absolute;
+  z-index: 5;
+  width: clamp(44px, 6.5vw, 82px);
+  height: clamp(56px, 8vw, 104px);
+  transform: translate(-50%, -78%);
+  image-rendering: pixelated;
+  filter: drop-shadow(0 3px 0 rgba(5, 9, 20, .8)) drop-shadow(0 0 8px rgba(206, 166, 255, .45));
+  pointer-events: none;
+}
+
+.tower-floor-status {
+  min-height: 1.2em;
+  margin: 0;
+  color: #e2d3f2;
+  font-size: clamp(.7rem, 1.2vw, .9rem);
+  text-align: center;
+}
+
+.tower-floor-transition {
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  color: #fff;
+  background: radial-gradient(circle, rgba(172, 103, 255, .78), rgba(24, 13, 39, .96) 65%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .32s ease;
+}
+
+.tower-floor-transition strong {
+  font-size: clamp(2rem, 7vw, 5rem);
+  letter-spacing: .16em;
+  text-shadow: 0 0 28px #d5a5ff;
+}
+
+.tower-floor-transition span {
+  font-size: clamp(.8rem, 2vw, 1.2rem);
+}
+
+.tower-floor-stage.is-transitioning .tower-floor-transition {
+  opacity: 1;
+}
+
+.tower-opponent-entrance {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  color: #fff;
+  background: radial-gradient(ellipse at center, rgba(120, 55, 177, .86), rgba(17, 11, 29, .96) 60%, rgba(8, 6, 15, .98));
+  opacity: 0;
+  transform: scale(1.08);
+  transition: opacity .3s ease, transform .5s cubic-bezier(.15, .85, .3, 1.2);
+  pointer-events: none;
+}
+
+.tower-opponent-entrance.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.tower-opponent-entrance small {
+  color: #d7b4ff;
+  font-size: clamp(.7rem, 2vw, 1rem);
+  font-weight: 1000;
+  letter-spacing: .2em;
+}
+
+.tower-opponent-entrance canvas {
+  width: clamp(100px, 22vw, 190px);
+  height: clamp(100px, 22vw, 190px);
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 24px rgba(224, 172, 255, .9));
+  animation: tower-enemy-appear .65s cubic-bezier(.15, .85, .3, 1.2) both;
+}
+
+.tower-opponent-entrance strong {
+  font-size: clamp(1.35rem, 4vw, 3rem);
+  letter-spacing: .08em;
+  text-align: center;
+  text-shadow: 0 0 22px rgba(205, 143, 255, .8);
+}
+
+@keyframes tower-barrier-pulse {
+  from { box-shadow: 0 0 10px #9f4de4, inset 0 0 12px rgba(255, 255, 255, .22); }
+  to { box-shadow: 0 0 28px #df9dff, inset 0 0 20px rgba(255, 255, 255, .54); }
+}
+
+@keyframes tower-enemy-appear {
+  from { opacity: 0; transform: translate(-50%, -32%) scale(.3); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.tower-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(220, 188, 255, .18);
+}
+
+.tower-back-button,
+.tower-action-button {
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 900;
+  letter-spacing: .04em;
+  cursor: pointer;
+}
+
+.tower-back-button {
+  justify-self: start;
+  padding: 11px 14px;
+  color: #d7c6ec;
+  background: rgba(255, 255, 255, .08);
+}
+
+.tower-brand {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+}
+
+.tower-brand small,
+.tower-panel-heading > small,
+.tower-result-kicker,
+.tower-dialogue-copy > small {
+  color: #c29ae8;
+  font-size: .68rem;
+  font-weight: 900;
+  letter-spacing: .16em;
+}
+
+.tower-brand strong {
+  color: #fff;
+  font-size: clamp(.85rem, 2.3vw, 1.15rem);
+  letter-spacing: .1em;
+}
+
+.tower-record {
+  justify-self: end;
+  color: #d7c6ec;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-align: right;
+}
+
+.tower-progress-track {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(4px, 1fr));
+  gap: 5px;
+}
+
+.tower-progress-track i {
+  height: 8px;
+  border: 1px solid rgba(210, 178, 240, .32);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, .06);
+}
+
+.tower-progress-track i.is-boss {
+  border-color: #e9a1f2;
+}
+
+.tower-progress-track i.is-cleared {
+  border-color: #aa75dc;
+  background: linear-gradient(90deg, #7340aa, #d48be9);
+  box-shadow: 0 0 10px rgba(186, 98, 231, .45);
+}
+
+.tower-objective {
+  min-height: 1.2em;
+  margin: 0;
+  color: #c9bdd8;
+  font-size: .85rem;
+  text-align: center;
+}
+
+.tower-panel {
+  width: min(100%, 850px);
+  margin: auto;
+  padding: clamp(22px, 4vw, 48px);
+  border: 1px solid rgba(213, 171, 247, .25);
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(42, 27, 58, .96), rgba(22, 18, 35, .97));
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .35), inset 0 1px rgba(255, 255, 255, .06);
+}
+
+.tower-dialogue-panel {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: center;
+  gap: 26px;
+}
+
+.tower-dialogue-panel:not(.has-portrait) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tower-dialogue-panel canvas,
+.tower-dialogue-panel img {
+  width: 144px;
+  height: 144px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.tower-dialogue-character {
+  object-fit: contain;
+  filter: drop-shadow(0 0 18px rgba(184, 113, 255, .42));
+}
+
+.tower-floor-mystery[hidden] {
+  display: none;
+}
+
+.tower-floor-mystery {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  width: clamp(32px, 5vw, 58px);
+  aspect-ratio: 1;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  border: 2px solid rgba(241, 205, 255, .9);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3ff, #d492ff 35%, #6126ad 78%);
+  box-shadow: 0 0 12px #dc9cff, 0 0 28px rgba(173, 87, 255, .82);
+  color: #fff;
+  font-size: clamp(1.1rem, 2.8vw, 2rem);
+  font-weight: 1000;
+  line-height: 1;
+  text-shadow: 0 2px 4px #3a1260;
+  pointer-events: none;
+  animation: tower-mystery-pulse 780ms ease-in-out infinite alternate;
+}
+
+@keyframes tower-mystery-pulse {
+  from { filter: brightness(.86); scale: .9; }
+  to { filter: brightness(1.28); scale: 1.08; }
+}
+
+.tower-dialogue-copy {
+  min-width: 0;
+}
+
+.tower-dialogue-copy p {
+  overflow-wrap: anywhere;
+}
+
+.tower-floor-actions {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+}
+
+.tower-floor-team-button {
+  padding: 8px 10px;
+  font-size: .58rem;
+}
+
+.tower-dialogue-copy h1,
+.tower-panel-heading h1,
+.tower-result-panel h1 {
+  margin: 8px 0 12px;
+  color: #fff;
+  font-size: clamp(1.55rem, 4vw, 2.4rem);
+}
+
+.tower-dialogue-copy p,
+.tower-panel-heading p,
+.tower-result-panel p {
+  color: #d1c6dc;
+  line-height: 1.65;
+}
+
+.tower-action-button {
+  margin-top: 12px;
+  padding: 14px 20px;
+  color: #21132d;
+  background: linear-gradient(100deg, #e1b4ff, #f1d0ff);
+  box-shadow: 0 6px 20px rgba(173, 97, 219, .22);
+}
+
+.tower-action-button:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.tower-action-button:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+}
+
+.tower-team-panel {
+  width: min(100%, 1000px);
+}
+
+.tower-panel-heading {
+  text-align: center;
+}
+
+.tower-panel-heading h1 {
+  margin-bottom: 4px;
+}
+
+.tower-panel-heading p {
+  margin: 0 auto;
+  max-width: 600px;
+}
+
+.tower-team-slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0 12px;
+}
+
+.tower-team-slot,
+.tower-roster-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid rgba(211, 182, 232, .2);
+  border-radius: 10px;
+  color: #f5efff;
+  background: rgba(255, 255, 255, .045);
+  text-align: left;
+}
+
+.tower-team-slot canvas,
+.tower-roster-card canvas {
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  image-rendering: pixelated;
+}
+
+.tower-team-slot > span,
+.tower-roster-card > span {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.tower-team-slot b,
+.tower-roster-card b {
+  overflow: hidden;
+  font-size: .84rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tower-team-slot small,
+.tower-roster-card small {
+  color: #bca9ce;
+  font-size: .66rem;
+}
+
+.tower-team-slot.is-empty {
+  justify-content: center;
+  min-height: 78px;
+  color: #9785a9;
+  font-size: .7rem;
+  font-weight: 800;
+}
+
+.tower-team-slot button {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  border: 0;
+  color: #e9caff;
+  background: transparent;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.tower-team-message {
+  min-height: 1.4em;
+  color: #cfb3e8;
+  font-size: .8rem;
+  text-align: center;
+}
+
+.tower-team-roster {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 8px;
+  max-height: 235px;
+  overflow: auto;
+  padding: 4px;
+}
+
+.tower-roster-card {
+  width: 100%;
+  cursor: pointer;
+}
+
+.tower-roster-card.is-selected {
+  border-color: #c88bea;
+  background: rgba(152, 81, 194, .2);
+}
+
+.tower-roster-card:disabled:not(.is-selected) {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.tower-team-panel > .tower-action-button {
+  display: block;
+  margin: 22px auto 0;
+}
+
+.tower-result-panel {
+  width: min(100%, 680px);
+  text-align: center;
+}
+
+.tower-result-panel p {
+  margin: 0 auto;
+  max-width: 540px;
+}
+
+.tower-result-reward {
+  display: block;
+  margin: 20px 0 6px;
+  color: #e2b9ff;
+  font-size: .82rem;
+  letter-spacing: .07em;
+}
+
+.tower-combat-hud {
+  position: absolute;
+  z-index: 4;
+  top: 115px;
+  left: 50%;
+  display: grid;
+  grid-template-columns: auto minmax(100px, 260px) auto;
+  align-items: center;
+  gap: 14px;
+  width: min(560px, calc(100% - 32px));
+  padding: 10px 14px;
+  border: 1px solid rgba(225, 160, 255, .5);
+  border-radius: 9px;
+  color: white;
+  background: rgba(30, 13, 43, .9);
+  box-shadow: 0 5px 24px rgba(0, 0, 0, .35);
+  transform: translateX(-50%);
+}
+
+.tower-boss-heading {
+  display: grid;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.tower-boss-heading small {
+  color: #d39be9;
+  font-size: .56rem;
+  letter-spacing: .1em;
+}
+
+.tower-boss-heading strong {
+  font-size: .75rem;
+}
+
+.tower-boss-meter {
+  height: 11px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #48244f;
+}
+
+.tower-boss-meter i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #9637bc, #e787ed);
+  transition: width .15s ease;
+}
+
+#tower-boss-health {
+  color: #e8d9ef;
+  font-size: .67rem;
+  white-space: nowrap;
+}
+
+.treasure-room-party-member {
+  position: absolute;
+  z-index: 2;
+  top: 75%;
+  width: clamp(42px, min(8vw, 10vh), 100px);
+  height: clamp(42px, min(8vw, 10vh), 100px);
+  image-rendering: pixelated;
+  filter: drop-shadow(0 4px 0 rgba(5, 18, 30, .68)) drop-shadow(0 0 10px rgba(170, 105, 255, .48));
+  pointer-events: none;
+  transform: translate(-50%, -79%);
+}
+
+.treasure-room-party-member-1 {
+  left: 43%;
+}
+
+.treasure-room-party-member-2 {
+  left: 57%;
+}
+
+.treasure-room-party-member.is-approaching-gate {
+  filter: drop-shadow(0 4px 0 rgba(5, 18, 30, .68)) drop-shadow(0 0 18px rgba(216, 159, 255, .82));
+}
+
+@media (max-width: 640px) {
+  .tower-header {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 12px;
+  }
+
+  .tower-brand {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .tower-back-button,
+  .tower-record {
+    grid-row: 2;
+  }
+
+  .tower-dialogue-panel {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .tower-dialogue-panel canvas,
+  .tower-dialogue-panel img {
+    justify-self: center;
+    width: 110px;
+    height: 110px;
+  }
+
+  .tower-floor-toolbar {
+    grid-template-columns: auto 1fr auto;
+    gap: 6px;
+  }
+
+  .tower-floor-toolbar .tower-back-button {
+    padding: 8px;
+    font-size: .58rem;
+  }
+
+  .tower-floor-heading small {
+    font-size: .46rem;
+  }
+
+  .tower-floor-record {
+    max-width: 76px;
+    font-size: .52rem;
+    white-space: normal;
+    text-align: right;
+  }
+
+  .tower-floor-stage {
+    width: min(100%, calc(125vh - 150px));
+  }
+
+  .tower-floor-status {
+    font-size: .64rem;
+  }
+
+  .tower-screen.chest-room-event .tower-panel {
+    padding: 18px;
+  }
+
+  .tower-team-slots {
+    grid-template-columns: 1fr;
+  }
+
+  .tower-team-slot {
+    min-height: 72px;
+  }
+
+  .tower-combat-hud {
+    top: 100px;
+    grid-template-columns: 1fr auto;
+    gap: 7px 12px;
+  }
+
+  .tower-boss-heading {
+    grid-column: 1 / -1;
+  }
+}

@@ -4,13 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#398fe0">
-  <meta name="description" content="PokéRevenge: arena Pokémon offline y PvP amistoso online con salas privadas.">
+  <meta name="description" content="PokéRevenge: aventura Pokémon de combate. El centro online está temporalmente en mantenimiento.">
   <title>PokéRevenge - arena de pokemons</title>
-  <link rel="stylesheet" href="css/arena.css?v=pixel-expedition-2">
-  <link rel="stylesheet" href="css/pixel-expedition.css?v=blue-menus-2">
-  <link rel="stylesheet" href="css/game-ui-system.css?v=trainer-skin-required-1">
-  <link rel="stylesheet" href="css/pokedex-center.css?v=pokedex-room-7">
-  <link rel="stylesheet" href="css/loading-screen.css?v=fullscreen-1">
+  <link rel="icon" type="image/webp" href="favicon.webp?v=community-hub-1">
+  <link rel="stylesheet" href="css/arena.css?v=hoopa-cinematic-7">
+  <link rel="stylesheet" href="css/pixel-expedition.css?v=port-trial-2">
+  <link rel="stylesheet" href="css/game-ui-system.css?v=local-guide-14">
+  <link rel="stylesheet" href="css/pokedex-center.css?v=room-zoom-2">
+  <link rel="stylesheet" href="css/loading-screen.css?v=fullscreen-2">
+  <link rel="stylesheet" href="css/tower.css?v=ceruledge-best-of-three-1">
   <link rel="preload" as="image" href="assets/onboarding/lab-background.png">
   <link rel="preload" as="image" href="assets/ui/main-arena.png">
 </head>
@@ -22,7 +24,7 @@
           <img src="assets/ui/pokerevenge-logo.png" alt="PokéRevenge">
           <span><small>AVENTURA DE COMBATE</small><strong>BASE DE ENTRENADORES</strong></span>
         </div>
-        <div class="offline-pill"><i></i> ARENA ABIERTA</div>
+        <div class="offline-pill"><i></i> AVENTURA OFFLINE</div>
       </header>
       <nav id="progression-quicknav" class="progression-quicknav pixel-quicknav" aria-label="Progreso del jugador" hidden>
         <span id="quick-profile-summary" class="quick-profile-summary"></span>
@@ -114,7 +116,7 @@
                       </div>
                     </section>
                     <div class="setup-footer" data-practice-panel="start">
-                      <div class="control-summary"><b>01</b><span>GOLPE BÁSICO</span><small>Recarga: 0,4 s</small></div>
+                      <div class="control-summary"><b>01</b><span>GOLPE BÁSICO</span><small>Recarga: 0,52 s</small></div>
                       <button id="start-match" class="start-button" disabled><span>¡A LUCHAR!</span><b>→</b></button>
                     </div>
                   </div>
@@ -245,6 +247,11 @@
     <section id="combat-screen" class="combat-screen hidden" aria-label="Arena de combate">
       <canvas id="arena-canvas" aria-label="Campo de combate. WASD mueve y orienta al Pokémon; el dash con espacio va hacia el cursor. Los ataques priorizan automáticamente al rival más cercano."></canvas>
       <div class="arena-vignette" aria-hidden="true"></div>
+      <div id="tower-opponent-entrance" class="tower-opponent-entrance" role="status" aria-live="assertive" hidden>
+        <small id="tower-opponent-entrance-kicker"></small>
+        <canvas id="tower-opponent-entrance-sprite" width="128" height="128" aria-hidden="true"></canvas>
+        <strong id="tower-opponent-entrance-name"></strong>
+      </div>
       <header class="combat-top">
         <div class="fighter-card">
           <canvas id="hud-portrait" class="fighter-portrait" width="64" height="64" aria-hidden="true"></canvas>
@@ -256,7 +263,29 @@
         <div class="score-card"><small id="score-label">ELIMINACIONES</small><b id="hud-kills">0</b><span id="hud-enemies">1 rival en pie</span></div>
         <button id="pause-button" class="pause-button" title="Pausa (Esc)">Ⅱ</button>
       </header>
+      <section id="hoopa-boss-hud" class="hoopa-boss-hud" aria-label="Barra de salud del jefe" hidden>
+        <div class="hoopa-boss-heading">
+          <span>JEFE FINAL</span>
+          <strong id="hoopa-boss-name">HOOPA</strong>
+          <span id="hoopa-boss-phase">SELLO INTACTO</span>
+        </div>
+        <div id="hoopa-boss-track" class="hoopa-boss-track" role="progressbar" aria-label="Salud de Hoopa" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+          <i id="hoopa-boss-fill"></i>
+        </div>
+        <div class="hoopa-boss-remaining"><span>ENERGÍA</span><b id="hoopa-boss-hp">—</b></div>
+      </section>
+      <section id="tower-combat-hud" class="tower-combat-hud" aria-label="Barra de salud del guardián" hidden>
+        <div class="tower-boss-heading"><small id="tower-boss-phase">GUARDIÁN ESPECTRAL</small><strong id="tower-boss-name"></strong></div>
+        <div id="tower-boss-meter" class="tower-boss-meter" role="progressbar" aria-label="Salud del guardián" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+          <i id="tower-boss-fill"></i>
+        </div>
+        <span id="tower-boss-health"></span>
+      </section>
       <div class="combat-notice" id="combat-notice" aria-live="polite"></div>
+      <div id="island-boss-announcement" class="island-boss-announcement hidden" aria-live="assertive" aria-atomic="true" hidden>
+        <span>UNA ENERGÍA ANTIGUA SE LIBERA</span>
+        <strong>HOOPA HA DESPERTADO</strong>
+      </div>
       <div id="round-announcement" class="round-announcement hidden" aria-live="polite" aria-atomic="true">
         <small id="round-title">RONDA 1 · CALENTAMIENTO</small>
         <strong id="round-value">4</strong>
@@ -272,7 +301,7 @@
         </section>
       </div>
       <div class="combat-bottom">
-        <div class="combat-tip"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>mover</span><kbd>AUTO</kbd><span>apuntado</span><kbd>CLIC</kbd><span>puño (0,4 s) · cartas: habilidades · especial: directo</span></div>
+        <div class="combat-tip"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>mover</span><kbd>AUTO</kbd><span>apuntado</span><kbd>CLIC</kbd><span>puño (0,52 s) · cartas: habilidades · especial: directo</span></div>
         <div id="ability-bar" class="ability-bar"></div>
         <div class="dash-panel"><span>DASH</span><div id="dash-charges" class="dash-charges"></div><kbd>ESPACIO</kbd></div>
       </div>
@@ -302,6 +331,87 @@
       </div>
       <div id="rank-promotion-overlay" class="rank-promotion-overlay hidden" role="status" aria-live="assertive" aria-atomic="true"></div>
     </section>
+    <section id="tower-screen" class="tower-screen" aria-label="Torre de los Condenados" hidden>
+      <div class="tower-shell">
+        <header class="tower-header">
+          <button id="tower-back" class="tower-back-button" type="button">← VOLVER A LA BASE</button>
+          <span class="tower-brand"><small>EXPEDICIÓN DESBLOQUEADA</small><strong>TORRE DE LOS CONDENADOS</strong></span>
+          <span id="tower-record" class="tower-record">20 PLANTAS · 0 SUPERADAS</span>
+        </header>
+        <div class="tower-progress-track" id="tower-floor-track" aria-label="Progreso de las veinte plantas"></div>
+        <p id="tower-objective" class="tower-objective"></p>
+        <section id="tower-dialogue-panel" class="tower-panel tower-dialogue-panel" hidden>
+          <canvas id="tower-dialogue-pokemon" width="144" height="144" aria-hidden="true" hidden></canvas>
+          <img id="tower-dialogue-character" class="tower-dialogue-character" alt="Ceruledge" hidden>
+          <img id="tower-dialogue-guide" src="assets/ui/assistant/happy.png" alt="Lemi, tu guía" hidden>
+          <img id="tower-dialogue-gate-guard" alt="Guardia de la compuerta" hidden>
+          <div class="tower-dialogue-copy">
+            <small id="tower-dialogue-speaker"></small>
+            <h1 id="tower-dialogue-title"></h1>
+            <p id="tower-dialogue-text"></p>
+            <button id="tower-dialogue-next" class="tower-action-button" type="button">CONTINUAR →</button>
+          </div>
+        </section>
+        <section id="tower-team-panel" class="tower-panel tower-team-panel" aria-labelledby="tower-team-title" hidden>
+          <div class="tower-panel-heading">
+            <small>PREPARACIÓN DE LA EXPEDICIÓN</small>
+            <h1 id="tower-team-title">Elige a tu equipo</h1>
+            <p>Selecciona tres Pokémon desbloqueados. Una vez dentro, no podrás cambiarlos.</p>
+          </div>
+          <div id="tower-team-slots" class="tower-team-slots"></div>
+          <p id="tower-team-message" class="tower-team-message" role="status"></p>
+          <div id="tower-team-roster" class="tower-team-roster" role="group" aria-label="Pokémon disponibles"></div>
+          <button id="tower-team-start" class="tower-action-button" type="button" disabled>FIJAR EQUIPO Y CONTINUAR →</button>
+        </section>
+        <section id="tower-result-panel" class="tower-panel tower-result-panel" aria-labelledby="tower-result-title" hidden>
+          <small id="tower-result-kicker" class="tower-result-kicker">REGISTRO DE EXPEDICIÓN</small>
+          <h1 id="tower-result-title"></h1>
+          <p id="tower-result-copy"></p>
+          <strong id="tower-result-reward" class="tower-result-reward"></strong>
+          <button id="tower-result-next" class="tower-action-button" data-tower-action="start-floor" type="button"></button>
+        </section>
+      </div>
+      <section id="tower-floor-exploration" class="tower-floor-exploration" aria-label="Exploración de planta" hidden>
+        <header class="tower-floor-toolbar">
+          <button id="tower-floor-exit" class="tower-back-button" type="button">← SALIR AL SALÓN</button>
+          <div class="tower-floor-heading">
+            <small>TORRE DE LOS CONDENADOS</small>
+            <h1 id="tower-floor-title">PLANTA 1</h1>
+          </div>
+          <div class="tower-floor-actions">
+            <button id="tower-floor-team" class="tower-back-button tower-floor-team-button" type="button" hidden>CAMBIAR EQUIPO</button>
+            <span id="tower-floor-record" class="tower-record"></span>
+          </div>
+        </header>
+        <div id="tower-floor-stage" class="tower-floor-stage" tabindex="0" aria-label="Usa WASD o las flechas para explorar; también puedes hacer clic para caminar">
+          <img id="tower-floor-art" class="tower-floor-art" alt="">
+          <div id="tower-floor-enemies" class="tower-floor-enemies" aria-hidden="true"></div>
+          <span id="tower-floor-mystery" class="tower-floor-mystery" aria-hidden="true" hidden>?</span>
+          <div id="tower-floor-barrier" class="tower-floor-barrier" aria-hidden="true">
+            <span>SELLO ESPECTRAL</span>
+          </div>
+          <div class="tower-floor-stairs tower-floor-stairs-lower" aria-hidden="true"></div>
+          <div class="tower-floor-stairs tower-floor-stairs-upper" aria-hidden="true"></div>
+          <canvas id="tower-floor-trainer" class="tower-floor-trainer" width="88" height="112" aria-hidden="true"></canvas>
+          <div id="tower-floor-transition" class="tower-floor-transition" aria-hidden="true">
+            <strong>ASCENSO</strong>
+            <span>La Torre se estremece...</span>
+          </div>
+        </div>
+        <p id="tower-floor-status" class="tower-floor-status" role="status" aria-live="polite"></p>
+      </section>
+    </section>
+    <dialog id="ranked-congratulations-dialog" class="ranked-congratulations-dialog" aria-labelledby="ranked-congratulations-title">
+      <section class="ranked-congratulations-content">
+        <img src="assets/ui/assistant/happy.png" alt="Lemi, tu guía">
+        <div>
+          <small>MENSAJE DE LEMI · RANKED</small>
+          <h2 id="ranked-congratulations-title">¡Enhorabuena!</h2>
+          <p id="ranked-congratulations-message"></p>
+          <button id="ranked-congratulations-thanks" class="start-button" type="button">GRACIAS</button>
+        </div>
+      </section>
+    </dialog>
     <dialog id="onboarding-dialog" class="game-dialog onboarding-dialog" aria-labelledby="onboarding-title">
       <section class="onboarding-shell">
         <header class="onboarding-topbar">
@@ -337,8 +447,26 @@
             <h2>Crea tu personaje</h2>
             <p>Personaliza al menos un rasgo del estilo que te acompañará por toda la aventura.</p>
           </div>
-          <iframe id="welcome-trainer-skin" title="Creador de skin del entrenador" src="assets/trainer-editor/?v=8" loading="eager"></iframe>
+          <iframe id="welcome-trainer-skin" title="Creador de skin del entrenador" src="assets/trainer-editor/?v=pixelify-global-2" loading="eager"></iframe>
           <p id="onboarding-trainer-error" class="dialog-error onboarding-trainer-error" role="alert" hidden></p>
+        </div>
+
+        <div id="onboarding-guide" class="onboarding-page onboarding-guide" data-onboarding-page="guide" aria-labelledby="onboarding-guide-title">
+          <div class="onboarding-guide-mascot">
+            <img src="assets/ui/assistant/happy.png" alt="Lemi, tu guía de PokéRevenge">
+            <span>LEMI · TU GUÍA</span>
+          </div>
+          <section class="onboarding-guide-dialogue" aria-live="polite">
+            <p id="onboarding-guide-kicker" class="onboarding-kicker">PRIMEROS PASOS</p>
+            <h2 id="onboarding-guide-title"></h2>
+            <p id="onboarding-guide-message"></p>
+          <div class="onboarding-guide-progress" aria-label="Progreso del tutorial">
+          <span data-guide-step="0"></span>
+          <span data-guide-step="1"></span>
+          <span data-guide-step="2"></span>
+          <span data-guide-step="3"></span>
+            </div>
+          </section>
         </div>
 
         <footer class="onboarding-actions">
@@ -355,7 +483,7 @@
         <img class="welcome-logo" src="assets/ui/pokerevenge-logo.png" alt="">
         <p class="dialog-kicker">TU AVENTURA COMIENZA AQUÍ</p>
         <h2 id="welcome-title">¡Bienvenido a PokéRevenge!</h2>
-        <p id="welcome-copy" class="welcome-copy">Elige tu nombre y tu Pokémon inicial para empezar a jugar.</p>
+        <p id="welcome-copy" class="welcome-copy">Elige tu nombre y tus tres Pokémon iniciales para empezar a jugar.</p>
         <form id="welcome-form" class="welcome-form">
           <fieldset id="welcome-starter-fieldset" class="starter-choice-fieldset">
             <legend>ELIGE 3 POKÉMON INICIALES</legend>
@@ -369,6 +497,123 @@
           <p id="welcome-error" class="dialog-error" role="alert" hidden></p>
           <button class="start-button welcome-submit" type="submit">COMENZAR AVENTURA <span>→</span></button>
         </form>
+      </section>
+    </dialog>
+    <dialog id="online-maintenance-dialog" class="game-dialog community-dialog" aria-labelledby="online-maintenance-title">
+      <section class="dialog-card community-dialog-card">
+        <p class="dialog-kicker">AVISO DEL CENTRO ONLINE</p>
+        <h2 id="online-maintenance-title">ONLINE EN MANTENIMIENTO</h2>
+        <p>El Online permanecerá cerrado temporalmente por motivos económicos: mantener los servidores y las conexiones tiene costes que ahora mismo no podemos asumir.</p>
+        <p>La aventura offline sigue abierta. Gracias por comprenderlo y por apoyar el desarrollo independiente de PokéRevenge.</p>
+        <div class="community-dialog-actions">
+          <a class="community-kofi-button" href="https://ko-fi.com/pokerevenge" target="_blank" rel="noopener noreferrer">APOYAR EN KO-FI</a>
+          <button id="online-maintenance-close" class="secondary-button" type="button">ENTENDIDO</button>
+        </div>
+      </section>
+    </dialog>
+    <dialog id="news-dialog" class="game-dialog community-dialog" aria-labelledby="news-title">
+      <section class="dialog-card community-dialog-card news-dialog-card">
+        <button id="news-close" class="account-close" type="button" aria-label="Cerrar novedades">×</button>
+        <p class="dialog-kicker">DIARIO DEL DESARROLLO</p>
+        <h2 id="news-title">NOVEDADES</h2>
+        <section class="news-entry">
+          <small>EN ESTA ACTUALIZACIÓN</small>
+          <h3>La aventura y la comunidad, a mano</h3>
+          <p>El acceso a Online se trasladó a la fuente central y ahora muestra su estado de mantenimiento. También añadimos accesos a Ko-fi, Discord y este menú de novedades.</p>
+        </section>
+        <section class="news-entry">
+          <small>SERVICIO</small>
+          <h3>El Online, temporalmente en mantenimiento</h3>
+          <p>Las salas y las funciones sociales están pausadas mientras el proyecto no pueda cubrir sus costes de conexión. El resto de la aventura sigue disponible.</p>
+        </section>
+        <section class="news-entry">
+          <small>PRÓXIMAMENTE · SIN FECHA</small>
+          <h3>Próximas funciones</h3>
+          <p>La reapertura de Online y otras funciones futuras están pendientes de planificación. Publicaremos aquí solo novedades confirmadas, sin anunciar fechas hasta que estén aseguradas.</p>
+        </section>
+        <button id="news-close-footer" class="secondary-button" type="button">VOLVER AL JUEGO</button>
+      </section>
+    </dialog>
+    <dialog id="boat-guard-dialog" class="game-dialog boat-guard-dialog" aria-labelledby="boat-guard-speaker">
+      <section class="boat-guard-scene" aria-label="La guardia del puerto te habla">
+        <img id="boat-guard-portrait" class="boat-guard-character" src="assets/ui/boat-guard-stop.png?v=guard-order-2" alt="">
+        <div class="boat-guard-textbox">
+          <div id="boat-guard-speaker" class="boat-guard-speaker">GUARDIA DEL PUERTO</div>
+          <p id="boat-guard-copy" class="boat-guard-copy" aria-live="polite"></p>
+          <div class="boat-guard-actions">
+            <span id="boat-guard-step" class="boat-guard-step"></span>
+            <button id="boat-guard-next" class="start-button" type="button">CONTINUAR</button>
+          </div>
+        </div>
+      </section>
+    </dialog>
+    <dialog id="boat-guard-pokemon-dialog" class="game-dialog boat-guard-pokemon-dialog" aria-labelledby="boat-guard-pokemon-title">
+      <section class="boat-guard-pokemon-shell">
+        <header class="boat-guard-pokemon-heading">
+          <p>PRUEBA DE ACCESO · PUERTO</p>
+          <h2 id="boat-guard-pokemon-title">Elige a tu Pokémon</h2>
+          <span>Un combate limpio. Un Pokémon por entrenador.</span>
+        </header>
+        <div class="boat-guard-rival-card">
+          <canvas id="boat-guard-rival-sprite" width="72" height="72" data-pokemon="squirtle" aria-hidden="true"></canvas>
+          <div>
+            <small>RIVAL · GUARDIA DEL PUERTO</small>
+            <strong>Squirtle</strong>
+            <span>«Yo usaré a Squirtle. A ver qué usas tú.»</span>
+          </div>
+          <b aria-hidden="true">VS</b>
+        </div>
+        <div id="boat-guard-pokemon-roster" class="boat-guard-pokemon-roster" role="group" aria-label="Elige un Pokémon desbloqueado"></div>
+        <footer class="boat-guard-pokemon-footer">
+          <p id="boat-guard-pokemon-status" role="status">Elige un Pokémon para aceptar el reto.</p>
+          <div>
+            <button id="boat-guard-pokemon-cancel" class="secondary-button" type="button">VOLVER A LA GUARDIA</button>
+            <button id="boat-guard-pokemon-start" class="start-button" type="button" disabled>ACEPTAR EL RETO</button>
+          </div>
+        </footer>
+      </section>
+    </dialog>
+    <dialog id="hoopa-island-dialog" class="game-dialog hoopa-island-dialog" aria-labelledby="hoopa-island-title">
+      <section class="hoopa-island-shell">
+        <button id="hoopa-island-close" class="hoopa-island-close" type="button" aria-label="Cerrar">×</button>
+        <div id="hoopa-island-intro-page" class="hoopa-island-intro">
+          <img src="assets/ui/hoopa-island-intro.png" alt="El barco se acerca a una isla verde rodeada por el mar">
+          <div class="hoopa-island-intro-copy">
+            <p class="hoopa-island-kicker">DESTINO · ISLA DE HOOPA</p>
+            <h2 id="hoopa-island-title">Una isla que no debería existir</h2>
+            <p>Este lugar esconde a Hoopa, un Pokémon que arrasa con todo a su paso. Tendrás que superar cuatro hordas de dos Pokémon y enfrentarte a Hoopa en un combate final.</p>
+            <p class="hoopa-island-warning">Solo puedes entrar tres veces al día. Cada incursión aumenta un 20% la fuerza de Hoopa para la siguiente.</p>
+            <button id="hoopa-island-intro-next" class="start-button" type="button">PREPARAR EQUIPO <span>→</span></button>
+          </div>
+        </div>
+        <div id="hoopa-island-setup-page" class="hoopa-island-setup" hidden>
+          <header class="hoopa-island-setup-header">
+            <div>
+              <p class="hoopa-island-kicker">INCURSIÓN ÉLITE · 5 ENCUENTROS</p>
+              <h2>Prepara tu equipo</h2>
+            </div>
+            <div class="hoopa-island-daily-status">
+              <strong id="hoopa-island-attempts">INTENTOS DE HOY · 3/3</strong>
+              <small id="hoopa-island-entry-count">INCURSIONES ANTERIORES · 0</small>
+            </div>
+          </header>
+          <div class="hoopa-island-setup-grid">
+            <div class="hoopa-island-map-panel">
+              <img src="assets/ui/hoopa-island-map.png" alt="Mapa de la Isla de Hoopa; las zonas rojas de la referencia se usan como colisiones">
+              <p>El terreno rojo de la referencia bloquea el movimiento; el combate ocurre sobre este mapa.</p>
+            </div>
+            <section class="hoopa-island-team-panel" aria-label="Selección del equipo de incursión">
+              <h3>ELIGE TU POKÉMON Y DOS COMPAÑEROS</h3>
+              <div id="hoopa-island-team" class="hoopa-island-team"></div>
+              <div id="hoopa-island-roster" class="hoopa-island-roster" role="group" aria-label="Pokémon desbloqueados"></div>
+              <p id="hoopa-island-status" class="hoopa-island-status" role="status" aria-live="polite"></p>
+              <div class="hoopa-island-actions">
+                <button id="hoopa-island-back" class="secondary-button" type="button">← VOLVER</button>
+                <button id="hoopa-island-launch" class="start-button" type="button" disabled>IR A LA ISLA <span>→</span></button>
+              </div>
+            </section>
+          </div>
+        </div>
       </section>
     </dialog>
     <dialog id="account-dialog" class="game-dialog account-dialog" aria-labelledby="account-dialog-title">
@@ -464,7 +709,16 @@
         </footer>
       </div>
     </dialog>
+    <aside id="game-helper" class="game-helper" hidden aria-label="Guía de Lemi">
+      <img id="game-helper-avatar" class="game-helper-avatar" src="assets/ui/assistant/happy.png" alt="Lemi, tu guía">
+      <section id="game-helper-message-box" class="game-helper-message-box" aria-label="Consejo de Lemi" aria-live="polite">
+        <strong id="game-helper-heading">LEMI · TU GUÍA</strong>
+        <p id="game-helper-message"></p>
+        <button id="game-helper-dismiss" class="game-helper-dismiss" type="button">ENTENDIDO</button>
+      </section>
+    </aside>
   </main>
-  <script type="module" src="js/arena/main.js?v=progression-onboarding-once-2"></script>
+  <audio id="background-music" src="assets/audio/roccow-party-cancelled.mp3" loop preload="none" aria-label="Música de fondo"></audio>
+  <script type="module" src="js/arena/main.js?v=ceruledge-best-of-three-1"></script>
 </body>
 </html>

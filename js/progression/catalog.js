@@ -1,4 +1,4 @@
-import { POKEMON } from "../arena/data.js?v=pages-release-1";
+import { POKEMON } from "../arena/data.js?v=hoopa-cinematic-3";
 import importedPokemonDocument from "../arena/imported-pokemon.json?v=pages-release-1" with { type: "json" };
 import { SPECIES as FORAGER_SPECIES } from "../forager/data.js";
 
@@ -72,7 +72,9 @@ export function getPokemonRarity(pokemonKey) {
 }
 
 export function getPokemonKeysByRarity(rarity) {
-  return Object.keys(POKEMON).filter(key => getPokemonRarity(key) === rarity);
+  return Object.keys(POKEMON).filter(key =>
+    !POKEMON[key].islandOnly && getPokemonRarity(key) === rarity
+  );
 }
 
 export function rollChestRarity(chest, random = Math.random) {

@@ -3,10 +3,25 @@ Source terms vary by animation. Consult the license record attached to each sour
 PMDCollab_1 and PMDCollab_2 are preserved source license records and are not labeled CC BY-NC 4.0.
 CC_BY-NC_4: https://creativecommons.org/licenses/by-nc/4.0/
 PMDCollab_1 / PMDCollab_2: https://github.com/PMDCollab/SpriteCollab/blob/master/credits.txt
-USER_AUTHORIZATION: Explicit authorization from the rights holder, confirmed by the user; no public URL supplied.
+No separate rights-holder authorization is recorded; this file is not a permission grant.
 Repository: https://github.com/PMDCollab/SpriteCollab
 Sprites website: https://sprites.pmdcollab.org/
 Animation pixels are unchanged. Where AnimData.xml declares CopyOf, the referenced source animation is reused.
+
+#720 Hoopa
+Source: https://github.com/PMDCollab/SpriteCollab/tree/master/sprite/0720
+License: PMD SpriteCollab default license, CC BY-NC 4.0; upstream sprite-bot credits list programmedsleepstate and Dejais for Hoopa, but the per-animation mapping is unverified. Confirm the exact license history and credits before distribution.
+License text: https://github.com/PMDCollab/SpriteCollab/blob/master/LICENSE.md
+Sprite credits: https://github.com/PMDCollab/SpriteCollab/blob/master/spritebot_credits.txt
+Animation pixels are unchanged.
+
+#720 Hoopa, form 0001 (Hoopa Unbound)
+Source: https://github.com/PMDCollab/SpriteCollab/tree/master/sprite/0720/0001
+License: Attribution-NonCommercial 4.0 International (CC BY-NC 4.0), per upstream spritebot_credits.txt.
+The upstream Hoopa contributor listing names programmedsleepstate and Dejais; animation-by-animation mapping is unverified.
+License text: https://github.com/PMDCollab/SpriteCollab/blob/master/LICENSE.md
+Animation pixels are unchanged.
+The local Hoopa Unbound bundle also includes Double, Hop, Hurt, Rotate, and Special0-2 animation sheets from this source.
 
 #2 Ivysaur
 Source: https://github.com/PMDCollab/SpriteCollab/tree/master/sprite/0002/0001
@@ -578,6 +593,16 @@ Source: https://github.com/PMDCollab/SpriteCollab/tree/master/sprite/0103/0002
 License records: PMDCollab_2
 Artist(s): Gust (https://twitter.com/Estelaris__)
 Source credit (PMDCollab_2): Gust - Idle, Walk, Sleep, Hurt, Attack, Charge, Shoot, Strike, Shake, Dance, Swing, Double, Rotate, Hop
+
+#94 Gengar Mega (used as Gengar Espectral)
+Source: https://github.com/PMDCollab/SpriteCollab/tree/d241b688ed5ba66154c6d9d83d19937273df0f3b/sprite/0094/0001
+License records: CC_BY-NC_4
+Artist(s): Michael12 (https://www.deviantart.com/michael12dz), Emboarger, baronessfaron
+Source credit (CC_BY-NC_4): Michael12 - Idle, Walk, Sleep, Hurt, Charge, Twirl, Swing, Double, Rotate
+Source credit (CC_BY-NC_4): Emboarger - Idle, Walk, Sleep, Hurt, Charge, Swing, Double, Rotate
+Source credit (CC_BY-NC_4): baronessfaron - Idle, Walk, Sleep, Hurt, Attack, Charge, Shoot, Strike, Lick, Twirl, Swing, Double, Rotate, Hop
+License text: https://creativecommons.org/licenses/by-nc/4.0/
+Animation pixels unchanged; this Gengar Mega variant is used for Gengar Espectral.
 
 #95 Onix
 Source: https://github.com/PMDCollab/SpriteCollab/tree/master/sprite/0095/0001
@@ -4253,12 +4278,13 @@ Source credit (CC_BY-NC_4): Soulja - Idle, Walk, Charge, Rotate
 Source credit (CC_BY-NC_4): DavKriz - "
 Source credit (CC_BY-NC_4): Soulja - Idle, Walk, Sleep, Hurt, Attack, Charge, Shoot, FlapAround, Swing, Double, Rotate, Hop, QuickStrike
 
-#937 Ceruledge
-Source: https://github.com/PMDCollab/SpriteCollab/tree/master/sprite/0937
-License records: PMDCollab_1, CC_BY-NC_4
-Artist(s): baronessfaron
-Source credit (PMDCollab_1): baronessfaron - Idle, Walk, Sleep, Hurt, Attack, Charge, Shoot, Strike, MultiStrike, Swing, Double, Rotate, Hop
-Source credit (CC_BY-NC_4): baronessfaron - Swing
+#937 Ceruledge (EspectralNeon)
+Source: Local archive supplied as EspectralNeon.zip, integrated into assets/pmdcollab/imported/ceruledge
+License records: USER_AUTHORIZATION
+Artist(s): Project owner (user-confirmed rights holder; display name not provided)
+Permission: The user confirmed being the rights holder for the supplied archive and requested its use in this project.
+Source credit (USER_AUTHORIZATION): Project owner - Idle, Walk, Attack, Shoot, Charge, Hurt, Faint
+Animation pixels unchanged from the user-supplied archive.
 
 #935 Charcadet
 Source: https://github.com/PMDCollab/SpriteCollab/tree/master/sprite/0935

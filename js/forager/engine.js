@@ -7,6 +7,7 @@ import { drawWorld, loadSpeciesAssets } from "./renderer.js";
 import { makeId, saveGame } from "./storage.js";
 
 const DAY_SECONDS = 180;
+const ATTACK_COOLDOWN_SCALE = 1.3;
 const PLAYER_RADIUS = 9;
 const TYPE_ADVANTAGE = {
   Fuego: { Planta: 1.7, Agua: .7 },
@@ -130,7 +131,7 @@ export class GameEngine {
     this.wildSpawnTimer = 4;
     this.interactionTimer = 0;
     this.autosaveTimer = 0;
-    this.autoAttackTimer = 1.2;
+    this.autoAttackTimer = 1.2 * ATTACK_COOLDOWN_SCALE;
     this.attackCooldown = 0;
     this.damageTimer = 0;
     this.toastGateTimer = 0;
@@ -364,7 +365,7 @@ export class GameEngine {
     target.hp -= damage;
     target.hitFlash = .2;
     this.addEffect("spark", target.x, target.y - 9);
-    this.autoAttackTimer = 1.15;
+    this.autoAttackTimer = 1.15 * ATTACK_COOLDOWN_SCALE;
     this.gainPokemonXp(partner, 2);
     this.hooks.sound("attack");
     if (species.type.startsWith("Fuego") && Math.random() < .28) {
@@ -629,7 +630,7 @@ export class GameEngine {
 
   attack() {
     if (this.attackCooldown > 0) return;
-    this.attackCooldown = .28;
+    this.attackCooldown = .28 * ATTACK_COOLDOWN_SCALE;
     const player = this.state.player;
     const wild = this.state.wild
       .filter(item => Math.hypot(item.x - player.x, item.y - player.y) < 100)

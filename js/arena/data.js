@@ -1,8 +1,9 @@
-import importedPokemonDocument from "./imported-pokemon.json?v=pages-release-1" with { type: "json" };
+import importedPokemonDocument from "./imported-pokemon.json?v=pages-release-2" with { type: "json" };
 
-export const ABILITY_COOLDOWN_SCALE = 0.92;
-export const BASIC_ATTACK_COOLDOWN = 0.4;
-const getAttackCooldown = () => 0.4;
+export const COOLDOWN_INCREASE_SCALE = 1.3;
+export const ABILITY_COOLDOWN_SCALE = 0.92 * COOLDOWN_INCREASE_SCALE;
+export const BASIC_ATTACK_COOLDOWN = 0.4 * COOLDOWN_INCREASE_SCALE;
+const getAttackCooldown = () => BASIC_ATTACK_COOLDOWN;
 export const getAbilityCooldown = ability =>
   !ability || ability.empty
     ? 0
@@ -12,7 +13,7 @@ export const getAbilityCooldown = ability =>
       ? getAttackCooldown(ability)
       : ability.kind === "dash" || ability.kind === "blink" || ability.kind === "shield"
         ? ability.cooldown * ABILITY_COOLDOWN_SCALE
-        : 0.3;
+        : 0.3 * COOLDOWN_INCREASE_SCALE;
 
 const POKEMON_HEIGHTS_METERS = {
   1: 0.7, 2: 1.0, 3: 2.0, 4: 0.6, 5: 1.1, 6: 1.7, 7: 0.5, 8: 1.0, 9: 1.6,
@@ -46,8 +47,8 @@ export const POKEMON = {
     role: "Control · aguante y zona",
     moves: [
       { key: "1", name: "Látigo cepa", kind: "projectile", damage: 20, cooldown: 1.5, speed: 350, color: "#8ce17a", effect: "vine" },
-      { key: "2", name: "PRISIÓN DE RAÍCES", special: true, specialKind: "rootGarden", specialDescription: "Una trampa de raíces ralentiza al rival diez veces y cura a Bulbasaur mientras lo mantiene dentro.", kind: "area", damage: 7, cooldown: 15, range: 440, radius: 142, duration: 3.2, tick: 0.48, slow: 1.5, root: 0.56, heal: 3, color: "#a9e76f" },
-      { key: "3", name: "Semilla drenadora", kind: "projectile", damage: 14, cooldown: 7.3, speed: 310, radius: 18, heal: 6, color: "#81ca69", effect: "vine" },
+      { key: "2", name: "PRISIÓN DE RAÍCES", special: true, specialKind: "rootGarden", specialDescription: "Una trampa de raíces ralentiza al rival diez veces y cura a Bulbasaur mientras lo mantiene dentro.", kind: "area", damage: 7, cooldown: 15, range: 440, radius: 142, duration: 3.2, tick: 0.48, slow: 1.5, root: 0.56, heal: 2, color: "#a9e76f" },
+      { key: "3", name: "Semilla drenadora", kind: "projectile", damage: 14, cooldown: 7.3, speed: 310, radius: 18, heal: 4, color: "#81ca69", effect: "vine" },
       { key: "Q", name: "Rayo solar", kind: "beam", damage: 38, cooldown: 11.5, range: 440, width: 52, color: "#c5f78b" }
     ]
   },
@@ -81,7 +82,7 @@ export const POKEMON = {
       { key: "1", name: "Bola sombra", kind: "projectile", damage: 20, cooldown: 1.5, speed: 320, color: "#c48aff", effect: "shadow" },
       { key: "2", name: "VÓRTICE UMBRÍO", special: true, specialKind: "shadowVortex", specialDescription: "Un remolino espectral atrae, inmoviliza por pulsos y desgasta a los rivales.", kind: "area", damage: 10, cooldown: 15, range: 460, radius: 148, duration: 2.4, tick: 0.48, slow: 1.4, root: 0.52, pull: 115, color: "#ad7bea" },
       { key: "3", name: "Sombra vil", kind: "dash", damage: 19, cooldown: 4.2, distance: 200, color: "#b989f0" },
-      { key: "Q", name: "Comesueños", kind: "target", damage: 34, cooldown: 11, range: 420, radius: 88, heal: 20, color: "#d8a4ff" }
+      { key: "Q", name: "Comesueños", kind: "target", damage: 34, cooldown: 11, range: 420, radius: 88, heal: 8, color: "#d8a4ff" }
     ]
   },
   eevee: {
@@ -90,7 +91,7 @@ export const POKEMON = {
     role: "Equilibrado · movilidad adaptable",
     moves: [
       { key: "1", name: "Ataque rápido", kind: "projectile", damage: 16, cooldown: 1.15, speed: 400, color: "#f5d6a0", effect: "star" },
-      { key: "2", name: "EVOLUCIÓN ESTELAR", special: true, specialKind: "starEvolution", specialDescription: "Eevee recupera vida y gana escudo, velocidad y fuerza durante unos segundos.", kind: "shield", shield: 28, duration: 4.5, cooldown: 15, speedMultiplier: 1.3, damageMultiplier: 1.25, healPerSecond: 4, color: "#ffe29a" },
+      { key: "2", name: "EVOLUCIÓN ESTELAR", special: true, specialKind: "starEvolution", specialDescription: "Eevee recupera algo de vida y gana escudo, velocidad y fuerza durante unos segundos.", kind: "shield", shield: 28, duration: 4.5, cooldown: 15, speedMultiplier: 1.3, damageMultiplier: 1.25, healPerSecond: 1.5, color: "#ffe29a" },
       { key: "3", name: "Ojitos tiernos", kind: "target", damage: 8, cooldown: 6.5, range: 300, radius: 104, slow: 2.5, color: "#ffc4d8" },
       { key: "Q", name: "Última baza", kind: "area", damage: 30, cooldown: 10.5, radius: 125, color: "#ffdb9c" }
     ]
@@ -339,24 +340,24 @@ const EXTRA_ROSTER = [
   ]],
   [41, "zubat", "Zubat", ["Veneno", "Volador"], "#718bb0", 220, 150, 11, 17, "Velocista · vuelo y drenaje", [
     ["Ataque ala", "slash", 18, 1.2, "#a4c5d3", { range: 110, angle: 1.25 }],
-    ["Chupavidas", "dash", 31, 13.8, "#9d6cb1", { distance: 180, heal: 12, specialDescription: "Zubat se abalanza para drenar energía y recuperar parte de su vida." }],
+    ["Chupavidas", "dash", 31, 13.8, "#9d6cb1", { distance: 180, heal: 6, specialDescription: "Zubat se abalanza para drenar energía y recuperar parte de su vida." }],
     ["Supersónico", "target", 20, 6.2, "#b29bd4", { range: 390, radius: 95, slow: 0.8 }],
     ["Colmillo veneno", "slash", 34, 9.8, "#a475b4", { range: 122, angle: 1.15 }]
   ]],
   [42, "golbat", "Golbat", ["Veneno", "Volador"], "#697da6", 275, 141, 14, 21, "Hostigador · alcance y drenaje", [
     ["Mordisco", "slash", 22, 1.35, "#a28bb0", { range: 116, angle: 1.2 }],
-    ["Chupavidas", "dash", 38, 14.5, "#a05f9e", { distance: 195, heal: 18, specialDescription: "Golbat carga con sus colmillos y drena vida del objetivo." }],
+    ["Chupavidas", "dash", 38, 14.5, "#a05f9e", { distance: 195, heal: 9, specialDescription: "Golbat carga con sus colmillos y drena vida del objetivo." }],
     ["Supersónico", "wave", 25, 6.5, "#b8a6d4", { radius: 158, slow: 0.8 }],
     ["Colmillo veneno", "target", 40, 10.5, "#9f6daf", { range: 430, radius: 92, castDelay: 0.2 }]
   ]],
   [43, "oddish", "Oddish", ["Planta", "Veneno"], "#6383c1", 235, 126, 11, 17, "Control · semillas y esporas", [
-    ["Absorber", "projectile", 17, 1.35, "#75c987", { speed: 330, heal: 5, effect: "vine" }],
+    ["Absorber", "projectile", 17, 1.35, "#75c987", { speed: 330, heal: 3, effect: "vine" }],
     ["Polvo veneno", "area", 30, 14, "#9b83c2", { radius: 145, duration: 1.4, slow: 1, specialDescription: "Oddish esparce esporas venenosas que ralentizan a los rivales." }],
     ["Hoja afilada", "volley", 22, 6.4, "#88cb6e", { projectileCount: 5, speed: 390, effect: "vine" }],
     ["Bomba germen", "projectile", 37, 10.2, "#85c45f", { speed: 310, radius: 28, effect: "vine" }]
   ]],
   [44, "gloom", "Gloom", ["Planta", "Veneno"], "#6e8f74", 265, 120, 12, 19, "Control · esporas y zona", [
-    ["Absorber", "projectile", 18, 1.45, "#79c783", { speed: 320, heal: 6, effect: "vine" }],
+    ["Absorber", "projectile", 18, 1.45, "#79c783", { speed: 320, heal: 4, effect: "vine" }],
     ["Polvo somnífero", "area", 34, 14.6, "#b294cd", { radius: 150, duration: 1.5, slow: 1.2, specialDescription: "Gloom cubre el campo con un polvo que entorpece a sus rivales." }],
     ["Ácido", "projectile", 23, 6.6, "#a279bd", { speed: 330, effect: "ghost" }],
     ["Bomba lodo", "target", 39, 10.5, "#9675a7", { range: 430, radius: 98, castDelay: 0.25 }]
@@ -370,13 +371,13 @@ const EXTRA_ROSTER = [
   [46, "paras", "Paras", ["Bicho", "Planta"], "#d48649", 230, 124, 11, 17, "Hostigador · esporas y drenaje", [
     ["Garra", "slash", 19, 1.3, "#e3ae72", { range: 108, angle: 1.2 }],
     ["Espora paralizadora", "target", 29, 13.8, "#9e87c3", { range: 390, radius: 102, slow: 1.2, specialDescription: "Paras lanza esporas que frenan a su objetivo y le abren una ventana de ataque." }],
-    ["Absorber", "projectile", 20, 6.4, "#7bc982", { speed: 330, heal: 7, effect: "vine" }],
+    ["Absorber", "projectile", 20, 6.4, "#7bc982", { speed: 330, heal: 4, effect: "vine" }],
     ["Tijera X", "slash", 36, 9.8, "#d99b59", { range: 128, angle: 1.1 }]
   ]],
   [47, "parasect", "Parasect", ["Bicho", "Planta"], "#c57849", 285, 112, 13, 21, "Defensor · esporas y zarpazos", [
     ["Garra", "slash", 22, 1.5, "#dca36e", { range: 116, angle: 1.2 }],
     ["Espora somnífera", "area", 35, 14.8, "#9f82bb", { radius: 154, duration: 1.5, slow: 1.2, specialDescription: "Parasect libera una nube de esporas que vuelve lento el terreno." }],
-    ["Absorber", "projectile", 23, 6.7, "#7cc783", { speed: 310, heal: 8, effect: "vine" }],
+    ["Absorber", "projectile", 23, 6.7, "#7cc783", { speed: 310, heal: 5, effect: "vine" }],
     ["Tijera X", "slash", 40, 10.4, "#d48c4e", { range: 135, angle: 1.08 }]
   ]],
   [48, "venonat", "Venonat", ["Bicho", "Veneno"], "#8e76ae", 240, 128, 11, 18, "Táctico · polvos y proyectiles", [
@@ -453,6 +454,42 @@ for (const [key, species] of Object.entries(importedPokemonDocument.species)) {
   if (POKEMON[key]) throw new Error(`El Pokémon importado ${key} ya existe en el roster.`);
   POKEMON[key] = species;
 }
+
+POKEMON.gengar = {
+  ...POKEMON.gastly,
+  id: 94,
+  movePoolId: 92,
+  name: "Gengar",
+  type: "Fantasma",
+  types: ["Fantasma", "Veneno"],
+  role: "Jefe de la invasión de Cofres",
+  pmdcollab: true,
+  islandOnly: true,
+  spriteRoot: "assets/pmdcollab/0094/0001",
+  moves: POKEMON.gastly.moves.map(move => ({ ...move }))
+};
+
+POKEMON.hoopa = {
+  ...POKEMON.gastly,
+  id: 720,
+  name: "Hoopa",
+  type: "Psíquico",
+  color: "#b783e8",
+  hp: 620,
+  speed: 118,
+  attack: 18,
+  radius: 25,
+  role: "Jefe de la Isla de Hoopa",
+  pmdcollab: true,
+  islandOnly: true,
+  spriteAnimations: [],
+  moves: POKEMON.gastly.moves.map(move => ({ ...move }))
+};
+POKEMON.hoopa_unbound = {
+  ...POKEMON.hoopa,
+  spriteRoot: "assets/pmdcollab/0720/0001",
+  spriteAnimations: ["Sleep", "Swing", "Hurt", "Double", "Hop", "Rotate", "Special0", "Special1", "Special2"]
+};
 
 const TYPE_PALETTE = {
   Eléctrico: "electric",
@@ -591,9 +628,11 @@ for (const pokemon of Object.values(POKEMON)) {
 
 export const MODES = {
   duel: { name: "Duelo", description: "Un rival. Sin distracciones.", bots: 1 },
+  portGuard: { name: "Desafío del puerto", description: "Un Pokémon contra un Pokémon.", bots: 1 },
   training: { name: "Entrenamiento", description: "Dummy persistente y daño registrado.", bots: 1 },
   brawl: { name: "Todos contra todos", description: "Cuatro rivales. Sobrevive y escala.", bots: 4 },
-  ranked: { name: "Ranked", description: "Duelo competitivo contra un rival ajustado a tu rango.", bots: 1 }
+  ranked: { name: "Ranked", description: "Duelo competitivo contra un rival ajustado a tu rango.", bots: 1 },
+  island: { name: "Isla de Hoopa", description: "Supera cuatro hordas y derrota a Hoopa.", bots: 2 }
 };
 
 export const DIFFICULTIES = {
@@ -606,8 +645,12 @@ export const ARENAS = {
   forest: { name: "Bosque", ground: "#527748", light: "#749a58", dark: "#37583e", accent: "#b4ca77", obstacle: "#31563d" },
   volcano: { name: "Volcán", ground: "#714a40", light: "#a66b50", dark: "#482f38", accent: "#f09b55", obstacle: "#45363b" },
   cave: { name: "Cueva", ground: "#515e68", light: "#71838a", dark: "#39444f", accent: "#86d0bf", obstacle: "#333e48" },
+  tower: { name: "Torre de los Condenados", ground: "#27213c", light: "#59466f", dark: "#171426", accent: "#bd8fff", obstacle: "#39304d" },
   beach: { name: "Playa", ground: "#b29b63", light: "#d0bc7e", dark: "#8d7950", accent: "#9bd5dc", obstacle: "#766649" },
-  ruins: { name: "Ruinas", ground: "#767458", light: "#a09b70", dark: "#525545", accent: "#d3ca8a", obstacle: "#4b5046" }
+  ruins: { name: "Ruinas", ground: "#767458", light: "#a09b70", dark: "#525545", accent: "#d3ca8a", obstacle: "#4b5046" },
+  hoopaIsland: { name: "Isla de Hoopa", ground: "#6ea743", light: "#9dd467", dark: "#38783c", accent: "#d1f58a", obstacle: "#285c35" }
 };
 
-export const POKEMON_KEYS = Object.keys(POKEMON).sort((a, b) => POKEMON[a].id - POKEMON[b].id);
+export const POKEMON_KEYS = Object.keys(POKEMON)
+  .filter(key => !POKEMON[key].islandOnly)
+  .sort((a, b) => POKEMON[a].id - POKEMON[b].id);

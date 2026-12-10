@@ -41,7 +41,7 @@
   border: 2px solid #7beaff;
   background: #123b55;
   color: #e2fbff;
-  font: 800 10px/1 var(--game-pixel-font);
+  font: 800 9px/1 var(--game-pixel-font);
 }
 
 #arena-app.pixel-adventure-ui .pokedex-center-title {
@@ -52,13 +52,13 @@
 
 #arena-app.pixel-adventure-ui .pokedex-center-title small {
   color: #7deaff;
-  font: 800 8px/1 var(--game-pixel-font);
+  font: 800 7.2px/1 var(--game-pixel-font);
   letter-spacing: .12em;
 }
 
 #arena-app.pixel-adventure-ui .pokedex-center-title strong {
   color: #f0fdff;
-  font: 800 16px/1.2 var(--game-pixel-font);
+  font: 800 14.4px/1.2 var(--game-pixel-font);
 }
 
 #arena-app.pixel-adventure-ui .pokedex-center-profile {
@@ -66,13 +66,13 @@
   gap: 4px;
   min-width: 90px;
   color: #a7eaf6;
-  font: 800 8px/1.3 var(--game-pixel-font);
+  font: 800 7.2px/1.3 var(--game-pixel-font);
   text-align: right;
 }
 
 #arena-app.pixel-adventure-ui .pokedex-center-profile strong {
   color: #ffe28a;
-  font-size: 10px;
+  font-size: 9px;
 }
 
 #arena-app.pixel-adventure-ui .pokedex-room-scene {
@@ -169,7 +169,7 @@ body.reduce-motion #arena-app.pixel-adventure-ui .pokedex-room-hologram {
   border: 1px solid rgba(123, 216, 255, .7);
   background: rgba(5, 22, 38, .96);
   color: #effaff;
-  font: 800 7px/1 var(--game-pixel-font);
+  font: 800 6.3px/1 var(--game-pixel-font);
   opacity: 0;
   pointer-events: none;
   white-space: nowrap;
@@ -206,7 +206,7 @@ body.reduce-motion #arena-app.pixel-adventure-ui .pokedex-room-hologram {
   border: 2px solid #59d9f3;
   background: rgba(5, 24, 40, .92);
   color: #d2f7ff;
-  font: 800 10px/1.4 var(--game-pixel-font);
+  font: 800 9px/1.4 var(--game-pixel-font);
   text-align: center;
 }
 
@@ -220,7 +220,7 @@ body.reduce-motion #arena-app.pixel-adventure-ui .pokedex-room-hologram {
   justify-content: center;
   gap: clamp(8px, 2vw, 24px);
   color: #c5f3fb;
-  font: 800 8px/1.3 var(--game-pixel-font);
+  font: 800 7.2px/1.3 var(--game-pixel-font);
   pointer-events: none;
 }
 
@@ -266,7 +266,7 @@ body.reduce-motion #arena-app.pixel-adventure-ui .pokedex-room-hologram {
 
 #arena-app.pixel-adventure-ui .pokedex-room-terminal-bar strong {
   color: #82eaff;
-  font: 800 11px/1.3 var(--game-pixel-font);
+  font: 800 9.9px/1.3 var(--game-pixel-font);
 }
 
 #arena-app.pixel-adventure-ui .pokedex-room-terminal-bar button {
@@ -275,7 +275,7 @@ body.reduce-motion #arena-app.pixel-adventure-ui .pokedex-room-hologram {
   border: 2px solid #70eaff;
   background: #123c56;
   color: #effcff;
-  font: 800 9px/1 var(--game-pixel-font);
+  font: 800 8.1px/1 var(--game-pixel-font);
 }
 
 #arena-app.pixel-adventure-ui .pokedex-room-terminal .pixel-dex-intro,
@@ -342,21 +342,21 @@ body.reduce-motion #arena-app.pixel-adventure-ui .pokedex-room-hologram {
 #arena-app.pixel-adventure-ui .pokedex-room-panel-heading > small,
 #arena-app.pixel-adventure-ui .pokedex-stats-heading > small {
   color: #7deaff;
-  font: 800 9px/1.5 var(--game-pixel-font);
+  font: 800 8.1px/1.5 var(--game-pixel-font);
   letter-spacing: .08em;
 }
 
 #arena-app.pixel-adventure-ui .pokedex-room-panel-heading h2,
 #arena-app.pixel-adventure-ui .pokedex-stats-heading h2 {
   color: #8beaff;
-  font: 800 16px/1.4 var(--game-pixel-font);
+  font: 800 14.4px/1.4 var(--game-pixel-font);
 }
 
 #arena-app.pixel-adventure-ui .pokedex-room-panel-heading p,
 #arena-app.pixel-adventure-ui .pokedex-stats-heading p {
   margin: 0;
   color: #c2eaf3;
-  font: 600 10px/1.7 var(--game-pixel-font);
+  font: 600 9px/1.7 var(--game-pixel-font);
 }
 
 #arena-app.pixel-adventure-ui .pokedex-room-panel-body {
@@ -388,7 +388,7 @@ body.reduce-motion #arena-app.pixel-adventure-ui .pokedex-room-hologram {
 
 #arena-app.pixel-adventure-ui .pokedex-progress-summary strong {
   color: #effcff;
-  font: 800 22px/1 var(--game-pixel-font);
+  font: 800 19.8px/1 var(--game-pixel-font);
 }
 
 #arena-app.pixel-adventure-ui .pokedex-progress-summary span,
@@ -397,7 +397,7 @@ body.reduce-motion #arena-app.pixel-adventure-ui .pokedex-room-hologram {
 #arena-app.pixel-adventure-ui .pokedex-research-moves > small,
 #arena-app.pixel-adventure-ui .pokedex-news-entry > small {
   color: #8ccfdf;
-  font: 800 8px/1.5 var(--game-pixel-font);
+  font: 800 7.2px/1.5 var(--game-pixel-font);
 }
 
 #arena-app.pixel-adventure-ui .pokedex-panel-progress {
@@ -447,7 +447,7 @@ body.reduce-motion #arena-app.pixel-adventure-ui .pokedex-room-hologram {
 #arena-app.pixel-adventure-ui .pokedex-news-entry h3 {
   margin: 0 0 6px;
   color: #effcff;
-  font: 800 13px/1.4 var(--game-pixel-font);
+  font: 800 11.7px/1.4 var(--game-pixel-font);
 }
 
 #arena-app.pixel-adventure-ui .pokedex-research-details p,
@@ -456,7 +456,7 @@ body.reduce-motion #arena-app.pixel-adventure-ui .pokedex-room-hologram {
 #arena-app.pixel-adventure-ui .pokedex-research-moves p {
   margin: 4px 0 0;
   color: #c2eaf3;
-  font: 600 9px/1.6 var(--game-pixel-font);
+  font: 600 8.1px/1.6 var(--game-pixel-font);
 }
 
 #arena-app.pixel-adventure-ui .pokedex-research-stats {
@@ -472,12 +472,12 @@ body.reduce-motion #arena-app.pixel-adventure-ui .pokedex-room-hologram {
   gap: 6px;
   padding: 8px;
   color: #8ccfdf;
-  font: 800 7px/1.4 var(--game-pixel-font);
+  font: 800 6.3px/1.4 var(--game-pixel-font);
 }
 
 #arena-app.pixel-adventure-ui .pokedex-research-stats b {
   color: #effcff;
-  font-size: 9px;
+  font-size: 8.1px;
 }
 
 #arena-app.pixel-adventure-ui .pokedex-research-moves,
@@ -513,12 +513,12 @@ body.reduce-motion #arena-app.pixel-adventure-ui .pokedex-room-hologram {
 #arena-app.pixel-adventure-ui .pokedex-library-types span,
 #arena-app.pixel-adventure-ui .pokedex-library-types strong {
   color: #effcff;
-  font: 800 10px/1.3 var(--game-pixel-font);
+  font: 800 9px/1.3 var(--game-pixel-font);
 }
 
 #arena-app.pixel-adventure-ui .pokedex-library-types small {
   color: #8ccfdf;
-  font: 800 7px/1.3 var(--game-pixel-font);
+  font: 800 6.3px/1.3 var(--game-pixel-font);
 }
 
 #arena-app.pixel-adventure-ui .pokedex-room-panel-actions,
@@ -539,7 +539,7 @@ body.reduce-motion #arena-app.pixel-adventure-ui .pokedex-room-hologram {
   border: 2px solid #5fdcf4;
   background: #123b55;
   color: #effcff;
-  font: 800 8px/1.3 var(--game-pixel-font);
+  font: 800 7.2px/1.3 var(--game-pixel-font);
   cursor: pointer;
 }
 
@@ -552,7 +552,7 @@ body.reduce-motion #arena-app.pixel-adventure-ui .pokedex-room-hologram {
 #arena-app.pixel-adventure-ui .pokedex-panel-empty {
   margin: 0;
   color: #c2eaf3;
-  font: 600 10px/1.7 var(--game-pixel-font);
+  font: 600 9px/1.7 var(--game-pixel-font);
 }
 
 #arena-app.pixel-adventure-ui .pokedex-stats-heading {
@@ -562,20 +562,20 @@ body.reduce-motion #arena-app.pixel-adventure-ui .pokedex-room-hologram {
 #arena-app.pixel-adventure-ui .pokedex-stats-heading > small,
 #arena-app.pixel-adventure-ui .pokedex-pokemon-detail-art > strong {
   color: #7deaff;
-  font: 800 9px/1.5 var(--game-pixel-font);
+  font: 800 8.1px/1.5 var(--game-pixel-font);
 }
 
 #arena-app.pixel-adventure-ui .pokedex-stats-heading h2 {
   margin: 6px 0;
   color: #8beaff;
-  font: 800 16px/1.4 var(--game-pixel-font);
+  font: 800 14.4px/1.4 var(--game-pixel-font);
 }
 
 #arena-app.pixel-adventure-ui .pokedex-stats-heading p,
 #arena-app.pixel-adventure-ui .pokedex-dex-progress > small {
   margin: 0;
   color: #c2eaf3;
-  font: 600 10px/1.7 var(--game-pixel-font);
+  font: 600 9px/1.7 var(--game-pixel-font);
 }
 
 #arena-app.pixel-adventure-ui .pokedex-dex-progress {
@@ -592,17 +592,17 @@ body.reduce-motion #arena-app.pixel-adventure-ui .pokedex-room-hologram {
   align-items: baseline;
   gap: 12px;
   color: #bdeefa;
-  font: 800 9px/1.5 var(--game-pixel-font);
+  font: 800 8.1px/1.5 var(--game-pixel-font);
 }
 
 #arena-app.pixel-adventure-ui .pokedex-dex-progress > div strong {
   color: #fff;
-  font-size: 19px;
+  font-size: 17.1px;
 }
 
 #arena-app.pixel-adventure-ui .pokedex-dex-progress > div strong small {
   color: #90b8c5;
-  font-size: 11px;
+  font-size: 9.9px;
 }
 
 #arena-app.pixel-adventure-ui .pokedex-dex-progress > i {
@@ -637,13 +637,13 @@ body.reduce-motion #arena-app.pixel-adventure-ui .pokedex-room-hologram {
 #arena-app.pixel-adventure-ui .pokedex-record-grid small,
 #arena-app.pixel-adventure-ui .pokedex-stat-grid small {
   color: #8ccfdf;
-  font: 800 8px/1.4 var(--game-pixel-font);
+  font: 800 7.2px/1.4 var(--game-pixel-font);
 }
 
 #arena-app.pixel-adventure-ui .pokedex-record-grid strong,
 #arena-app.pixel-adventure-ui .pokedex-stat-grid strong {
   color: #effcff;
-  font: 800 14px/1.3 var(--game-pixel-font);
+  font: 800 12.6px/1.3 var(--game-pixel-font);
 }
 
 #arena-app.pixel-adventure-ui .pokedex-owned-grid {
@@ -686,14 +686,14 @@ body.reduce-motion #arena-app.pixel-adventure-ui .pokedex-room-hologram {
   overflow: hidden;
   max-width: 100%;
   color: #effcff;
-  font-size: 9px;
+  font-size: 8.1px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 #arena-app.pixel-adventure-ui .pokedex-owned-choice small {
   color: #8ccfdf;
-  font-size: 7px;
+  font-size: 6.3px;
 }
 
 #arena-app.pixel-adventure-ui .pokedex-pokemon-detail {
@@ -738,14 +738,14 @@ body.reduce-motion #arena-app.pixel-adventure-ui .pokedex-room-hologram {
   border: 2px solid #5fdcf4;
   background: #123b55;
   color: #effcff;
-  font: 800 9px/1.3 var(--game-pixel-font);
+  font: 800 8.1px/1.3 var(--game-pixel-font);
   cursor: pointer;
 }
 
 #arena-app.pixel-adventure-ui .pokedex-stats-empty {
   grid-column: 1 / -1;
   color: #c2eaf3;
-  font: 600 10px/1.7 var(--game-pixel-font);
+  font: 600 9px/1.7 var(--game-pixel-font);
 }
 
 #arena-app.pixel-adventure-ui .pokedex-room-info-dialog header {
@@ -760,12 +760,12 @@ body.reduce-motion #arena-app.pixel-adventure-ui .pokedex-room-hologram {
 #arena-app.pixel-adventure-ui .pokedex-room-info-dialog h2 {
   margin: 0;
   color: #8beaff;
-  font: 800 16px/1.4 var(--game-pixel-font);
+  font: 800 14.4px/1.4 var(--game-pixel-font);
 }
 
 #arena-app.pixel-adventure-ui .pokedex-room-info-dialog p {
   color: #c2eaf3;
-  font: 600 12px/1.7 var(--game-pixel-font);
+  font: 600 10.8px/1.7 var(--game-pixel-font);
 }
 
 #arena-app.pixel-adventure-ui .pokedex-room-info-dialog button {
@@ -774,7 +774,7 @@ body.reduce-motion #arena-app.pixel-adventure-ui .pokedex-room-hologram {
   border: 2px solid #5fdcf4;
   background: #123b55;
   color: #effcff;
-  font: 800 18px/1 var(--game-pixel-font);
+  font: 800 16.2px/1 var(--game-pixel-font);
 }
 
 #arena-app.pixel-adventure-ui .loading-overlay {
@@ -910,7 +910,7 @@ body.reduce-motion #arena-app.pixel-adventure-ui .pokedex-room-hologram {
   position: absolute;
   bottom: 8px;
   color: #8deaff;
-  font: 800 7px/1 var(--game-pixel-font);
+  font: 800 6.3px/1 var(--game-pixel-font);
   letter-spacing: .12em;
 }
 
@@ -957,7 +957,7 @@ body.reduce-motion #arena-app.pixel-adventure-ui .loading-portal::before {
   #arena-app.pixel-adventure-ui .pokedex-center-hud .treasure-room-exit {
     min-height: 32px;
     padding: 5px 7px;
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .pokedex-center-profile {
@@ -965,18 +965,18 @@ body.reduce-motion #arena-app.pixel-adventure-ui .loading-portal::before {
   }
 
   #arena-app.pixel-adventure-ui .pokedex-center-title strong {
-    font-size: 11px;
+    font-size: 9.9px;
   }
 
   #arena-app.pixel-adventure-ui .pokedex-room-prompt {
     bottom: 70px;
-    font-size: 8px;
+    font-size: 7.2px;
   }
 
   #arena-app.pixel-adventure-ui .pokedex-room-controls {
     flex-wrap: wrap;
     gap: 5px 12px;
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .pokedex-pokemon-detail {
@@ -989,7 +989,7 @@ body.reduce-motion #arena-app.pixel-adventure-ui .loading-portal::before {
 
   #arena-app.pixel-adventure-ui .pokedex-stats-actions button {
     padding: 6px;
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .pokedex-research-card {
@@ -1011,7 +1011,7 @@ body.reduce-motion #arena-app.pixel-adventure-ui .loading-portal::before {
     flex: 1 1 110px;
     min-width: 0;
     padding: 6px;
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .loading-stadium-display {

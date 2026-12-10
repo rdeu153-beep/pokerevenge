@@ -1,10 +1,10 @@
-import { POKEMON } from "./data.js?v=pages-release-1";
-import { getPokemonEffectiveStats } from "../progression/service.js?v=pages-release-2";
+import { POKEMON } from "./data.js?v=hoopa-cinematic-3";
+import { getPokemonEffectiveStats } from "../progression/service.js?v=hoopa-cinematic-5";
 import {
   createCombatPokemon,
   getDefaultMoveIdsAtLevel,
   getMoveIdsUnlockedAtLevel
-} from "../progression/moves.js?v=pages-release-2";
+} from "../progression/moves.js?v=hoopa-cinematic-3";
 
 const TEAM_SIZE = 3;
 

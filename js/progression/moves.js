@@ -1,7 +1,7 @@
 import moveDocument from "./usum-moves.json?v=pages-release-1" with { type: "json" };
 import learnsetDocument from "./usum-learnsets.json?v=pages-release-1" with { type: "json" };
 import movePoolDocument from "./pokesurvivor-move-pools.json?v=pages-release-1" with { type: "json" };
-import { POKEMON } from "../arena/data.js?v=pages-release-1";
+import { POKEMON } from "../arena/data.js?v=hoopa-cinematic-6";
 import importedMovePoolDocument from "./imported-move-pools.json?v=pages-release-1" with { type: "json" };
 
 export const USUM_MOVE_SOURCE = moveDocument.source;
@@ -152,7 +152,9 @@ const COMBAT_KIND_LABELS = {
 function getSpeciesMovePool(pokemonKey) {
   const pokemon = POKEMON[pokemonKey];
   if (!pokemon) throw new Error(`Pokémon desconocido: ${pokemonKey}`);
-  const moves = MOVE_POOLS_BY_KEY.get(pokemonKey) || MOVE_POOLS_BY_DEX.get(pokemon.id);
+  const moves = MOVE_POOLS_BY_KEY.get(pokemonKey) ||
+    MOVE_POOLS_BY_DEX.get(pokemon.id) ||
+    MOVE_POOLS_BY_DEX.get(pokemon.movePoolId);
   if (!moves) throw new Error(`No hay pool de movimientos para ${pokemon.name}.`);
   return moves;
 }
@@ -383,7 +385,7 @@ function adaptPoolMove(pokemonKey, move, slotIndex) {
     stun: getEffect("stun") ? 0.65 : 0,
     freeze: getEffect("freeze") ? 1.3 : 0,
     root: getEffect("root") ? 1.2 : 0,
-    heal: getEffect("heal") ? 8 : 0,
+    heal: getEffect("heal") ? 4 : 0,
     knockback: getEffect("knockback") ? 360 : 0,
     pull: getEffect("pull") ? 130 : 0,
     weaken: getEffect("weaken") ? 1.25 : 0,
@@ -431,8 +433,9 @@ function adaptPoolMove(pokemonKey, move, slotIndex) {
       weatherDuration: move.category === "weather" ? 8 : 0,
       sleepDuration: move.category === "rest" ? 1.8 : 0,
       healFraction: move.category === "rest"
-        ? 0.5
-        : 0
+        ? pokemonKey === "mewtwo" ? 0.2 : 0.18
+        : 0,
+      bypassHealingRateLimit: pokemonKey === "mewtwo" && move.category === "rest"
     };
   }
 

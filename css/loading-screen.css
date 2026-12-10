@@ -124,7 +124,7 @@
   border-radius: 999px;
   background: rgba(5, 17, 29, .42);
   color: #e4f2ff;
-  font: 700 9px var(--pixel, "Courier New", monospace);
+  font: 700 8.1px var(--pixel, "Courier New", monospace);
   letter-spacing: .12em;
   backdrop-filter: blur(12px);
 }
@@ -161,7 +161,7 @@
   gap: 12px;
   margin: 0 0 22px;
   color: #a7eaf0;
-  font: 700 10px var(--pixel, "Courier New", monospace);
+  font: 700 9px var(--pixel, "Courier New", monospace);
   letter-spacing: .16em;
 }
 
@@ -174,7 +174,7 @@
   max-width: 640px;
   margin: 0;
   color: #fff;
-  font: 700 clamp(25px, 4vw, 54px)/1.22 var(--pixel, "Courier New", monospace);
+  font: 700 clamp(22.5px, 3.6vw, 48.6px)/1.22 var(--pixel, "Courier New", monospace);
   letter-spacing: -.035em;
   text-wrap: balance;
   text-shadow: 0 4px 24px rgba(0, 0, 0, .5);
@@ -184,7 +184,7 @@
   max-width: 445px;
   margin: 20px 0 0;
   color: rgba(230, 241, 252, .83);
-  font: 400 clamp(13px, 1.15vw, 16px)/1.7 var(--sans, "Segoe UI", sans-serif);
+  font: 400 clamp(11.7px, 1.035vw, 14.4px)/1.7 var(--sans, "Segoe UI", sans-serif);
 }
 
 #arena-app #loading-overlay .loading-screen-emblem {
@@ -243,13 +243,13 @@
   gap: 16px;
   margin: 0 0 13px;
   color: rgba(219, 236, 248, .78);
-  font: 700 9px var(--pixel, "Courier New", monospace);
+  font: 700 8.1px var(--pixel, "Courier New", monospace);
   letter-spacing: .12em;
 }
 
 #arena-app #loading-overlay .loading-progress-meta b {
   color: #fff;
-  font-size: 12px;
+  font-size: 10.8px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -290,13 +290,13 @@
 
 #arena-app #loading-overlay .loading-screen-footer-icon {
   color: #8be4dd;
-  font-size: 18px;
+  font-size: 16.2px;
   text-shadow: 0 0 14px rgba(113, 226, 223, .65);
 }
 
 #arena-app #loading-overlay .loading-screen-footer-note p {
   margin: 0;
-  font: 700 8px/1.7 var(--pixel, "Courier New", monospace);
+  font: 700 7.2px/1.7 var(--pixel, "Courier New", monospace);
   letter-spacing: .06em;
 }
 
@@ -336,7 +336,7 @@
 
   #arena-app #loading-overlay .loading-screen-status {
     padding: 9px 11px;
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app #loading-overlay .loading-screen-main {
@@ -350,7 +350,7 @@
 
   #arena-app #loading-overlay .loading-screen-copy h1 {
     max-width: 500px;
-    font-size: clamp(25px, 7.5vw, 42px);
+    font-size: clamp(22.5px, 6.75vw, 37.8px);
   }
 
   #arena-app #loading-overlay .loading-screen-emblem {
@@ -381,17 +381,17 @@
   #arena-app #loading-overlay .loading-screen-status {
     gap: 7px;
     padding: 8px;
-    font-size: 6px;
+    font-size: 5.4px;
     letter-spacing: .08em;
   }
 
   #arena-app #loading-overlay .loading-screen-description {
     max-width: 320px;
-    font-size: 12px;
+    font-size: 10.8px;
   }
 
   #arena-app #loading-overlay .loading-screen-footer-note p {
-    font-size: 7px;
+    font-size: 6.3px;
   }
 }
 

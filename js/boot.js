@@ -68,7 +68,7 @@ window.PS_PAGES = !!document.querySelector('meta[name="ps-pages"]');
     var top = 14;
     var bottom = height - 26;
     var maxValue = Math.max(50, Math.ceil(Math.max.apply(null, values) / 50) * 50);
-    context.font = '12px system-ui, sans-serif';
+    context.font = '11px "Pixelify Sans", monospace';
     context.textBaseline = 'middle';
     for (var grid = 0; grid <= 4; grid++) {
       var y = top + (bottom - top) * grid / 4;

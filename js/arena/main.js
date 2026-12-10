@@ -1,22 +1,77 @@
-import { getAnimation, getPokemonPreview, getSprite, loadAssets, loadPokemonAssets, loadPokemonPreview } from "./assets.js?v=dynamic-sprites-1";
-import { ARENAS, BASIC_ATTACK_COOLDOWN, DIFFICULTIES, getAbilityCooldown, getPokemonSizeScale, MODES, POKEMON, POKEMON_KEYS } from "./data.js?v=pages-release-1";
-import { ArenaCombat, DASH_RECHARGE_TIME } from "./combat.js?v=dynamic-sprites-1";
-import { ArenaRenderer } from "./renderer.js?v=dynamic-sprites-1";
-import { playSound, setSoundVolume } from "./audio.js?v=chest-gacha-8";
-import { setWorldAudioVolume, setWorldMenuActive } from "./world-audio.js?v=global-ui-1";
-import { ProgressionService, getPokemonEffectiveStats, getRankForElo, getRankedOpponentElo, RANKS } from "../progression/service.js?v=creator-code-3";
-import { getPokemonRarity, RARITIES } from "../progression/catalog.js?v=chest-room-1";
-import { ProgressionUI } from "../progression/ui.js?v=progression-onboarding-once-2";
-import { createCombatPokemon } from "../progression/moves.js?v=pages-release-2";
+import { getAnimation, getPokemonPreview, getSprite, getTowerFloorMapPath, loadAssets, loadPokemonAssets, loadPokemonPreview, loadTowerFloorMap } from "./assets.js?v=hoopa-cinematic-9";
+import { ARENAS, BASIC_ATTACK_COOLDOWN, DIFFICULTIES, getAbilityCooldown, getPokemonSizeScale, MODES, POKEMON, POKEMON_KEYS } from "./data.js?v=hoopa-cinematic-6";
+import { ArenaCombat, DASH_RECHARGE_TIME, ISLAND_BOSS_SUMMON_INTERVAL } from "./combat.js?v=ceruledge-best-of-three-1";
+import { ArenaRenderer } from "./renderer.js?v=hoopa-cinematic-21";
+import { playSound, setSoundVolume } from "./audio.js?v=chest-gacha-9";
+import { setWorldAudioVolume, setWorldMenuActive } from "./world-audio.js?v=global-ui-2";
+import { ProgressionService, getPokemonEffectiveStats, getRankForElo, getRankedOpponentElo, RANKS } from "../progression/service.js?v=hoopa-cinematic-10";
+import { getPokemonRarity, RARITIES } from "../progression/catalog.js?v=hoopa-cinematic-3";
+import { ProgressionUI } from "../progression/ui.js?v=hoopa-cinematic-14";
+import {
+  createCombatPokemon,
+  getDefaultMoveIdsAtLevel,
+  getMoveIdsUnlockedAtLevel
+} from "../progression/moves.js?v=hoopa-cinematic-7";
 import { OnlineRoom } from "./online.js?v=accounts-2";
-import { createOnlineTeam, hydrateOnlineTeam, serializeOnlineTeam } from "./online-team.js?v=online-builds-1";
+import { createOnlineTeam, hydrateOnlineTeam, serializeOnlineTeam } from "./online-team.js?v=hoopa-cinematic-3";
 import { AccountClient } from "./account-client.js?v=accounts-2";
 import { preloadSpriteAssets as preloadTrainerSpriteAssets } from "../../assets/trainer-editor/js/data/sprites.js?v=trainer-assets-4";
+import {
+  buildTowerOpponentTeam,
+  createTowerProgress,
+  getTowerFloorReward,
+  getTowerGuardian,
+  isTowerBossFloor,
+  TOWER_FLOOR_COUNT,
+  TOWER_INVASION_COUNT,
+  TOWER_REST_FLOORS
+} from "./tower.js?v=ceruledge-best-of-three-1";
 
 const $ = selector => document.querySelector(selector);
+const hoopaBossTestMode = ["localhost", "127.0.0.1"].includes(window.location.hostname) &&
+  ["1", "final"].includes(new URLSearchParams(window.location.search).get("hoopaBossTest"));
+const hoopaBossFinalTestMode = hoopaBossTestMode &&
+  new URLSearchParams(window.location.search).get("hoopaBossTest") === "final";
+const towerTestScenario = new URLSearchParams(window.location.search).get("towerTest");
+const towerTestMode = ["localhost", "127.0.0.1"].includes(window.location.hostname) &&
+  ["1", "ceruledge"].includes(towerTestScenario);
+const towerCeruledgeTestMode = towerTestMode && towerTestScenario === "ceruledge";
+const TOWER_MYSTERY_POSITIONS = Object.freeze([
+  { x: 0.29, y: 0.45 },
+  { x: 0.71, y: 0.45 },
+  { x: 0.5, y: 0.55 },
+  { x: 0.3, y: 0.7 },
+  { x: 0.7, y: 0.7 },
+  { x: 0.5, y: 0.77 }
+]);
+const TOWER_MYSTERY_REWARDS = Object.freeze([50, 100, 250]);
 const setupScreen = $("#setup-screen");
 const combatScreen = $("#combat-screen");
 const onlineScreen = $("#online-screen");
+const towerScreen = $("#tower-screen");
+const towerDialoguePanel = $("#tower-dialogue-panel");
+const towerTeamPanel = $("#tower-team-panel");
+const towerResultPanel = $("#tower-result-panel");
+const towerTeamSlots = $("#tower-team-slots");
+const towerTeamRoster = $("#tower-team-roster");
+const towerTeamMessage = $("#tower-team-message");
+const towerTeamStart = $("#tower-team-start");
+const towerFloorTrack = $("#tower-floor-track");
+const towerFloorExploration = $("#tower-floor-exploration");
+const towerFloorStage = $("#tower-floor-stage");
+const towerFloorArt = $("#tower-floor-art");
+const towerFloorEnemies = $("#tower-floor-enemies");
+const towerFloorMystery = $("#tower-floor-mystery");
+const towerFloorBarrier = $("#tower-floor-barrier");
+const towerFloorTrainer = $("#tower-floor-trainer");
+const towerFloorStatus = $("#tower-floor-status");
+const towerFloorTeamButton = $("#tower-floor-team");
+const towerCombatHud = $("#tower-combat-hud");
+const towerBossMeter = $("#tower-boss-meter");
+const towerOpponentEntrance = $("#tower-opponent-entrance");
+const towerOpponentEntranceSprite = $("#tower-opponent-entrance-sprite");
+const TOWER_DIALOGUE_WPM = 450;
+const TOWER_DIALOGUE_CHARACTER_DELAY_MS = 60_000 / (TOWER_DIALOGUE_WPM * 5);
 const canvas = $("#arena-canvas");
 const roster = $("#pokemon-roster");
 const detail = $("#pokemon-detail");
@@ -75,6 +130,7 @@ const overlay = $("#combat-overlay");
 const abilityBar = $("#ability-bar");
 const dashCharges = $("#dash-charges");
 const roundAnnouncement = $("#round-announcement");
+const islandBossAnnouncement = $("#island-boss-announcement");
 const roundTitle = $("#round-title");
 const roundValue = $("#round-value");
 const roundScoreline = $("#round-scoreline");
@@ -99,6 +155,31 @@ let renderer;
 let progression;
 let progressionUi;
 let activeMatchMode = null;
+let activeTowerEncounter = null;
+let pendingTowerVictory = null;
+let towerFloorNumber = null;
+let towerFloorOpponentTeam = [];
+let towerFloorPosition = { x: 0.5, y: 0.9 };
+let towerFloorMysteryPosition = { x: 0.5, y: 0.55 };
+let towerFloorMysteryCollecting = false;
+let towerFloorMoveTarget = null;
+let towerFloorHeldKeys = new Set();
+let towerFloorFacing = 0;
+let towerFloorFrame = 0;
+let towerFloorLastFrame = 0;
+let towerFloorBattleStarting = false;
+let towerFloorBarrierOpening = false;
+let towerOpponentEntranceMatchId = null;
+let towerOpponentEntranceTimer = 0;
+let towerDraftTeam = [];
+let towerTeamSelectionMode = false;
+let towerInvasionNotice = "";
+let towerDialogueLines = [];
+let towerDialogueIndex = 0;
+let towerDialogueOnComplete = null;
+let towerDialogueTypingTimer = 0;
+let towerDialogueTypingActive = false;
+let towerDialogueTypingText = "";
 let pendingMatchMode = null;
 let activeRankedMatch = null;
 let activeMatchId = null;
@@ -114,11 +195,13 @@ let practiceHeldKeys = new Set();
 let practiceMovementFrame = 0;
 let practiceLastFrame = 0;
 let failedResultSave = null;
+let failedHoopaReward = null;
 let resultSaveErrorMessage = "";
 let selectedAbilityIndex = null;
 let animationFrame = 0;
 let lastFrame = 0;
 let noticeTimer = 0;
+let islandBossAnnouncementTimer = 0;
 let previewFrame = 0;
 let specialFrame = 0;
 let specialTimer = 0;
@@ -133,6 +216,16 @@ let onlineTeam = [];
 let onlineArena = "ruins";
 let onlineTeamLocked = false;
 let onlineSnapshotTimer = 0;
+let hoopaIslandTeam = [];
+let activeHoopaRun = null;
+let hoopaIslandReturnDialoguePending = null;
+let boatGuardOpensIsland = false;
+let boatGuardStartsChallenge = false;
+let boatGuardLastActionLabel = "";
+let boatGuardPokemonChoice = null;
+let portGuardLossDialoguePending = false;
+let portGuardVictoryDialoguePending = false;
+let hoopaWaveAdvanceTimer = 0;
 let touchPointerId = null;
 let touchJoystickVector = { x: 0, y: 0 };
 let touchAimVector = { x: 1, y: 0 };
@@ -140,7 +233,7 @@ const touchMovementKeys = new Set();
 let lastOnlinePointerSent = 0;
 
 function isTeamMode(mode = selection.mode) {
-  return mode === "duel" || mode === "ranked" || mode === "online";
+  return mode === "duel" || mode === "ranked" || mode === "online" || mode === "island";
 }
 
 function reportStartupProgress() {
@@ -623,6 +716,991 @@ function initializeOnlineTeam() {
   onlineTeam = selection.team.filter(key => unlocked[key]).slice(0, 3);
 }
 
+function getTowerProgress() {
+  const profile = progression.profile;
+  return createTowerProgress(
+    profile.tower,
+    profile.hoopaIsland.bossDefeats >= 3 || profile.tower.hoopaDefeated
+  );
+}
+
+async function saveTowerProgress(update, reward = null) {
+  const next = getTowerProgress();
+  update(next);
+  await progression.commit(() => {
+    progression.profile.tower = next;
+    if (reward) {
+      progression.transact(
+        `tower:${progression.profile.id}:${reward.key}`,
+        reward.amount,
+        reward.reason,
+        "tower-reward"
+      );
+    }
+  });
+  progressionUi?.render();
+  renderTowerHeader();
+  return next;
+}
+
+function renderTowerHeader() {
+  const tower = getTowerProgress();
+  const cleared = tower.gengarDefeated ? tower.highestFloor : 0;
+  $("#tower-record").textContent = `20 PLANTAS · ${cleared} SUPERADAS${tower.completed ? " · COMPLETADA" : ""}`;
+  towerFloorTrack.replaceChildren(...Array.from({ length: TOWER_FLOOR_COUNT }, (_, index) => {
+    const floor = index + 1;
+    const marker = document.createElement("i");
+    marker.setAttribute("aria-label", `Planta ${floor}${isTowerBossFloor(floor) ? ", jefe" : ""}${floor <= cleared ? ", superada" : ""}`);
+    marker.classList.toggle("is-cleared", floor <= cleared);
+    marker.classList.toggle("is-boss", isTowerBossFloor(floor));
+    return marker;
+  }));
+}
+
+function showTowerPanel(panel) {
+  towerDialoguePanel.hidden = panel !== towerDialoguePanel;
+  towerTeamPanel.hidden = panel !== towerTeamPanel;
+  towerResultPanel.hidden = panel !== towerResultPanel;
+}
+
+function showTowerDialogue(lines, onComplete) {
+  stopTowerDialogueTyping();
+  towerDialogueLines = lines;
+  towerDialogueIndex = 0;
+  towerDialogueOnComplete = onComplete;
+  showTowerPanel(towerDialoguePanel);
+  renderTowerDialogueLine();
+}
+
+function renderTowerDialogueLine() {
+  const line = towerDialogueLines[towerDialogueIndex];
+  if (!line) return;
+  $("#tower-dialogue-speaker").textContent = line.speaker;
+  $("#tower-dialogue-title").textContent = line.title || line.speaker;
+  startTowerDialogueTyping(line.text);
+  $("#tower-dialogue-next").textContent = towerDialogueIndex === towerDialogueLines.length - 1
+    ? "ENTENDIDO →"
+    : "CONTINUAR →";
+  const portrait = $("#tower-dialogue-pokemon");
+  const guidePortrait = $("#tower-dialogue-guide");
+  const gateGuardPortrait = $("#tower-dialogue-gate-guard");
+  const characterPortrait = $("#tower-dialogue-character");
+  const isGuide = line.speaker === "LEMI, TU GUÍA";
+  const isGateGuard = line.speaker === "GUARDIA DE LA TORRE";
+  const hasCharacter = Boolean(line.character);
+  portrait.hidden = !line.pokemon || isGuide || hasCharacter;
+  guidePortrait.hidden = !isGuide;
+  gateGuardPortrait.hidden = !isGateGuard;
+  characterPortrait.hidden = !hasCharacter;
+  towerDialoguePanel.classList.toggle("has-portrait", Boolean(line.pokemon || line.character || isGuide || isGateGuard));
+  if (isGateGuard) {
+    gateGuardPortrait.src = `assets/ui/tower-gate-guard/${line.guardPose || "question"}.png?v=gate-guard-1`;
+  }
+  if (line.pokemon) {
+    portrait.dataset.pokemon = line.pokemon;
+    drawDexSprite(portrait, line.pokemon);
+  }
+  if (line.character) {
+    characterPortrait.src = `assets/ui/${line.character}-character.png?v=ceruledge-character-1`;
+  }
+}
+
+function stopTowerDialogueTyping() {
+  clearTimeout(towerDialogueTypingTimer);
+  towerDialogueTypingTimer = 0;
+  towerDialogueTypingActive = false;
+}
+
+function finishTowerDialogueTyping() {
+  clearTimeout(towerDialogueTypingTimer);
+  towerDialogueTypingTimer = 0;
+  towerDialogueTypingActive = false;
+  $("#tower-dialogue-text").textContent = towerDialogueTypingText;
+}
+
+function startTowerDialogueTyping(text) {
+  stopTowerDialogueTyping();
+  const textElement = $("#tower-dialogue-text");
+  towerDialogueTypingText = text;
+  textElement.textContent = "";
+  towerDialogueTypingActive = true;
+  let characterIndex = 0;
+  const typeNextCharacter = () => {
+    if (!towerDialogueTypingActive) return;
+    characterIndex += 1;
+    textElement.textContent = towerDialogueTypingText.slice(0, characterIndex);
+    if (characterIndex < towerDialogueTypingText.length) {
+      towerDialogueTypingTimer = window.setTimeout(typeNextCharacter, TOWER_DIALOGUE_CHARACTER_DELAY_MS);
+      return;
+    }
+    towerDialogueTypingActive = false;
+  };
+  towerDialogueTypingTimer = window.setTimeout(typeNextCharacter, TOWER_DIALOGUE_CHARACTER_DELAY_MS);
+}
+
+function hideTowerOpponentEntrance() {
+  clearTimeout(towerOpponentEntranceTimer);
+  towerOpponentEntranceTimer = 0;
+  towerOpponentEntrance.hidden = true;
+  towerOpponentEntrance.classList.remove("is-visible");
+}
+
+function showTowerOpponentEntrance(state) {
+  const opponent = state.towerOpponent;
+  if (!activeTowerEncounter || !opponent) {
+    hideTowerOpponentEntrance();
+    return;
+  }
+  const entranceId = `${activeMatchId}:${opponent.index}:${opponent.species}`;
+  if (towerOpponentEntranceMatchId === entranceId) return;
+  clearTimeout(towerOpponentEntranceTimer);
+  towerOpponentEntranceMatchId = entranceId;
+  towerOpponentEntrance.classList.remove("is-visible");
+  towerOpponentEntrance.hidden = false;
+  const isInvasion = activeTowerEncounter.invasion;
+  $("#tower-opponent-entrance-kicker").textContent = isInvasion
+    ? `ESPECTRO ${opponent.index + 1} DE ${opponent.count}`
+    : `PLANTA ${activeTowerEncounter.floor} · ${opponent.boss ? "GUARDIÁN" : `ESPECTRO ${opponent.index + 1} DE ${opponent.count}`}`;
+  $("#tower-opponent-entrance-name").textContent = opponent.name;
+  if (towerOpponentEntranceSprite.dataset.pokemon !== opponent.species) {
+    towerOpponentEntranceSprite.dataset.pokemon = opponent.species;
+    loadPokemonPreview(opponent.species).then(() => {
+      if (towerOpponentEntranceSprite.dataset.pokemon === opponent.species) {
+        drawDexSprite(towerOpponentEntranceSprite, opponent.species);
+      }
+    }).catch(error => {
+      console.error(`No se pudo cargar el retrato de ${opponent.name}.`, error);
+    });
+  }
+  combat.setPaused(true);
+  requestAnimationFrame(() => towerOpponentEntrance.classList.add("is-visible"));
+  const matchId = activeMatchId;
+  towerOpponentEntranceTimer = window.setTimeout(() => {
+    if (activeMatchId !== matchId || !activeTowerEncounter) return;
+    hideTowerOpponentEntrance();
+    combat.setPaused(false);
+  }, 1250);
+}
+
+function renderTowerResult(title, copy, reward, action, label, kicker = "REGISTRO DE EXPEDICIÓN") {
+  showTowerPanel(towerResultPanel);
+  $("#tower-result-kicker").textContent = kicker;
+  $("#tower-result-title").textContent = title;
+  $("#tower-result-copy").textContent = copy;
+  $("#tower-result-reward").textContent = reward || "";
+  $("#tower-result-reward").hidden = !reward;
+  const button = $("#tower-result-next");
+  button.dataset.towerAction = action;
+  button.innerHTML = `${escapeText(label)} <span>→</span>`;
+  renderTowerHeader();
+}
+
+function renderTowerTeamPanel() {
+  const profile = progression.profile;
+  const progress = getTowerProgress();
+  const locked = progress.team.length === 3 && !towerTeamSelectionMode;
+  showTowerPanel(towerTeamPanel);
+  towerDraftTeam = locked
+    ? [...progress.team]
+    : [...new Set(towerDraftTeam.filter(key => profile.collection.unlocked[key]))].slice(0, 3);
+  towerTeamSlots.replaceChildren(...Array.from({ length: 3 }, (_, index) => {
+    const key = towerDraftTeam[index];
+    if (!key) {
+      const empty = document.createElement("div");
+      empty.className = "tower-team-slot is-empty";
+      empty.textContent = `ESPACIO ${index + 1}`;
+      return empty;
+    }
+    const record = profile.collection.unlocked[key];
+    const slot = document.createElement("div");
+    slot.className = "tower-team-slot";
+    const sprite = document.createElement("canvas");
+    sprite.width = 64;
+    sprite.height = 64;
+    sprite.dataset.pokemon = key;
+    const copy = document.createElement("span");
+    const name = document.createElement("b");
+    name.textContent = POKEMON[key].name;
+    const level = document.createElement("small");
+    level.textContent = `NIVEL ${record.level}`;
+    copy.append(name, level);
+    slot.append(sprite, copy);
+    if (!locked) {
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.dataset.towerRemove = key;
+      remove.setAttribute("aria-label", `Quitar a ${POKEMON[key].name}`);
+      remove.textContent = "×";
+      slot.append(remove);
+    }
+    return slot;
+  }));
+  const owned = Object.keys(profile.collection.unlocked)
+    .filter(key => POKEMON[key])
+    .sort((a, b) => POKEMON[a].id - POKEMON[b].id);
+  towerTeamRoster.replaceChildren(...owned.map(key => {
+    const record = profile.collection.unlocked[key];
+    const selected = towerDraftTeam.includes(key);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `tower-roster-card${selected ? " is-selected" : ""}`;
+    button.dataset.towerPokemon = key;
+    button.disabled = locked || (!selected && towerDraftTeam.length === 3);
+    const sprite = document.createElement("canvas");
+    sprite.width = 64;
+    sprite.height = 64;
+    sprite.dataset.pokemon = key;
+    const copy = document.createElement("span");
+    const name = document.createElement("b");
+    name.textContent = POKEMON[key].name;
+    const level = document.createElement("small");
+    level.textContent = `NIVEL ${record.level}${selected ? " · EN EL EQUIPO" : ""}`;
+    copy.append(name, level);
+    button.append(sprite, copy);
+    return button;
+  }));
+  towerTeamRoster.querySelectorAll("canvas[data-pokemon]").forEach(sprite => drawDexSprite(sprite, sprite.dataset.pokemon));
+  towerTeamSlots.querySelectorAll("canvas[data-pokemon]").forEach(sprite => drawDexSprite(sprite, sprite.dataset.pokemon));
+  towerTeamMessage.textContent = locked
+    ? "Equipo fijado para esta planta. Puedes cambiarlo cuando la superes."
+    : towerTeamSelectionMode
+      ? towerDraftTeam.length === 3
+        ? "Equipo listo para la siguiente planta."
+        : `Elige ${3 - towerDraftTeam.length} Pokémon para la siguiente planta.`
+    : towerDraftTeam.length === 3
+      ? "Equipo listo · una vez dentro, no podrás cambiarlo."
+      : `Elige ${3 - towerDraftTeam.length} Pokémon desbloqueados más.`;
+  if (!progress.gengarDefeated) {
+    $("#tower-team-title").textContent = "Defiende el salón de cofres";
+    $("#tower-team-panel .tower-panel-heading p").textContent =
+      `Elige tres Pokémon para enfrentarte a los ${TOWER_INVASION_COUNT} espectros que han salido de la compuerta.`;
+    towerTeamStart.textContent = "FIJAR EQUIPO Y DEFENDER EL SALÓN →";
+  } else {
+    $("#tower-team-title").textContent = "Elige a tu equipo";
+    $("#tower-team-panel .tower-panel-heading p").textContent = towerTeamSelectionMode
+      ? "La planta está despejada. Cambia tu equipo para preparar el siguiente combate."
+      : "Selecciona tres Pokémon desbloqueados para comenzar la expedición.";
+    towerTeamStart.textContent = towerTeamSelectionMode
+      ? "GUARDAR EQUIPO Y VOLVER A LAS ESCALERAS →"
+      : "FIJAR EQUIPO Y CONTINUAR →";
+  }
+  towerTeamStart.disabled = towerDraftTeam.length !== 3;
+}
+
+function renderTowerLanding(notice = "") {
+  const progress = getTowerProgress();
+  towerScreen.hidden = false;
+  renderTowerHeader();
+  $("#tower-objective").textContent = progress.nextObjective;
+  if (progress.completed) {
+    renderTowerResult(
+      "Ceruledge se ha retirado",
+      notice || "La compuerta queda en calma. Una nueva señal apunta más allá de la torre.",
+      "NUEVO OBJETIVO · Sigue la señal del Rey del Vacío",
+      "replay",
+      "REJUGAR DESDE LA PLANTA 1",
+      "VICTORIA HISTÓRICA"
+    );
+    return;
+  }
+  if (progress.team.length !== 3) {
+    towerDraftTeam = [];
+    renderTowerTeamPanel();
+    return;
+  }
+  if (!progress.gengarDefeated) {
+    renderTowerResult(
+      "La sala de cofres está invadida",
+      notice || `Derrota a los ${TOWER_INVASION_COUNT} Pokémon espectrales que han invadido el salón de cofres.`,
+      "EQUIPO FIJADO · 3 POKÉMON",
+      "start-invasion",
+      "DEFENDER EL SALÓN"
+    );
+    return;
+  }
+  const floor = progress.currentFloor;
+  const guardian = getTowerGuardian(floor);
+  const rest = TOWER_REST_FLOORS.includes(floor - 1);
+  renderTowerResult(
+    guardian ? `Planta ${floor} · guardián` : `Planta ${floor} de ${TOWER_FLOOR_COUNT}`,
+    notice || (guardian
+      ? `${guardian.name} bloquea el siguiente tramo. Prepárate para el combate de jefe.`
+      : rest
+      ? "Has alcanzado el santuario entre tramos. La siguiente planta ya está lista."
+        : "Pokémon espectrales aleatorios custodian este piso. Las plantas aumentan en dificultad."),
+    guardian ? "COMBATE DE JEFE · RECOMPENSA ESPECIAL" : `RECOMPENSA · ${getTowerFloorReward(floor)} MONEDAS`,
+    "start-floor",
+    guardian ? "DESAFIAR AL GUARDIÁN" : `SUBIR A LA PLANTA ${floor}`
+  );
+}
+
+async function openTowerPortal() {
+  await progressionStartup;
+  let progress = getTowerProgress();
+  if (!progress.hoopaDefeated) {
+    progressionUi?.showAlert("La compuerta permanece sellada. Derrota a Hoopa Desatado en la Isla de Hoopa para abrirla.", true);
+    return;
+  }
+  if (!progress.gengarDefeated) {
+    if (progress.unlocked) {
+      await saveTowerProgress(next => {
+        next.unlocked = false;
+        next.investigated = false;
+      });
+      progress = getTowerProgress();
+    }
+    progressionUi?.helper.setContext(null);
+    towerScreen.classList.add("chest-room-event");
+    towerScreen.hidden = false;
+    renderTowerHeader();
+    if (progress.team.length === 3) {
+      towerDraftTeam = [...progress.team];
+      renderTowerLanding(towerInvasionNotice);
+    } else {
+      towerDraftTeam = [];
+      renderTowerTeamPanel();
+    }
+    towerInvasionNotice = "";
+    return;
+  }
+  if (!progress.unlocked) {
+    progressionUi?.showAlert("La guardia ha abierto la compuerta. Acércate a la puerta oscura del fondo para entrar.", true);
+    return;
+  }
+  progressionUi?.close();
+  setupScreen.classList.add("hidden");
+  towerScreen.classList.remove("chest-room-event");
+  if (progress.completed || progress.team.length !== 3) {
+    towerScreen.classList.remove("is-floor-exploring");
+    towerFloorExploration.hidden = true;
+    towerScreen.hidden = false;
+    renderTowerLanding();
+    return;
+  }
+  await startTowerFloorExploration(progress.currentFloor);
+}
+
+async function enterTowerThroughChestGate() {
+  let progress = getTowerProgress();
+  if (!progress.hoopaDefeated || !progress.gengarDefeated || progress.completed) {
+    throw new Error("La compuerta de la Torre no está lista para cruzarse.");
+  }
+  const firstEntry = !progress.unlocked;
+  if (!progress.unlocked) {
+    progress = await saveTowerProgress(next => {
+      next.unlocked = true;
+      next.investigated = true;
+    });
+  }
+  progressionUi?.close();
+  setupScreen.classList.add("hidden");
+  towerScreen.classList.remove("chest-room-event", "is-floor-exploring");
+  towerFloorExploration.hidden = true;
+  towerScreen.hidden = false;
+  if (!firstEntry) {
+    await startTowerFloorExploration(progress.currentFloor, `Has vuelto a la planta ${progress.currentFloor}.`);
+    return;
+  }
+  towerFloorPosition = { x: 0.5, y: 0.9 };
+  renderTowerHeader();
+  showTowerDialogue([
+    {
+      speaker: "GUARDIA DE LA TORRE",
+      title: "Has cruzado la compuerta",
+      guardPose: "question",
+      text: "¡Alto! Esa puerta llevaba sellada mucho tiempo. La energía espectral procede de una torre que se alza más allá de estas escaleras."
+    },
+    {
+      speaker: "GUARDIA DE LA TORRE",
+      title: "La Torre ha reaccionado",
+      guardPose: "surprised",
+      text: "¡Espera! Ha aparecido un brillo misterioso en esta planta. La Torre esconde relicarios que pueden darte una recompensa."
+    },
+    {
+      speaker: "GUARDIA DE LA TORRE",
+      title: "Busca el signo de interrogación",
+      guardPose: "talking",
+      text: "Acércate cuando veas un ? brillante: encontrarás entre 50 y 250 monedas. Hay uno escondido en cada planta."
+    },
+    {
+      speaker: "GUARDIA DE LA TORRE",
+      title: "La Torre de los Condenados",
+      guardPose: "thinking",
+      text: "Ve con cuidado. Cada planta está protegida por Pokémon espectrales y la salida no se abrirá hasta derrotarlos. Ceruledge espera en la planta veinte."
+    }
+  ], () => {
+    startTowerFloorExploration(progress.currentFloor, "Dos Pokémon espectrales protegen las escaleras superiores.")
+      .catch(showTowerFloorLoadError);
+  });
+}
+
+async function saveTowerTeamAndBegin() {
+  const owned = progression.profile.collection.unlocked;
+  const team = [...new Set(towerDraftTeam)];
+  const replacingTeam = towerTeamSelectionMode;
+  if (team.length !== 3 || team.some(key => !owned[key])) {
+    towerTeamMessage.textContent = "Selecciona exactamente tres Pokémon desbloqueados y distintos.";
+    return;
+  }
+  await saveTowerProgress(progress => {
+    if (replacingTeam) {
+      if (!progress.floorCleared || progress.currentFloor >= TOWER_FLOOR_COUNT) {
+        throw new Error("Solo puedes cambiar el equipo entre plantas despejadas.");
+      }
+    } else if (progress.team.length === 3) {
+      throw new Error("El equipo de la expedición ya está fijado.");
+    }
+    progress.team = team;
+  });
+  if (replacingTeam) {
+    towerTeamSelectionMode = false;
+    towerDraftTeam = [...team];
+    await startTowerFloorExploration(
+      getTowerProgress().currentFloor,
+      "Equipo actualizado. Sube las escaleras cuando estés listo."
+    );
+    return;
+  }
+  await startTowerExpeditionMatch();
+}
+
+async function startTowerExpeditionMatch() {
+  const progress = getTowerProgress();
+  if (progress.team.length !== 3 ||
+      progress.team.some(key => !progression.profile.collection.unlocked[key])) {
+    throw new Error("La expedición requiere tres Pokémon desbloqueados guardados.");
+  }
+  const invasion = !progress.gengarDefeated;
+  const floor = invasion ? 0 : progress.currentFloor;
+  if (!invasion && (!towerFloorOpponentTeam.length || towerFloorNumber !== floor)) {
+    towerFloorNumber = floor;
+    towerFloorOpponentTeam = buildTowerOpponentTeam({
+      floor,
+      count: getTowerGuardian(floor) ? 1 : 2,
+      excludedSpecies: progress.previousFloorPokemon
+    });
+  }
+  if (!invasion) await loadTowerFloorMap(floor);
+  const opponentTeam = invasion
+    ? buildTowerOpponentTeam({ floor, invasion: true, count: TOWER_INVASION_COUNT })
+    : towerFloorOpponentTeam;
+  const encounter = { invasion, floor, opponentTeam, chestRoomEncounter: invasion };
+  const begin = async () => {
+    towerFloorExploration.hidden = true;
+    towerScreen.classList.remove("is-floor-exploring");
+    activeTowerEncounter = encounter;
+    towerOpponentEntranceMatchId = null;
+    try {
+      await beginMatch("duel", encounter);
+    } catch (error) {
+      activeTowerEncounter = null;
+      towerFloorBattleStarting = false;
+      console.error("No se pudo iniciar el combate de la torre.", error);
+      if (encounter.invasion) {
+        towerScreen.classList.add("chest-room-event");
+        towerScreen.hidden = false;
+        renderTowerLanding(`No se pudo iniciar el combate: ${error.message}`);
+      } else {
+        await startTowerFloorExploration(floor, `No se pudo iniciar el combate: ${error.message}`);
+      }
+    }
+  };
+  const boss = opponentTeam.find(member => member.boss);
+  if (boss && !invasion) {
+    if (towerCeruledgeTestMode && floor === TOWER_FLOOR_COUNT) {
+      await begin();
+      return;
+    }
+    const guardian = getTowerGuardian(floor);
+    const lines = floor === 20
+      ? [
+          { speaker: "CERULEDGE", title: "La última planta", text: "Así que tú eres quien consiguió derrotar a Hoopa... Interesante.", character: "ceruledge" },
+          { speaker: "CERULEDGE", title: "La energía espectral", text: "Los Pokémon espectrales que aparecieron estaban bajo mi control. Has superado a mis guardianes, pero no confundas eso con tener posibilidades contra mí.", character: "ceruledge" }
+        ]
+      : [{
+          speaker: "GUARDIÁN DE LA TORRE",
+          title: guardian.name,
+        text: `La energía del piso se concentra en ${guardian.name}. Derrótalo para desbloquear las escaleras.`
+        }];
+    towerFloorExploration.hidden = true;
+    towerScreen.classList.remove("is-floor-exploring");
+    showTowerDialogue(lines, begin);
+    return;
+  }
+  await begin();
+}
+
+async function renderTowerFloorEnemies(floor, enemies) {
+  towerFloorEnemies.replaceChildren();
+  const positions = enemies.length === 1 ? [50] : [39, 61];
+  const cards = enemies.map((member, index) => {
+    const card = document.createElement("div");
+    card.className = `tower-floor-enemy${member.boss ? " is-boss" : ""}`;
+    card.style.left = `${positions[index]}%`;
+    card.style.top = member.boss ? "28%" : "29%";
+    const sprite = document.createElement("canvas");
+    sprite.width = 96;
+    sprite.height = 96;
+    sprite.dataset.pokemon = member.species;
+    const label = document.createElement("span");
+    label.textContent = member.boss
+      ? floor === TOWER_FLOOR_COUNT ? "CERULEDGE" : "GUARDIÁN"
+      : `ESPECTRO ${index + 1}/${enemies.length}`;
+    card.append(sprite, label);
+    return card;
+  });
+  towerFloorEnemies.replaceChildren(...cards);
+  await Promise.all(enemies.map(member => loadPokemonPreview(member.species)));
+  towerFloorEnemies.querySelectorAll("canvas[data-pokemon]")
+    .forEach(sprite => drawDexSprite(sprite, sprite.dataset.pokemon));
+}
+
+function isTowerFloorPositionWalkable(x, y, cleared) {
+  const radiusX = 0.027;
+  const radiusY = 0.035;
+  if (x < 0.065 + radiusX || x > 0.935 - radiusX || y < 0.035 + radiusY || y > 0.965 - radiusY) {
+    return false;
+  }
+  const obstacles = [
+    { left: 0.115, right: 0.215, top: 0.12, bottom: 0.28 },
+    { left: 0.785, right: 0.885, top: 0.12, bottom: 0.28 },
+    { left: 0.115, right: 0.225, top: 0.66, bottom: 0.84 },
+    { left: 0.775, right: 0.885, top: 0.66, bottom: 0.84 },
+    { left: 0.37, right: 0.445, top: 0.105, bottom: 0.22 },
+    { left: 0.555, right: 0.63, top: 0.105, bottom: 0.22 },
+    { left: 0.37, right: 0.445, top: 0.75, bottom: 0.87 },
+    { left: 0.555, right: 0.63, top: 0.75, bottom: 0.87 }
+  ];
+  if (!cleared && x > 0.39 && x < 0.61 && y < 0.235) return false;
+  return !obstacles.some(rect =>
+    x + radiusX > rect.left && x - radiusX < rect.right &&
+    y + radiusY > rect.top && y - radiusY < rect.bottom
+  );
+}
+
+function renderTowerFloorTrainer(timestamp, moving) {
+  towerFloorTrainer.style.left = `${towerFloorPosition.x * 100}%`;
+  towerFloorTrainer.style.top = `${towerFloorPosition.y * 100}%`;
+  progressionUi?.drawTrainerWorldSprite(
+    towerFloorTrainer,
+    moving ? "walk" : "idle",
+    towerFloorFacing,
+    timestamp
+  );
+}
+
+async function startTowerFloorExploration(floor = getTowerProgress().currentFloor, notice = "", animateBarrier = false) {
+  const progress = getTowerProgress();
+  if (!progress.unlocked || !progress.gengarDefeated || progress.team.length !== 3) {
+    throw new Error("La expedición de la Torre todavía no está preparada.");
+  }
+  if (floor !== progress.currentFloor || floor < 1 || floor > TOWER_FLOOR_COUNT) {
+    throw new Error(`La planta ${floor} no coincide con el progreso guardado.`);
+  }
+  if (!progress.floorCleared && (towerFloorNumber !== floor || towerFloorOpponentTeam.length === 0)) {
+    towerFloorNumber = floor;
+    towerFloorOpponentTeam = buildTowerOpponentTeam({
+      floor,
+      count: getTowerGuardian(floor) ? 1 : 2,
+      excludedSpecies: progress.previousFloorPokemon
+    });
+  }
+  const enemies = progress.floorCleared ? [] : towerFloorOpponentTeam;
+  await Promise.all([
+    loadTowerFloorMap(floor),
+    ...enemies.map(member => loadPokemonAssets(member.species))
+  ]);
+  towerScreen.hidden = false;
+  towerScreen.classList.add("is-floor-exploring");
+  towerFloorExploration.hidden = false;
+  towerFloorArt.src = getTowerFloorMapPath(floor);
+  $("#tower-floor-title").textContent = `PLANTA ${floor} · ${TOWER_FLOOR_COUNT}`;
+  $("#tower-floor-record").textContent = `${Math.max(0, progress.highestFloor)} SUPERADAS`;
+  towerFloorMysteryPosition = TOWER_MYSTERY_POSITIONS[(floor - 1) % TOWER_MYSTERY_POSITIONS.length];
+  towerFloorMystery.style.left = `${towerFloorMysteryPosition.x * 100}%`;
+  towerFloorMystery.style.top = `${towerFloorMysteryPosition.y * 100}%`;
+  towerFloorMystery.hidden = progress.claimedMysteryFloors.includes(floor);
+  towerFloorMysteryCollecting = false;
+  towerFloorBarrier.hidden = false;
+  towerFloorBarrier.classList.remove("is-open");
+  towerFloorBarrierOpening = progress.floorCleared && animateBarrier;
+  if (progress.floorCleared) {
+    if (animateBarrier) {
+      requestAnimationFrame(() => towerFloorBarrier.classList.add("is-open"));
+      window.setTimeout(() => {
+        towerFloorBarrier.hidden = true;
+        towerFloorBarrierOpening = false;
+      }, 650);
+    } else {
+      towerFloorBarrier.classList.add("is-open");
+      towerFloorBarrier.hidden = true;
+    }
+  }
+  await renderTowerFloorEnemies(floor, enemies);
+  const floorStatus = notice || (progress.floorCleared
+    ? "La barrera se ha disipado. Sube por las escaleras de arriba para continuar."
+    : getTowerGuardian(floor)
+      ? "Un guardián protege las escaleras superiores. Derrótalo para abrir el paso."
+      : "Dos Pokémon espectrales esperan arriba. Derrótalos para abrir las escaleras.");
+  towerFloorStatus.textContent = progress.claimedMysteryFloors.includes(floor)
+    ? floorStatus
+    : `${floorStatus} Algo brilla escondido en esta planta...`;
+  towerFloorTeamButton.hidden = !progress.floorCleared || progress.currentFloor >= TOWER_FLOOR_COUNT;
+  towerTeamSelectionMode = false;
+  towerFloorMoveTarget = null;
+  towerFloorHeldKeys.clear();
+  towerFloorBattleStarting = false;
+  towerFloorStage.classList.remove("is-transitioning");
+  renderTowerHeader();
+  towerFloorStage.focus({ preventScroll: true });
+  towerFloorLastFrame = performance.now();
+  cancelAnimationFrame(towerFloorFrame);
+  towerFloorFrame = requestAnimationFrame(updateTowerFloorExploration);
+}
+
+function showTowerFloorLoadError(error) {
+  console.error("No se pudo cargar la planta de la Torre.", error);
+  towerFloorStatus.textContent = `No se pudo cargar la planta. ${error.message}`;
+  towerScreen.hidden = false;
+  towerScreen.classList.add("is-floor-exploring");
+  towerFloorExploration.hidden = false;
+}
+
+function updateTowerFloorExploration(timestamp) {
+  if (towerScreen.hidden || !towerScreen.classList.contains("is-floor-exploring")) {
+    towerFloorFrame = 0;
+    return;
+  }
+  const delta = towerFloorLastFrame
+    ? Math.min((timestamp - towerFloorLastFrame) / 1000, 0.05)
+    : 0;
+  towerFloorLastFrame = timestamp;
+  const progress = getTowerProgress();
+  let dx = Number(towerFloorHeldKeys.has("ArrowRight") || towerFloorHeldKeys.has("KeyD"))
+    - Number(towerFloorHeldKeys.has("ArrowLeft") || towerFloorHeldKeys.has("KeyA"));
+  let dy = Number(towerFloorHeldKeys.has("ArrowDown") || towerFloorHeldKeys.has("KeyS"))
+    - Number(towerFloorHeldKeys.has("ArrowUp") || towerFloorHeldKeys.has("KeyW"));
+  if (!dx && !dy && towerFloorMoveTarget) {
+    dx = towerFloorMoveTarget.x - towerFloorPosition.x;
+    dy = towerFloorMoveTarget.y - towerFloorPosition.y;
+    if (Math.hypot(dx, dy) < 0.014) {
+      towerFloorMoveTarget = null;
+      dx = 0;
+      dy = 0;
+    }
+  } else if (dx || dy) {
+    towerFloorMoveTarget = null;
+  }
+  let moving = false;
+  if ((dx || dy) && !towerFloorBattleStarting) {
+    const length = Math.hypot(dx, dy);
+    dx = dx / length * 0.42 * delta;
+    dy = dy / length * 0.42 * delta;
+    const previous = { ...towerFloorPosition };
+    const stairsOpen = progress.floorCleared && !towerFloorBarrierOpening;
+    if (isTowerFloorPositionWalkable(towerFloorPosition.x + dx, towerFloorPosition.y, stairsOpen)) {
+      towerFloorPosition.x += dx;
+    }
+    if (isTowerFloorPositionWalkable(towerFloorPosition.x, towerFloorPosition.y + dy, stairsOpen)) {
+      towerFloorPosition.y += dy;
+    }
+    const movedX = towerFloorPosition.x - previous.x;
+    const movedY = towerFloorPosition.y - previous.y;
+    moving = Boolean(movedX || movedY);
+    if (moving) towerFloorFacing = getPracticeDirectionRow(movedX, movedY);
+  }
+  renderTowerFloorTrainer(timestamp, moving);
+
+  if (!progress.claimedMysteryFloors.includes(progress.currentFloor)) {
+    const distance = Math.hypot(
+      towerFloorPosition.x - towerFloorMysteryPosition.x,
+      towerFloorPosition.y - towerFloorMysteryPosition.y
+    );
+    if (distance < 0.12) towerFloorMystery.hidden = false;
+    if (distance < 0.055 && !towerFloorMysteryCollecting) {
+      claimTowerMysteryRelic(progress.currentFloor);
+    }
+  }
+
+  if (progress.floorCleared && !towerFloorBarrierOpening && towerFloorPosition.y < 0.105 &&
+      Math.abs(towerFloorPosition.x - 0.5) < 0.11) {
+    climbTowerFloor().catch(showTowerFloorLoadError);
+  } else if (!progress.floorCleared && !towerFloorBattleStarting &&
+      towerFloorOpponentTeam.some((_, index) =>
+      Math.hypot(towerFloorPosition.x - (towerFloorOpponentTeam.length === 1 ? 0.5 : index === 0 ? 0.39 : 0.61),
+        towerFloorPosition.y - 0.29) < 0.13
+      )) {
+    towerFloorBattleStarting = true;
+    towerFloorHeldKeys.clear();
+    towerFloorMoveTarget = null;
+    startTowerExpeditionMatch().catch(error => {
+      towerFloorBattleStarting = false;
+      showTowerFloorLoadError(error);
+    });
+  }
+  towerFloorFrame = requestAnimationFrame(updateTowerFloorExploration);
+}
+
+function claimTowerMysteryRelic(floor) {
+  towerFloorMysteryCollecting = true;
+  const amount = TOWER_MYSTERY_REWARDS[Math.floor(Math.random() * TOWER_MYSTERY_REWARDS.length)];
+  saveTowerProgress(progress => {
+    if (!progress.claimedMysteryFloors.includes(floor)) {
+      progress.claimedMysteryFloors.push(floor);
+    }
+  }, {
+    key: `mystery-relic-floor-${floor}`,
+    amount,
+    reason: `Torre de los Condenados · relicario espectral de la planta ${floor}`
+  }).then(() => {
+    towerFloorMystery.hidden = true;
+    towerFloorStatus.textContent = `¡SORPRESA! Has encontrado un relicario espectral: +${amount} monedas.`;
+    playSound("gachaRare");
+  }).catch(error => {
+    console.error("No se pudo guardar la recompensa del relicario espectral.", error);
+    towerFloorStatus.textContent = `No se pudo guardar el relicario: ${error.message}`;
+  });
+}
+
+async function climbTowerFloor() {
+  if (towerFloorBattleStarting) return;
+  const currentFloor = getTowerProgress().currentFloor;
+  if (!getTowerProgress().floorCleared) return;
+  if (currentFloor >= TOWER_FLOOR_COUNT) return;
+  towerFloorBattleStarting = true;
+  towerFloorHeldKeys.clear();
+  towerFloorMoveTarget = null;
+  towerFloorStage.classList.add("is-transitioning");
+  try {
+    await new Promise(resolve => window.setTimeout(resolve, 700));
+    await saveTowerProgress(progress => {
+      if (progress.currentFloor !== currentFloor || !progress.floorCleared) {
+        throw new Error("El estado de la planta cambió antes de poder subir.");
+      }
+      progress.currentFloor = currentFloor + 1;
+      progress.floorCleared = false;
+    });
+    towerFloorNumber = null;
+    towerFloorOpponentTeam = [];
+    towerFloorPosition = { x: 0.5, y: 0.9 };
+    towerFloorFacing = 0;
+    await new Promise(resolve => window.setTimeout(resolve, 450));
+    const nextFloor = currentFloor + 1;
+    const guardian = getTowerGuardian(nextFloor);
+    await startTowerFloorExploration(currentFloor + 1,
+      guardian
+        ? `Has subido a la planta ${nextFloor}. ${guardian.name} te espera en lo alto.`
+        : `Has subido a la planta ${nextFloor}. Dos nuevos Pokémon espectrales te esperan.`);
+  } catch (error) {
+    towerFloorStage.classList.remove("is-transitioning");
+    towerFloorBattleStarting = false;
+    throw error;
+  }
+}
+
+function openTowerFloorTeamPicker() {
+  const progress = getTowerProgress();
+  if (towerFloorBattleStarting || !progress.floorCleared ||
+      progress.currentFloor >= TOWER_FLOOR_COUNT) return;
+  towerTeamSelectionMode = true;
+  towerDraftTeam = [...progress.team];
+  towerFloorHeldKeys.clear();
+  towerFloorMoveTarget = null;
+  cancelAnimationFrame(towerFloorFrame);
+  towerFloorFrame = 0;
+  towerFloorExploration.hidden = true;
+  towerScreen.classList.remove("is-floor-exploring");
+  towerScreen.hidden = false;
+  renderTowerTeamPanel();
+}
+
+function exitTowerFloorExploration() {
+  if (towerFloorBattleStarting) return;
+  cancelAnimationFrame(towerFloorFrame);
+  towerFloorFrame = 0;
+  towerFloorHeldKeys.clear();
+  towerFloorMoveTarget = null;
+  towerFloorExploration.hidden = true;
+  towerScreen.classList.remove("is-floor-exploring");
+  towerScreen.hidden = true;
+  setupScreen.classList.remove("hidden");
+  progressionUi?.open("chests");
+}
+
+function handleTowerFloorKeyDown(event) {
+  if (!towerScreen.classList.contains("is-floor-exploring")) return false;
+  if (event.code === "Escape") {
+    event.preventDefault();
+    exitTowerFloorExploration();
+    return true;
+  }
+  const movementKeys = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyW", "KeyA", "KeyS", "KeyD"];
+  if (!movementKeys.includes(event.code)) return false;
+  event.preventDefault();
+  towerFloorHeldKeys.add(event.code);
+  return true;
+}
+
+function handleTowerFloorPointer(event) {
+  if (towerFloorBattleStarting || event.button !== 0) return;
+  const bounds = towerFloorStage.getBoundingClientRect();
+  if (!bounds.width || !bounds.height) return;
+  towerFloorMoveTarget = {
+    x: Math.max(0.07, Math.min(0.93, (event.clientX - bounds.left) / bounds.width)),
+    y: Math.max(0.04, Math.min(0.96, (event.clientY - bounds.top) / bounds.height))
+  };
+  towerFloorStage.focus({ preventScroll: true });
+}
+
+async function handleTowerMatchEnd(result) {
+  const encounter = activeTowerEncounter;
+  if (!encounter) return;
+  activeTowerEncounter = null;
+  clearTimeout(towerOpponentEntranceTimer);
+  towerOpponentEntranceTimer = 0;
+  towerOpponentEntrance.hidden = true;
+  towerOpponentEntrance.classList.remove("is-visible");
+  towerFloorBattleStarting = false;
+  towerCombatHud.hidden = true;
+  combatScreen.classList.add("hidden");
+  towerScreen.classList.remove("chest-room-event", "is-floor-exploring");
+  towerFloorExploration.hidden = true;
+  towerScreen.hidden = true;
+  combat.setPaused(true);
+  if (!result.win) {
+    if (encounter.chestRoomEncounter) {
+      towerInvasionNotice = "Los espectros te han vencido, pero tu equipo sigue preparado. Vuelve a intentarlo.";
+      setupScreen.classList.remove("hidden");
+      progressionUi?.open("chests");
+      return;
+    }
+    towerFloorPosition = { x: 0.5, y: 0.9 };
+    await startTowerFloorExploration(
+      encounter.floor,
+      `Tu equipo ha sido derrotado en la planta ${encounter.floor}. Las escaleras siguen bloqueadas; puedes volver a intentarlo.`
+    );
+    return;
+  }
+  const floor = encounter.invasion ? 0 : encounter.floor;
+  const rewardAmount = encounter.invasion ? 100 : getTowerFloorReward(floor);
+  const reward = {
+    key: encounter.invasion ? "gengar-reward" : `floor-${floor}-reward`,
+    amount: rewardAmount,
+    reason: encounter.invasion
+      ? "Torre de los Condenados · Guardián de la compuerta"
+      : `Torre de los Condenados · planta ${floor}`
+  };
+  pendingTowerVictory = { encounter, reward };
+  let towerVictorySaved = false;
+  try {
+    const progress = await saveTowerProgress(next => {
+      if (encounter.invasion) {
+        next.gengarDefeated = true;
+        next.unlocked = false;
+        next.investigated = false;
+        next.currentFloor = 1;
+        next.floorCleared = false;
+        next.previousFloorPokemon = [];
+        next.nextObjective = "Sube las veinte plantas de la Torre y descubre quién controla la energía espectral.";
+      } else {
+        next.unlocked = true;
+        next.investigated = true;
+        next.floorCleared = true;
+        next.previousFloorPokemon = encounter.opponentTeam.map(member => member.species).slice(0, 3);
+        next.highestFloor = Math.max(next.highestFloor, floor);
+        if ([5, 10, 15].includes(floor) && !next.defeatedGuardians.includes(floor)) {
+          next.defeatedGuardians.push(floor);
+        }
+        if (floor === TOWER_FLOOR_COUNT) {
+          next.completed = true;
+          next.nextObjective = "Investiga la próxima señal de Vharzeth, el Rey del Vacío.";
+        }
+      }
+    }, reward);
+    pendingTowerVictory = null;
+    towerVictorySaved = true;
+    towerScreen.hidden = false;
+    if (encounter.invasion) {
+      setupScreen.classList.remove("hidden");
+      progressionUi?.open("chests");
+      progressionUi?.helper.setContext(null);
+      towerScreen.classList.add("chest-room-event");
+      towerScreen.hidden = false;
+      showTowerDialogue([
+        {
+          speaker: "GENGAR ESPECTRAL",
+          title: "No sabes lo que has hecho",
+          text: "¡No sabes lo que has hecho! Has derrotado a mis espectros, pero la puerta solo conduce a algo mucho peor.",
+          pokemon: "gastly"
+        },
+        {
+          speaker: "GENGAR ESPECTRAL",
+          title: "Te has metido en un buen lío",
+          text: "La has liado. Si tienes agallas, entra por esa puerta oscura y averigua qué te espera.",
+          pokemon: "gastly"
+        },
+        {
+          speaker: "LEMI, TU GUÍA",
+          title: "La compuerta está abierta",
+          text: "¡La compuerta grande y oscura del fondo se ha abierto! Muévete con WASD o las flechas, o haz clic para caminar hasta ella. Toca la pared invisible del arco para entrar a la Torre; allí, derrota a los guardianes y sube las escaleras para avanzar."
+        }
+      ], () => {
+        towerScreen.hidden = true;
+        towerScreen.classList.remove("chest-room-event");
+        progressionUi?.render();
+        progressionUi?.helper.setContext("tower-gate-open");
+      });
+      return;
+    }
+    if (floor === TOWER_FLOOR_COUNT) {
+      const thirdRoundVictory = result.rounds?.player === 2 && result.rounds?.opponents === 1;
+      const finalDialogue = thirdRoundVictory
+        ? [
+            { speaker: "CERULEDGE", title: "No puede estar pasando", text: "No... esto no puede estar pasando.", character: "ceruledge" },
+            { speaker: "CERULEDGE", title: "Lo que acabas de hacer", text: "Maldito estúpido... no sabes lo que acabas de hacer.", character: "ceruledge" },
+            { speaker: "CERULEDGE", title: "Las cinco restantes", text: "Has despertado a las otras cinco Obedientes.", character: "ceruledge" },
+            { speaker: "CERULEDGE", title: "La más débil", text: "Yo solo soy la más débil. La llave que sellaba a las demás acaba de romperse.", character: "ceruledge" },
+            { speaker: "CERULEDGE", title: "La llave del Rey", text: "Cuando encuentren la salida, Vharzeth, el Rey del Vacío, volverá a reclamar este mundo.", character: "ceruledge" },
+            { speaker: "CERULEDGE", title: "Corre", text: "Corre... porque la Torre ya no es un reto. Es una advertencia.", character: "ceruledge" }
+          ]
+        : [
+            { speaker: "CERULEDGE", title: "Una rival digna", text: "Tienes algo que los demás entrenadores no tienen. Un potencial extraordinario. Podrías llegar a dominar este mundo. Incluso superar a aquellos a quienes sirvo.", character: "ceruledge" },
+            { speaker: "CERULEDGE", title: "Las Seis Obedientes", text: "Pero no confundas esta victoria con el final. Yo soy solamente una de las Seis Obedientes.", character: "ceruledge" },
+            { speaker: "CERULEDGE", title: "El Rey del Vacío", text: "Y todas servimos al mismo rey... Su nombre es Vharzeth, el Rey del Vacío. Cuando descubra lo que has conseguido... vendrá a por ti.", character: "ceruledge" }
+          ];
+      showTowerDialogue(finalDialogue, () => renderTowerLanding(`Ceruledge desaparece entre llamas moradas. Recibes ${rewardAmount} monedas.`));
+      return;
+    }
+    const notice = `Planta ${floor} superada · recibes ${rewardAmount} monedas.`;
+    if ([5, 10, 15].includes(floor)) {
+      showTowerDialogue([{
+        speaker: "GUARDIÁN DE LA TORRE",
+        title: "Un sello menos",
+        text: `Has derrotado al guardián. El registro de la Torre se actualiza: ${progress.highestFloor} de 20 plantas superadas.`
+      }], () => startTowerFloorExploration(floor, `${notice} La barrera se ha disipado; sube las escaleras superiores.`, true)
+        .catch(showTowerFloorLoadError));
+    } else {
+      await startTowerFloorExploration(floor, `${notice} La barrera se ha disipado; sube las escaleras superiores.`, true);
+    }
+  } catch (error) {
+    console.error("No se pudo guardar el progreso de la Torre.", error);
+    if (towerVictorySaved) {
+      showTowerFloorLoadError(error);
+      return;
+    }
+    towerScreen.classList.toggle("chest-room-event", encounter.chestRoomEncounter);
+    towerScreen.hidden = false;
+    renderTowerResult(
+      "No se pudo guardar la victoria",
+      `El combate se ganó, pero el progreso no se ha confirmado. Reintenta el guardado antes de avanzar. ${error.message}`,
+      "",
+      "save-retry",
+      "REINTENTAR GUARDADO",
+      "ERROR DE GUARDADO"
+    );
+  }
+}
+
 function renderOnlineTeamSelection() {
   if (!progression) return;
   onlineTeam = onlineTeam.filter(key => progression.profile.collection.unlocked[key]).slice(0, 3);
@@ -842,7 +1920,7 @@ function renderDetail() {
     <div class="detail-stats">
       <div class="stat-item">VIDA<b>${stats.hp}</b></div>
       <div class="stat-item">VELOCIDAD<b>${Math.round(stats.speed)}</b></div>
-      <div class="stat-item">PUÑO<b>${stats.attack} · ${BASIC_ATTACK_COOLDOWN.toFixed(1)} s</b></div>
+      <div class="stat-item">PUÑO<b>${stats.attack} · ${BASIC_ATTACK_COOLDOWN.toFixed(2)} s</b></div>
     </div>
     ${owned ? `<div class="potential-note">POTENCIAL ${Math.round(owned.potential * 100)}% · ${owned.stats.matches} partidas con este Pokémon</div>` : `<div class="potential-note locked-potential">BLOQUEADO · Rareza ${RARITIES[getPokemonRarity(selection.pokemon)].name}</div>`}
     <div class="move-list">${combatPokemon.moves.map(move => {
@@ -1155,6 +2233,7 @@ function openPracticeZone(zone) {
   practiceTerminalTitle.textContent = location.title;
   practiceTerminalMessage.textContent = location.message || "";
   practiceTerminal.hidden = false;
+  progressionUi?.helper.setContext(`practice-${zone}`);
   if (zone === "training") {
     document.querySelector('[data-mode="training"]')?.click();
     document.querySelector('[data-mode="training"]')?.focus({ preventScroll: true });
@@ -1170,11 +2249,19 @@ function openPracticeZone(zone) {
 }
 
 function closePracticeTerminal() {
+  if (practiceTerminal.dataset.zone === "ranked" && !practiceWorldActive) {
+    practiceTerminal.hidden = true;
+    setupScreen.classList.remove("ranked-preparation-active");
+    if (!pokemonPicker.hidden) setPokemonPickerOpen(false);
+    progressionUi?.open("ranked");
+    return;
+  }
   practiceTerminal.hidden = true;
   if (!pokemonPicker.hidden) setPokemonPickerOpen(false);
   practicePendingZone = null;
   practiceInteractionPrompt.hidden = false;
   practiceWorldStatus.textContent = "Muévete con WASD o las flechas. Acércate a una sala y pulsa E.";
+  progressionUi?.helper.setContext("practice");
   updatePracticePlayerPosition();
 }
 
@@ -1200,6 +2287,7 @@ function enterPracticeWorld() {
   practiceWorld.hidden = false;
   practiceTerminal.hidden = true;
   setupScreen.classList.add("practice-world-active");
+  progressionUi?.helper.setContext("practice");
   practicePlayerPosition = { x: 682, y: 570 };
   practicePath = [];
   practicePendingZone = null;
@@ -1394,8 +2482,9 @@ function prepareRankedTeamSelection() {
   document.querySelectorAll("[data-mode]").forEach(button => {
     button.classList.toggle("selected", button.dataset.mode === selection.mode);
   });
+  if (practiceWorldActive) leavePracticeWorld();
   progressionUi?.close();
-  if (!practiceWorldActive) enterPracticeWorld();
+  setupScreen.classList.add("ranked-preparation-active");
   setPokemonPickerOpen(false);
   renderTeamSelection();
   renderRoster();
@@ -1407,10 +2496,11 @@ function prepareRankedTeamSelection() {
   practiceTerminalTitle.textContent = "Preparación Ranked";
   practiceTerminalMessage.textContent = "Completa tu equipo de tres y empieza la partida clasificatoria.";
   practiceTerminal.hidden = false;
+  progressionUi?.helper.setContext("ranked-preparation");
   setPokemonPickerOpen(true);
 }
 
-const progressionStartup = ProgressionService.create();
+const progressionStartup = ProgressionService.create({ towerTestMode, towerTestCeruledge: towerCeruledgeTestMode });
 withLoading("Preparando tu aventura...", () => Promise.all([assetsReady, progressionStartup]), {
   onProgress: reportProgress => {
     startupProgressReporter = reportProgress;
@@ -1450,6 +2540,16 @@ withLoading("Preparando tu aventura...", () => Promise.all([assetsReady, progres
     },
     onStartRanked: prepareRankedTeamSelection,
     onStartOnline: openOnlineScreen,
+    onStartBoat: openBoatGuard,
+    onOpenTower: () => openTowerPortal().catch(error => {
+      console.error("No se pudo abrir la compuerta espectral.", error);
+      progressionUi?.showAlert(`No se pudo iniciar la investigación: ${error.message}`, true);
+    }),
+    onOpenChestTowerEvent: () => openTowerPortal().catch(error => {
+      console.error("No se pudo iniciar la invasión de la sala de cofres.", error);
+      progressionUi?.showAlert(`No se pudo iniciar el evento de la Torre: ${error.message}`, true);
+    }),
+    onEnterTowerGate: enterTowerThroughChestGate,
     onRefreshSelection: () => {
       renderDetail();
       drawDexSprites();
@@ -1460,7 +2560,13 @@ withLoading("Preparando tu aventura...", () => Promise.all([assetsReady, progres
   $("#start-match").disabled = false;
   $("#setup-screen").inert = false;
   updateAccountUI();
-  accountClient.restoreSession().then(async result => {
+  if (towerCeruledgeTestMode) {
+    startTowerExpeditionMatch().catch(error => {
+      console.error("No se pudo iniciar la prueba de Ceruledge.", error);
+      progressionUi?.showAlert(`No se pudo iniciar la prueba de Ceruledge: ${error.message}`, true);
+    });
+  } else if (towerTestMode) progressionUi.open("chests");
+  else accountClient.restoreSession().then(async result => {
     if (!result) return;
     try {
       await applyAccountResult(result, Boolean(progression.profile.username));
@@ -1480,6 +2586,8 @@ withLoading("Preparando tu aventura...", () => Promise.all([assetsReady, progres
 });
 
 function loadHud(state) {
+  showTowerOpponentEntrance(state);
+  if (state.islandSpectating && selectedAbilityIndex !== null) setSelectedAbility(null);
   if (abilityPokemonKey !== state.species) {
     setSelectedAbility(null);
     createAbilityButtons(state.pokemon, state.species);
@@ -1492,25 +2600,60 @@ function loadHud(state) {
   $("#hud-name").textContent = state.pokemon.name;
   $("#hud-type").textContent = (state.pokemon.types || [state.pokemon.type]).join(" / ").toUpperCase();
   combatScreen.classList.toggle("low-health", state.hp / state.maxHp <= 0.25);
-  $("#hud-arena").textContent = ARENAS[combat?.online ? onlineArena : selection.arena].name.toUpperCase();
+  $("#hud-arena").textContent = ARENAS[combat?.arenaKey || selection.arena].name.toUpperCase();
   $("#hud-mode").textContent = state.online
     ? "PVP AMISTOSO · ONLINE"
     : combat.mode === "ranked"
     ? `RANKED · ${getRankForElo(progression.profile.ranked.elo).name.toUpperCase()}`
+    : combat.mode === "island"
+    ? "INCURSIÓN · DIFICULTAD NORMAL"
+    : combat.mode === "portGuard"
+    ? "DESAFÍO DEL PUERTO · NORMAL"
     : `${MODES[combat.mode].name.toUpperCase()} · ${DIFFICULTIES[selection.difficulty].name.toUpperCase()}`;
   $("#hud-hp-text").textContent = `${Math.ceil(state.hp)} / ${state.maxHp}`;
   $("#hud-hp-bar").style.width = `${Math.max(0, state.hp / state.maxHp * 100)}%`;
   $("#hud-shield-bar").style.width = `${Math.max(0, state.shield / state.maxHp * 100)}%`;
+  const bossHud = $("#hoopa-boss-hud");
+  bossHud.hidden = !state.boss;
+  towerCombatHud.hidden = !state.towerBoss;
+  if (state.towerBoss) {
+    const hpPercent = Math.min(100, Math.max(0, state.towerBoss.hp / state.towerBoss.maxHp * 100));
+    $("#tower-boss-name").textContent = state.towerBoss.name;
+    $("#tower-boss-phase").textContent = state.towerBoss.secondPhase
+      ? "SEGUNDA FASE · FURIA ESPECTRAL"
+      : "GUARDIÁN ESPECTRAL";
+    $("#tower-boss-health").textContent = `${Math.ceil(state.towerBoss.hp)} / ${state.towerBoss.maxHp} PS`;
+    $("#tower-boss-fill").style.width = `${hpPercent}%`;
+    towerBossMeter.setAttribute("aria-valuenow", String(Math.round(hpPercent)));
+    towerBossMeter.setAttribute("aria-valuetext", `${Math.ceil(state.towerBoss.hp)} de ${state.towerBoss.maxHp} puntos de salud`);
+  }
+  combatScreen.classList.toggle("boss-active", Boolean(state.boss));
+  combatScreen.classList.toggle("special-cinematic", Boolean(state.specialCinematic));
+  combatScreen.classList.toggle("boss-victory-cinematic", Boolean(state.bossVictoryCinematic));
+  if (state.boss) {
+    const hpPercent = Math.min(100, Math.max(0, state.boss.hp / state.boss.maxHp * 100));
+    const bossTrack = $("#hoopa-boss-track");
+    $("#hoopa-boss-name").textContent = state.boss.name;
+    $("#hoopa-boss-phase").textContent = state.boss.enraged ? "FURIA DESATADA" : "SELLO INTACTO";
+    $("#hoopa-boss-hp").textContent = `${Math.ceil(state.boss.hp)} / ${state.boss.maxHp} PS`;
+    $("#hoopa-boss-fill").style.width = `${hpPercent}%`;
+    bossTrack.setAttribute("aria-valuenow", String(Math.round(hpPercent)));
+    bossTrack.setAttribute("aria-valuetext", `${Math.ceil(state.boss.hp)} de ${state.boss.maxHp} puntos de salud`);
+    bossHud.classList.toggle("enraged", state.boss.enraged);
+  }
   $("#hud-kills").textContent = state.kills;
   $("#hud-enemies").textContent = combat.mode === "training"
     ? `${state.damage} de daño`
     : state.teamMode
     ? `${state.opponentTeamRemaining} Pokémon rivales disponibles`
     : `${state.enemies} ${state.enemies === 1 ? "rival en pie" : "rivales en pie"}`;
+  const teamStatusText = state.islandSpectating
+    ? `ESPECTANDO · COMPAÑEROS ${state.islandCompanionsRemaining}/2 · RIVALES ${state.opponentTeamRemaining}`
+    : state.islandWave
+      ? `TU EQUIPO ${state.playerTeamRemaining}/3 · RIVALES ${state.opponentTeamRemaining}`
+      : `TÚ ${state.playerTeamRemaining}/3 · RIVAL ${state.opponentTeamRemaining}/3`;
   teamStatus.hidden = !state.teamMode;
-  teamStatus.textContent = state.teamMode
-    ? `TÚ ${state.playerTeamRemaining}/3 · RIVAL ${state.opponentTeamRemaining}/3`
-    : "";
+  teamStatus.textContent = state.teamMode ? teamStatusText : "";
   teamStatus.setAttribute("aria-label", state.teamMode
     ? `Quedan ${state.playerTeamRemaining} Pokémon en tu equipo y ${state.opponentTeamRemaining} en el rival`
     : "");
@@ -1520,7 +2663,9 @@ function loadHud(state) {
   const roundReadout = $("#hud-round");
   roundReadout.hidden = !state.round || Boolean(state.roundPhase);
   if (state.round) {
-    roundReadout.textContent = `RONDA ${state.round}/${state.roundsTotal} · ${state.playerRoundWins}–${state.opponentRoundWins}`;
+    roundReadout.textContent = state.islandWave
+      ? `OLEADA ${state.islandWave}/${state.roundsTotal}`
+      : `RONDA ${state.round}/${state.roundsTotal} · ${state.playerRoundWins}–${state.opponentRoundWins}`;
   }
   updateTeamSwitchPopup(state);
   if (state.remoteChoicePending && teamStatus.dataset.remoteChoicePending !== "true") {
@@ -1559,13 +2704,15 @@ function loadHud(state) {
     const cooldown = state.cooldowns[index];
     const specialPending = Boolean(combat?.specialPending && move.special);
     const selected = selectedAbilityIndex === index;
-    slot.disabled = move.empty || cooldown > 0 || specialPending || Boolean(state.roundPhase);
+    slot.disabled = move.empty || cooldown > 0 || specialPending || Boolean(state.roundPhase) || state.islandSpectating;
     slot.classList.toggle("selected", selected);
     slot.classList.toggle("empty-slot", Boolean(move.empty));
     if (!move.special) slot.setAttribute("aria-pressed", String(selected));
     slot.querySelector(".cooldown-mask").style.setProperty("--cooldown", `${cooldown > 0 ? cooldown / duration * 100 : 0}%`);
     slot.querySelector("small").textContent = state.roundPhase
       ? "PREPARANDO"
+      : state.islandSpectating
+      ? "ESPECTANDO"
       : specialPending
       ? "PREPARANDO"
       : move.empty ? "SIN MOVIMIENTO"
@@ -1688,11 +2835,51 @@ function createAbilityButtons(pokemonData = getSelectedPokemonData(), speciesKey
 combat = new ArenaCombat({
   onHud: loadHud,
   onToast: showNotice,
+  onIslandBossAwaken: complete => showIslandBossAwakening(complete),
+  onIslandBossEnrage: showIslandBossEnrage,
   onSpecial: (ability, complete) => ability.specialKind === "ultradash"
     ? playUltraDashIntro(complete)
     : (playSound("special"), complete()),
   onSound: playSound,
   onEnd: result => {
+    if (activeTowerEncounter) {
+      handleTowerMatchEnd(result).catch(error => {
+        console.error("No se pudo finalizar el encuentro de la Torre.", error);
+        towerScreen.hidden = false;
+        renderTowerResult("Error al cerrar el combate", error.message, "", "start-floor", "VOLVER A LA EXPEDICIÓN", "ERROR");
+      });
+      return;
+    }
+    if (result.mode === "island") {
+      if (result.islandWaveComplete && result.islandWave < 5) {
+        showNotice(`Oleada ${result.islandWave} superada. Tu equipo recupera hasta un 30% de PS.`);
+        clearTimeout(hoopaWaveAdvanceTimer);
+        hoopaWaveAdvanceTimer = window.setTimeout(() => {
+          if (activeMatchMode === "island") combat.advanceIslandWave();
+        }, 1100);
+        return;
+      }
+      if (result.islandWaveComplete && result.islandWave === 5) {
+        if (hoopaBossTestMode) {
+          showResults({ ...result, islandBossTest: true }).catch(error => {
+            console.error("No se pudo mostrar el resultado de la prueba de Hoopa.", error);
+          });
+          return;
+        }
+        settleHoopaIsland(result).catch(error => {
+          console.error("No se pudo finalizar la incursión de Hoopa.", error);
+          showResults({ ...result, islandRewardError: error.message || "No se pudo guardar la recompensa." });
+        });
+        return;
+      }
+      showResults(hoopaBossTestMode ? { ...result, islandBossTest: true } : result).catch(error => {
+        console.error("No se pudo mostrar el resultado de la Isla de Hoopa.", error);
+        $("#overlay-title").textContent = "No se pudo finalizar la incursión";
+        $("#overlay-copy").textContent = error.message || "Recarga la partida para continuar.";
+        overlay.classList.remove("hidden");
+      });
+      return;
+    }
     if (combat.online && combat.onlineRole === "host" && onlineRoom) {
       try {
         onlineRoom.send({ type: "match-end", result });
@@ -1997,33 +3184,353 @@ async function applyAccountResult(result, hadLocalProfile = false) {
 }
 
 function openOnlineScreen() {
+  const maintenanceDialog = $("#online-maintenance-dialog");
+  if (!maintenanceDialog.open) maintenanceDialog.showModal();
+}
+
+let boatGuardLines = [];
+let boatGuardLineIndex = 0;
+
+function renderBoatGuardLine() {
+  const line = boatGuardLines[boatGuardLineIndex];
+  const isLastLine = boatGuardLineIndex === boatGuardLines.length - 1;
+  const portrait = $("#boat-guard-portrait");
+  portrait.src = line.image;
+  portrait.alt = line.alt;
+  $("#boat-guard-copy").textContent = line.text;
+  $("#boat-guard-step").textContent = `${boatGuardLineIndex + 1} / ${boatGuardLines.length}`;
+  $("#boat-guard-next").textContent = isLastLine
+    ? boatGuardLastActionLabel
+    : "CONTINUAR";
+  if (line.effect === "explosion") triggerExplosionCue();
+}
+
+function triggerExplosionCue() {
+  playSound("explosion");
+  if (progressionUi?.preferences?.disableScreenShake) return;
+  for (const element of [$("#arena-app"), $("#boat-guard-dialog")]) {
+    element.classList.remove("is-explosion-shaking");
+    void element.offsetWidth;
+    element.classList.add("is-explosion-shaking");
+    window.setTimeout(() => element.classList.remove("is-explosion-shaking"), 680);
+  }
+}
+
+function openBoatGuard() {
   if (!progression) return;
-  progressionUi?.close();
-  onlineRoom?.close();
-  onlineRoom = null;
-  pendingMatchMode = null;
-  setupScreen.classList.remove("hidden");
-  $(".setup-layout").classList.add("hidden");
-  $("#progression-quicknav").hidden = true;
-  onlineScreen.classList.remove("hidden");
-  onlineIntent = null;
-  onlineMatchData = null;
-  onlineTeamLocked = false;
-  onlineArenaSelect.value = onlineArena;
-  onlineCodeInput.value = "";
-  onlineCopyCode.hidden = true;
-  $("#online-create").disabled = onlineTeam.length !== 3;
-  $("#online-join").disabled = onlineTeam.length !== 3;
-  onlineArenaSelect.disabled = false;
-  renderOnlineTeamSelection();
-  setOnlineStatus("Elige crear una sala o introduce el código de tu amigo.");
-  updateAccountUI();
-  selectOnlineTab("room");
-  if (accountClient.isAuthenticated) {
-    refreshFriendLists().catch(error => {
-      console.error("No se pudieron cargar las amistades.", error);
-      $("#friend-status").textContent = error.message;
+  const currentRank = getRankForElo(progression.profile.ranked.elo);
+  const eliteRankIndex = RANKS.findIndex(rank => rank.id === "elite");
+  if (eliteRankIndex < 0) throw new Error("No se encontró el rango Élite para comprobar el acceso al puerto.");
+  const isElite = RANKS.indexOf(currentRank) >= eliteRankIndex;
+  const challengeComplete = progression.profile.story.boatGuardDefeated;
+  const hasAccess = isElite && challengeComplete;
+  const canChallenge = isElite && !challengeComplete;
+  const guardImage = file => `assets/ui/boat-guard-${file}.png?v=guard-order-2`;
+  boatGuardOpensIsland = hasAccess;
+  boatGuardStartsChallenge = canChallenge;
+  boatGuardLastActionLabel = hasAccess
+    ? "EMBARCAR"
+    : canChallenge
+      ? "ELEGIR POKÉMON"
+      : "VOLVER AL PUERTO";
+
+  boatGuardLines = hasAccess
+    ? [{
+        image: guardImage("serious"),
+        alt: "La guardia del puerto hablando con seriedad",
+        text: `¡Bien hecho, ${progression.profile.username || "entrenador"}! Has demostrado que sabes combatir. Tienes permiso para pasar; el barco te llevará a la Isla de Hoopa.`
+      }]
+    : canChallenge
+      ? [
+          {
+            image: guardImage("thinking"),
+            alt: "La guardia del puerto preparándose para el combate",
+            text: "¡Bien! Hagamos un uno contra uno antes de que pases."
+          },
+          {
+            image: guardImage("serious"),
+            alt: "La guardia del puerto lista para el duelo",
+            text: "Yo usaré a Squirtle. A ver qué usas tú."
+          }
+        ]
+    : [
+        {
+          image: guardImage("stop"),
+          alt: "La guardia del puerto levantando la mano para detenerte",
+          text: "¡ALTO! ¡No puedes pasar! El acceso al barco está restringido."
+        },
+        {
+          image: guardImage("thinking"),
+          alt: "La guardia del puerto pensando",
+          text: "Hmm... Espera un momento... ¿Tú eres el entrenador que quiere subir al barco?"
+        },
+        {
+          image: guardImage("mocking"),
+          alt: "La guardia del puerto burlándose",
+          text: `¡JAJAJA! Oh, vaya... ¡Pero si eres un simple ${currentRank.name.toLowerCase()}! ¿De verdad crees que alguien como tú puede subir a este barco? ¡Qué gracioso!`
+        },
+        {
+          image: guardImage("serious"),
+          alt: "La guardia del puerto hablando con seriedad",
+          text: "Vuelve cuando hayas alcanzado el rango ÉLITE. Entonces hablaremos. Hasta ese momento, este barco seguirá fuera de tu alcance."
+        }
+      ];
+
+  boatGuardLineIndex = 0;
+  renderBoatGuardLine();
+  const dialog = $("#boat-guard-dialog");
+  if (!dialog.open) dialog.showModal();
+}
+
+function renderBoatGuardPokemonSelection() {
+  const roster = $("#boat-guard-pokemon-roster");
+  const availableKeys = POKEMON_KEYS.filter(key => progression.profile.collection.unlocked[key]);
+  roster.replaceChildren();
+
+  for (const key of availableKeys) {
+    const pokemon = POKEMON[key];
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `boat-guard-pokemon-choice${key === boatGuardPokemonChoice ? " is-selected" : ""}`;
+    button.setAttribute("aria-pressed", String(key === boatGuardPokemonChoice));
+
+    const sprite = document.createElement("canvas");
+    sprite.width = 64;
+    sprite.height = 64;
+    sprite.dataset.pokemon = key;
+    sprite.setAttribute("aria-hidden", "true");
+
+    const name = document.createElement("strong");
+    name.textContent = pokemon.name;
+    const type = document.createElement("small");
+    type.textContent = (pokemon.types || [pokemon.type]).join(" / ");
+    button.append(sprite, name, type);
+    button.addEventListener("click", () => {
+      boatGuardPokemonChoice = key;
+      renderBoatGuardPokemonSelection();
     });
+    roster.append(button);
+  }
+
+  $("#boat-guard-pokemon-start").disabled = !boatGuardPokemonChoice;
+  $("#boat-guard-pokemon-status").textContent = boatGuardPokemonChoice
+    ? `${POKEMON[boatGuardPokemonChoice].name} está listo para el duelo.`
+    : "Elige un Pokémon para aceptar el reto.";
+  drawDexSprite($("#boat-guard-rival-sprite"), "squirtle");
+  roster.querySelectorAll("canvas[data-pokemon]").forEach(sprite => drawDexSprite(sprite, sprite.dataset.pokemon));
+}
+
+function openBoatGuardPokemonSelection() {
+  boatGuardPokemonChoice = null;
+  renderBoatGuardPokemonSelection();
+  $("#boat-guard-pokemon-dialog").showModal();
+}
+
+function openBoatGuardLossDialogue() {
+  boatGuardLines = [{
+    image: "assets/ui/boat-guard-serious.png?v=guard-order-2",
+    alt: "La guardia del puerto hablando con seriedad",
+    text: "¡Vuelve otro día! Cuando quieras intentarlo de nuevo, aquí estaré."
+  }];
+  boatGuardLineIndex = 0;
+  boatGuardLastActionLabel = "VOLVER A INTENTAR";
+  boatGuardOpensIsland = false;
+  boatGuardStartsChallenge = true;
+  renderBoatGuardLine();
+  const dialog = $("#boat-guard-dialog");
+  if (!dialog.open) dialog.showModal();
+}
+
+function openBoatGuardVictoryDialogue() {
+  boatGuardLines = [
+    {
+      image: "assets/ui/boat-guard-thinking.png?v=guard-order-2",
+      alt: "La guardia del puerto sorprendida por la victoria",
+      text: "¡Vaya, me has ganado!"
+    },
+    {
+      image: "assets/ui/boat-guard-serious.png?v=guard-order-2",
+      alt: "La guardia del puerto advirtiéndote con seriedad",
+      text: "No sé qué hay en la Isla de Hoopa... Ve con mucho cuidado, ¿vale?"
+    }
+  ];
+  boatGuardLineIndex = 0;
+  boatGuardLastActionLabel = "EMBARCAR";
+  boatGuardOpensIsland = true;
+  boatGuardStartsChallenge = false;
+  renderBoatGuardLine();
+  const dialog = $("#boat-guard-dialog");
+  if (!dialog.open) dialog.showModal();
+}
+
+function renderHoopaIslandSetup() {
+  const state = progression.getHoopaIslandStatus();
+  const bossDefeats = Math.min(3, state.bossDefeats);
+  $("#hoopa-island-setup-page .hoopa-island-kicker").textContent = hoopaBossTestMode
+    ? hoopaBossFinalTestMode ? "PRUEBA LOCAL · JEFE FINAL" : "PRUEBA LOCAL · JEFE"
+    : bossDefeats >= 3
+      ? "RETO EXTRA · MODO DESATADO TOTAL"
+      : `DESAFÍO DE HOOPA · ${bossDefeats + 1}/3`;
+  $("#hoopa-island-attempts").textContent = hoopaBossTestMode
+    ? "PRUEBA LOCAL · SIN CONSUMIR INTENTO"
+    : state.unlimitedAttempts
+      ? "INTENTOS DE HOY · ILIMITADOS"
+      : `INTENTOS DE HOY · ${state.attemptsRemaining}/3`;
+  $("#hoopa-island-entry-count").textContent = `INCURSIONES ANTERIORES · ${state.totalEntries}`;
+  const selected = $("#hoopa-island-team");
+  selected.replaceChildren();
+  const roleLabels = ["TU POKÉMON · LO CONTROLAS", "COMPAÑERO 1 · IA", "COMPAÑERO 2 · IA"];
+  const emptyLabels = ["Elige el Pokémon que controlarás", "Elige tu primer compañero", "Elige tu segundo compañero"];
+  for (let index = 0; index < 3; index += 1) {
+    const slot = document.createElement("span");
+    slot.className = "hoopa-team-slot";
+    const role = document.createElement("small");
+    role.textContent = roleLabels[index];
+    const name = document.createElement("strong");
+    name.textContent = hoopaIslandTeam[index]
+      ? POKEMON[hoopaIslandTeam[index]].name
+      : emptyLabels[index];
+    slot.append(role, name);
+    selected.append(slot);
+  }
+
+  const roster = $("#hoopa-island-roster");
+  roster.replaceChildren();
+  const available = POKEMON_KEYS.filter(key => progression.profile.collection.unlocked[key]);
+  for (const key of available) {
+    const pokemon = POKEMON[key];
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "hoopa-pokemon-choice";
+    button.setAttribute("aria-pressed", String(hoopaIslandTeam.includes(key)));
+    button.textContent = `${pokemon.name} · ${(pokemon.types || [pokemon.type]).join("/")}`;
+    button.addEventListener("click", () => {
+      if (hoopaIslandTeam.includes(key)) {
+        hoopaIslandTeam = hoopaIslandTeam.filter(member => member !== key);
+      } else if (hoopaIslandTeam.length < 3) {
+        hoopaIslandTeam = [...hoopaIslandTeam, key];
+      }
+      renderHoopaIslandSetup();
+    });
+    roster.append(button);
+  }
+
+  const challengeDescription = hoopaBossFinalTestMode
+    ? `Prueba final: Hoopa empieza desatado e invoca un Pokémon aleatorio cada ${ISLAND_BOSS_SUMMON_INTERVAL} segundos.`
+    : bossDefeats === 0
+    ? "Desafío 1/3: Hoopa se desatará al llegar a la mitad de sus PS."
+    : bossDefeats === 1
+      ? "Desafío 2/3: Hoopa vuelve con más PS y más fuerza."
+      : bossDefeats === 2
+      ? `Desafío final 3/3: Hoopa empieza desatado e invoca un Pokémon aleatorio cada ${ISLAND_BOSS_SUMMON_INTERVAL} segundos.`
+      : `Ya venciste las tres fases; puedes repetir el modo desatado total, con invocaciones cada ${ISLAND_BOSS_SUMMON_INTERVAL} segundos.`;
+  $("#hoopa-island-status").textContent = hoopaIslandTeam.length < 3
+    ? `Elige primero al Pokémon que controlarás y después a tus dos compañeros. ${challengeDescription}`
+    : hoopaBossTestMode
+      ? "Prueba local: entrarás directamente contra Hoopa. No se guardarán intentos ni recompensas."
+      : !state.unlimitedAttempts && !state.attemptsRemaining
+        ? "Has agotado tus intentos de hoy. Vuelve mañana."
+        : `Controlarás a ${POKEMON[hoopaIslandTeam[0]].name}. Tus compañeros lucharán por su cuenta; si caes, solo podrás observarlos. ${challengeDescription}`;
+  $("#hoopa-island-launch").disabled = hoopaIslandTeam.length !== 3 ||
+    (!hoopaBossTestMode && !state.unlimitedAttempts && state.attemptsRemaining === 0);
+}
+
+function openHoopaIslandIntro() {
+  hoopaIslandTeam = [];
+  if (hoopaBossTestMode) {
+    $("#hoopa-island-intro-page .hoopa-island-warning").textContent =
+      "Prueba local: irás directamente contra Hoopa, sin consumir intentos ni recibir recompensas.";
+  }
+  $("#hoopa-island-intro-page").hidden = false;
+  $("#hoopa-island-setup-page").hidden = true;
+  const dialog = $("#hoopa-island-dialog");
+  if (!dialog.open) dialog.showModal();
+}
+
+function openHoopaIslandSetup() {
+  $("#hoopa-island-intro-page").hidden = true;
+  $("#hoopa-island-setup-page").hidden = false;
+  renderHoopaIslandSetup();
+}
+
+function openHoopaIslandReturnDialogue(reward = null) {
+  const bossDefeats = progression.profile.hoopaIsland.bossDefeats;
+  boatGuardLines = bossDefeats === 1
+    ? [
+        {
+          image: "assets/ui/boat-guard-serious.png?v=guard-order-2",
+          alt: "La guardia del puerto felicitándote",
+          text: `¡Enhorabuena, ${progression.profile.username || "entrenador"}! Has derrotado a Hoopa.`
+        },
+        {
+          image: "assets/ui/boat-guard-thinking.png?v=guard-order-2",
+          alt: "La guardia del puerto preocupada por lo que viene",
+          text: "Pero esto solo es el principio: Hoopa se está haciendo más poderoso. Tendrás que derrotarlo dos veces más."
+        }
+      ]
+    : bossDefeats === 2
+      ? [
+          {
+            image: "assets/ui/boat-guard-serious.png?v=guard-order-2",
+            alt: "La guardia del puerto felicitándote",
+            text: "¡Lo has vencido por segunda vez! Solo queda un último combate."
+          },
+          {
+            image: "assets/ui/boat-guard-thinking.png?v=guard-order-2",
+            alt: "La guardia del puerto explicando el peligro",
+            text: `En la última batalla alcanzará el modo desatado total e invocará un Pokémon al azar cada ${ISLAND_BOSS_SUMMON_INTERVAL} segundos para que ataque al equipo.`
+          }
+        ]
+      : bossDefeats >= 3 && (reward?.finalVictory || !progression.profile.tower.investigated)
+        ? [
+            {
+              image: "assets/ui/boat-guard-serious.png?v=guard-order-2",
+              alt: "La guardia del puerto felicitándote por salvar la isla",
+              text: `¡Enhorabuena! El puerto y la isla están a salvo gracias a ti. Tu recompensa: ${(reward?.amount ?? 5000).toLocaleString("es-ES")} monedas y +${(reward?.eloAmount ?? 0).toLocaleString("es-ES")} ELO.`
+            },
+            {
+              image: "assets/ui/boat-guard-thinking.png?v=guard-order-2",
+              alt: "La guardia costera oye un ruido desde la sala de cofres",
+              text: "¡Oh! ¿Qué es ese ruido? ¡Proviene de la sala de cofres! Deberías ir a investigar.",
+              effect: "explosion",
+              notifyAfterContinue: true
+            }
+          ]
+        : [{
+          image: "assets/ui/boat-guard-serious.png?v=guard-order-2",
+          alt: "La guardia del puerto felicitándote",
+          text: "¡Lo has conseguido! Has derrotado tres veces a Hoopa, incluso en su modo desatado total. El puerto está a salvo gracias a ti."
+        }];
+  boatGuardLineIndex = 0;
+  boatGuardLastActionLabel = "VOLVER AL PUERTO";
+  boatGuardOpensIsland = false;
+  renderBoatGuardLine();
+  const dialog = $("#boat-guard-dialog");
+  if (!dialog.open) dialog.showModal();
+}
+
+async function settleHoopaIsland(result) {
+  if (!activeHoopaRun) {
+    result.islandRewardError = "No se encontró la incursión activa para guardar la recompensa.";
+    await showResults(result);
+    return;
+  }
+  try {
+    const reward = await progression.completeHoopaIslandRun(activeHoopaRun.runId);
+    failedHoopaReward = null;
+    activeHoopaRun = null;
+    hoopaIslandReturnDialoguePending = reward;
+    progressionUi.render();
+    await showResults({
+      ...result,
+      islandReward: reward.amount ?? 1000,
+      ...(reward.finalVictory ? { islandFinalVictory: true, islandEloReward: reward.eloAmount ?? 0 } : {})
+    });
+  } catch (error) {
+    console.error("No se pudo guardar la recompensa de la Isla de Hoopa.", error);
+    failedHoopaReward = { runId: activeHoopaRun.runId, result };
+    result.islandRewardError = error.message || "Error al guardar la recompensa.";
+    await showResults(result);
   }
 }
 
@@ -2315,9 +3822,13 @@ async function startOnlineLobby() {
   }
 }
 
-async function beginMatch(modeOverride = null) {
+async function beginMatch(modeOverride = null, towerEncounter = null) {
+  clearTimeout(islandBossAnnouncementTimer);
+  islandBossAnnouncement.classList.remove("active");
+  islandBossAnnouncement.hidden = true;
+  islandBossAnnouncement.classList.add("hidden");
   await progressionStartup;
-  if (failedResultSave) {
+  if (failedResultSave || failedHoopaReward) {
     progressionUi.showAlert("Guarda el resultado pendiente antes de iniciar otra partida.", true);
     return;
   }
@@ -2326,10 +3837,14 @@ async function beginMatch(modeOverride = null) {
     return;
   }
   const matchMode = modeOverride || pendingMatchMode || selection.mode;
+  const matchTeam = towerEncounter
+    ? getTowerProgress().team
+    : matchMode === "online"
+      ? onlineTeam
+      : matchMode === "island" ? hoopaIslandTeam : selection.team;
   if (!isTeamMode(matchMode) && !progression.profile.collection.unlocked[selection.pokemon]) {
     throw new Error("Selecciona un Pokémon desbloqueado antes de empezar.");
   }
-  const matchTeam = matchMode === "online" ? onlineTeam : selection.team;
   if (isTeamMode(matchMode) &&
       (matchTeam.length !== 3 || new Set(matchTeam).size !== 3 ||
         matchTeam.some(key => !progression.profile.collection.unlocked[key]))) {
@@ -2358,7 +3873,18 @@ async function beginMatch(modeOverride = null) {
   const effectiveStats = getPokemonEffectiveStats(leadPokemon, pokemonRecord.potential);
   const matchConfig = {
     ...selection,
+    ...(towerEncounter ? {
+      arena: towerEncounter.invasion ? "cave" : "tower",
+      difficulty: towerEncounter.invasion || towerEncounter.floor < 8 ? "normal" : "hard",
+      towerEncounter: true,
+      towerFloor: towerEncounter.floor,
+      roundMatch: towerEncounter.floor === TOWER_FLOOR_COUNT,
+      chestRoomEncounter: towerEncounter.chestRoomEncounter === true
+    } : {}),
     ...(matchMode === "online" ? { arena: onlineArena } : {}),
+    ...(matchMode === "island" ? { arena: "hoopaIsland", difficulty: "normal" } : {}),
+    ...(matchMode === "island" && hoopaBossTestMode ? { islandBossTest: true } : {}),
+    ...(matchMode === "portGuard" ? { arena: "beach", difficulty: "normal", opponentPokemon: "squirtle" } : {}),
     mode: matchMode === "online" ? "duel" : matchMode,
     pokemon: leadPokemon,
     playerStatMultiplier: matchMode === "online" ? 1 : effectiveStats.multiplier,
@@ -2378,7 +3904,7 @@ async function beginMatch(modeOverride = null) {
         online: true,
         onlineRole: onlineMatchData.role,
         opponentTeam: onlineMatchData.opponentTeam
-      } : {})
+      } : towerEncounter ? { opponentTeam: towerEncounter.opponentTeam } : {})
     } : {}),
     matchId: globalThis.crypto?.randomUUID
       ? globalThis.crypto.randomUUID()
@@ -2390,10 +3916,30 @@ async function beginMatch(modeOverride = null) {
   const spriteKeys = [...new Set([
     leadPokemon,
     ...(matchConfig.pokemonTeam || []).map(member => member.species),
-    ...opponentKeys
+    ...opponentKeys,
+    ...(matchMode === "island" ? ["hoopa", "hoopa_unbound"] : []),
+    ...(matchMode === "portGuard" ? ["squirtle"] : [])
   ])];
   await Promise.all(spriteKeys.map(loadPokemonAssets));
+  let hoopaRun = null;
+  if (matchMode === "island") {
+    if (hoopaBossTestMode) {
+      activeHoopaRun = null;
+      matchConfig.islandPowerMultiplier = hoopaBossFinalTestMode ? 1.7 : 1;
+      matchConfig.islandBossFinalForm = hoopaBossFinalTestMode;
+    } else {
+      hoopaRun = await progression.startHoopaIslandRun();
+      const completedBossDefeats = Math.min(3, hoopaRun.bossDefeats);
+      matchConfig.islandPowerMultiplier = [1, 1.25, 1.7][Math.min(2, completedBossDefeats)];
+      matchConfig.islandBossFinalForm = completedBossDefeats >= 2;
+      activeHoopaRun = hoopaRun;
+    }
+    clearTimeout(hoopaWaveAdvanceTimer);
+    hoopaWaveAdvanceTimer = 0;
+  }
   activeMatchId = matchConfig.matchId;
+  hideTowerOpponentEntrance();
+  towerOpponentEntranceMatchId = null;
   if (matchMode === "ranked") {
     const opponentElo = getRankedOpponentElo(progression.profile.ranked.elo);
     activeRankedMatch = { matchId: activeMatchId, opponentElo };
@@ -2405,9 +3951,12 @@ async function beginMatch(modeOverride = null) {
   progressionUi?.close();
   onlineScreen.classList.add("hidden");
   setupScreen.classList.add("hidden");
+  towerScreen.classList.remove("chest-room-event");
+  towerScreen.hidden = true;
   combatScreen.classList.remove("hidden");
   renderer.resize();
   combat.start(matchConfig);
+  if ($("#hoopa-island-dialog").open) $("#hoopa-island-dialog").close();
   playSound("start");
   overlay.classList.add("hidden");
   overlay.classList.remove("victory");
@@ -2416,7 +3965,10 @@ async function beginMatch(modeOverride = null) {
   lastFrame = performance.now();
   onlineSnapshotTimer = 0;
   lastOnlinePointerSent = 0;
-  $("#retry-button").hidden = matchMode === "online";
+  $("#retry-button").hidden = matchMode === "online" || matchMode === "island";
+  if (towerCeruledgeTestMode && towerEncounter?.floor === TOWER_FLOOR_COUNT) {
+    togglePause(true);
+  }
   animationFrame = requestAnimationFrame(tick);
 }
 
@@ -2454,8 +4006,55 @@ function showNotice(message) {
   noticeTimer = setTimeout(() => { notice.textContent = ""; }, 1500);
 }
 
+function showIslandBossAnnouncement(phase, eyebrow, title, duration, onComplete = () => {}) {
+  clearTimeout(islandBossAnnouncementTimer);
+  const eyebrowElement = islandBossAnnouncement.querySelector("span");
+  const titleElement = islandBossAnnouncement.querySelector("strong");
+  eyebrowElement.textContent = eyebrow;
+  titleElement.textContent = title;
+  islandBossAnnouncement.dataset.phase = phase;
+  islandBossAnnouncement.classList.remove("active");
+  islandBossAnnouncement.hidden = true;
+  islandBossAnnouncement.classList.add("hidden");
+  void islandBossAnnouncement.offsetWidth;
+  islandBossAnnouncement.hidden = false;
+  islandBossAnnouncement.classList.remove("hidden");
+  islandBossAnnouncement.classList.add("active");
+  islandBossAnnouncementTimer = window.setTimeout(() => {
+    islandBossAnnouncement.classList.remove("active");
+    islandBossAnnouncement.hidden = true;
+    islandBossAnnouncement.classList.add("hidden");
+    delete islandBossAnnouncement.dataset.phase;
+    eyebrowElement.textContent = "UNA ENERGÍA ANTIGUA SE LIBERA";
+    titleElement.textContent = "HOOPA HA DESPERTADO";
+    islandBossAnnouncementTimer = 0;
+    onComplete();
+  }, duration);
+}
+
+function showIslandBossAwakening(onComplete = () => {}) {
+  const companionsDefeated = Boolean(combat?.islandCompanionsEliminatedByBoss);
+  showIslandBossAnnouncement(
+    "awakening",
+    companionsDefeated ? "TUS COMPAÑEROS HAN CAÍDO" : "UNA ENERGÍA ANTIGUA SE LIBERA",
+    "HOOPA HA DESPERTADO",
+    3200,
+    onComplete
+  );
+}
+
+function showIslandBossEnrage() {
+  showIslandBossAnnouncement(
+    "enraged",
+    "EL SELLO SE HA ROTO",
+    "HOOPA DESATADO",
+    4767
+  );
+}
+
 function togglePause(force) {
-  if (!combat || combat.finished) return;
+  if (!combat || combat.finished || combat.islandBossAwakening ||
+      combat.islandBossSpecialCinematic || combat.islandBossVictoryCinematic) return;
   if (combat.online) {
     showNotice("La pausa no está disponible en PvP online");
     return;
@@ -2489,10 +4088,19 @@ async function showResults(result) {
   const tied = Boolean(result.rounds && result.rounds.player === result.rounds.opponents);
   const isRanked = result.mode === "ranked" && activeRankedMatch;
   const isUnranked = !isRanked && (result.mode === "duel" || result.mode === "brawl");
+  const isIsland = result.mode === "island";
+  const isIslandBossTest = isIsland && result.islandBossTest;
+  const isIslandFinalVictory = isIsland && result.win && !isIslandBossTest &&
+    (result.islandFinalVictory ||
+      progression.profile.hoopaIsland.bossDefeats >= 3 && !progression.profile.tower.investigated);
+  const isPortGuard = result.mode === "portGuard";
+  portGuardLossDialoguePending = isPortGuard && !result.win;
+  portGuardVictoryDialoguePending = false;
+  let portGuardProgressError = "";
   let rankedRecord = null;
   let unrankedRecord = null;
   $("#retry-button").disabled = true;
-  $("#retry-button").hidden = result.mode === "online";
+  $("#retry-button").hidden = result.mode === "online" || isIsland || isPortGuard;
   $("#setup-button").disabled = true;
   $("#retry-save-button").hidden = true;
   if (isRanked) {
@@ -2537,25 +4145,80 @@ async function showResults(result) {
       resultSaveErrorMessage = error.message || "Error de escritura del perfil.";
       $("#retry-save-button").hidden = false;
     }
+  } else if (isPortGuard && result.win) {
+    try {
+      await progression.completeBoatGuardChallenge();
+      failedResultSave = null;
+      resultSaveErrorMessage = "";
+      portGuardVictoryDialoguePending = true;
+      progressionUi.render();
+    } catch (error) {
+      console.error("No se pudo guardar el permiso de acceso al barco.", error);
+      failedResultSave = { result, mode: "portGuard" };
+      resultSaveErrorMessage = error.message || "Error al guardar el progreso de la historia.";
+      portGuardProgressError = resultSaveErrorMessage;
+      $("#retry-save-button").hidden = false;
+    }
   } else {
     failedResultSave = null;
   }
-  if (rankedRecord?.promotions?.length) await showRankPromotion(rankedRecord);
+  if (isIsland && result.islandRewardError) $("#retry-save-button").hidden = !failedHoopaReward;
+  if (rankedRecord?.promotions?.length) {
+    await showRankPromotion(rankedRecord);
+    await showRankPromotionThanks(rankedRecord);
+  }
   overlay.classList.remove("hidden");
   overlay.classList.toggle("victory", result.win);
   playSound(tied ? "ui" : result.win ? "victory" : "defeat");
-  $("#overlay-eyebrow").textContent = isRanked ? "RESULTADO RANKED" : tied ? "EMPATE" : result.win ? "VICTORIA" : "COMBATE FINALIZADO";
-  $("#overlay-title").textContent = isRanked
+  $("#overlay-eyebrow").textContent = isIsland
+    ? "INCURSIÓN · ISLA DE HOOPA"
+    : isPortGuard ? "PRUEBA DE ACCESO · PUERTO"
+    : isRanked ? "RESULTADO RANKED" : tied ? "EMPATE" : result.win ? "VICTORIA" : "COMBATE FINALIZADO";
+  $("#overlay-title").textContent = isIsland
+    ? isIslandBossTest
+      ? result.win ? "¡HOOPA HA SIDO DERROTADO!" : "FIN DE LA PRUEBA"
+      : result.islandRewardError
+      ? "Hoopa ha caído, pero falta guardar la recompensa"
+      : result.win ? "¡HOOPA HA SIDO DERROTADO!" : "FIN DE LA INCURSIÓN"
+    : isPortGuard
+    ? portGuardProgressError
+      ? "¡Has ganado, pero falta guardar el permiso!"
+      : result.win ? "¡TE HAS GANADO EL PASO!" : "¡LA GUARDIA TE HA VENCIDO!"
+    : isRanked
     ? tied ? "¡EMPATE RANKED!" : result.win ? "¡VICTORIA RANKED!" : "DERROTA RANKED"
     : tied ? "¡EMPATE!" : result.win ? "¡VICTORIA!" : result.reason;
   const summary = result.win ? "Buen control de espacio. ¿Una más?" : "Elige otro enfoque y vuelve a entrar.";
   const roundSummary = result.rounds
     ? ` Marcador por rondas: ${result.rounds.player}–${result.rounds.opponents}.`
     : "";
-  const saveFailed = Boolean((isRanked && !rankedRecord) || (isUnranked && !unrankedRecord));
-  $("#overlay-copy").textContent = saveFailed
+  const saveFailed = Boolean((isRanked && !rankedRecord) || (isUnranked && !unrankedRecord) ||
+    portGuardProgressError ||
+    (isIsland && result.islandRewardError));
+  const portGuardSummary = portGuardProgressError
+    ? `Has vencido a Squirtle, pero no se pudo guardar el permiso para embarcar. Reintenta el guardado. ${portGuardProgressError}`
+    : result.win
+      ? "¡Has vencido a Squirtle! Vuelve al puerto: la guardia quiere hablar contigo antes de embarcar."
+        : "Esta vez no ha podido ser. Vuelve al puerto para hablar con la guardia; podrás intentarlo de nuevo cuando estés listo.";
+  $("#overlay-copy").textContent = isPortGuard
+    ? portGuardSummary
+    : isIsland
+    ? isIslandBossTest
+      ? result.win
+        ? "Combate local de prueba completado. No se consumió ningún intento ni se guardaron recompensas."
+        : "La prueba local terminó. No se consumió ningún intento ni se guardaron recompensas."
+      : result.islandRewardError
+      ? `La victoria se completó, pero no se pudo guardar el premio: ${result.islandRewardError}`
+      : result.win
+        ? isIslandFinalVictory
+          ? `Has superado las cuatro hordas y derrotado a Hoopa por última vez. Recompensa: ${result.islandReward ?? 0} monedas y +${result.islandEloReward ?? 0} ELO.`
+          : `Has superado las cuatro hordas y derrotado a Hoopa. Recompensa: ${result.islandReward ?? 0} monedas.`
+        : "Tu equipo ha caído. Esta incursión cuenta como uno de los tres intentos diarios."
+    : saveFailed
     ? `La partida terminó, pero no se pudo guardar su progreso. Reintenta antes de iniciar otra partida. ${resultSaveErrorMessage}`
     : `${summary}${roundSummary}`;
+  $("#setup-button").textContent = isIslandFinalVictory
+    ? "HABLAR CON LA GUARDIA"
+    : isIsland || isPortGuard ? "VOLVER AL PUERTO" : "CAMBIAR SELECCIÓN";
   $("#resume-button").classList.add("hidden");
   const hasPlace = result.mode === "brawl" && result.place && !tied;
   $("#result-stats").classList.toggle("ranked", Boolean(hasPlace));
@@ -2566,7 +4229,13 @@ async function showResults(result) {
   const rankedError = saveFailed
     ? `<div class="ranked-save-error" role="alert">ERROR DE GUARDADO<br><small>${escapeText(resultSaveErrorMessage)}</small></div>`
     : "";
-  $("#result-stats").innerHTML = result.mode === "online"
+  $("#result-stats").innerHTML = isPortGuard
+    ? `<div class="result-stat"><b>${result.win && !portGuardProgressError ? "ACCESO CONCEDIDO" : result.win ? "GUARDANDO..." : "RETO PENDIENTE"}</b><small>UNO CONTRA UNO</small></div>`
+    : isIsland
+    ? `${result.win && !result.islandRewardError && !isIslandBossTest ? `<div class="result-stat"><b>+${result.islandReward ?? 0}</b><small>MONEDAS</small></div>${result.islandFinalVictory ? `<div class="result-stat"><b>+${result.islandEloReward ?? 0}</b><small>ELO</small></div>` : ""}` : ""}<div class="result-stat"><b>${result.kills}</b><small>ELIMINACIONES</small></div>
+      <div class="result-stat"><b>${result.damage}</b><small>DAÑO CAUSADO</small></div>
+      <div class="result-stat"><b>${Math.floor(result.time)} s</b><small>EN ARENA</small></div>`
+    : result.mode === "online"
     ? '<div class="unranked-save-note">PVP AMISTOSO · SIN CAMBIOS DE ELO NI PROGRESO</div>'
     : `${rankedSummary}${rankedError}${place}${unrankedRecord ? `<div class="unranked-save-note">ESTADÍSTICAS DE COLECCIÓN GUARDADAS · SIN CAMBIOS DE ELO</div>` : ""}<div class="result-stat"><b>${result.kills}</b><small>ELIMINACIONES</small></div>
       <div class="result-stat"><b>${result.damage}</b><small>DAÑO CAUSADO</small></div>
@@ -2614,6 +4283,20 @@ async function showRankPromotion(record) {
   promotionOverlay.replaceChildren();
 }
 
+function showRankPromotionThanks(record) {
+  const promotedRanks = record.promotions
+    .map(rankId => RANKS.find(rank => rank.id === rankId))
+    .filter(Boolean);
+  const finalRank = promotedRanks[promotedRanks.length - 1] || getRankForElo(record.eloAfter);
+  const message = promotedRanks.length > 1
+    ? `¡Has subido varios rangos y ahora eres ${finalRank.name}! Lo estás haciendo genial; sigue así, cada combate te acerca más a la cima.`
+    : `¡Has ascendido a ${finalRank.name}! Tu esfuerzo está dando frutos; sigue así, vas por muy buen camino.`;
+  const dialog = $("#ranked-congratulations-dialog");
+  $("#ranked-congratulations-message").textContent = message;
+  dialog.showModal();
+  return new Promise(resolve => dialog.addEventListener("close", resolve, { once: true }));
+}
+
 function renderRankedResult(record) {
   const finalRank = getRankForElo(record.eloAfter);
   const sign = record.eloChange > 0 ? "+" : "";
@@ -2635,6 +4318,18 @@ function returnToSetup() {
     progressionUi.showAlert("Guarda el resultado pendiente antes de salir de esta partida.", true);
     return;
   }
+  if (failedHoopaReward) {
+    showNotice("Guarda la recompensa pendiente antes de salir de esta partida.");
+    return;
+  }
+  if (activeTowerEncounter) {
+    activeTowerEncounter = null;
+    towerCombatHud.hidden = true;
+    towerScreen.hidden = true;
+  }
+  clearTimeout(hoopaWaveAdvanceTimer);
+  hoopaWaveAdvanceTimer = 0;
+  if (activeMatchMode === "island") activeHoopaRun = null;
   const returnToOnline = activeMatchMode === "online";
   releaseTouchJoystick();
   cancelAnimationFrame(animationFrame);
@@ -2651,19 +4346,25 @@ function returnToSetup() {
   combat.setPaused(true);
   combatScreen.classList.add("hidden");
   setupScreen.scrollTop = 0;
+  setupScreen.classList.remove("ranked-preparation-active");
+  practiceTerminal.hidden = true;
   setupScreen.classList.remove("hidden");
   onlineScreen.classList.toggle("hidden", !returnToOnline);
   if (returnToOnline) {
     progressionUi?.close();
     $(".setup-layout").classList.add("hidden");
     $("#progression-quicknav").hidden = true;
-  } else {
+  } else if (practiceWorldActive) {
+    progressionUi?.close();
     $(".setup-layout").classList.remove("hidden");
+  } else {
+    progressionUi?.open("home");
   }
   activeMatchMode = null;
   pendingMatchMode = null;
   activeRankedMatch = null;
   $("#retry-button").hidden = false;
+  $("#setup-button").textContent = "Cambiar selección";
   onlineCopyCode.hidden = true;
   onlineCodeInput.value = "";
   renderOnlineTeamSelection();
@@ -2673,8 +4374,115 @@ function returnToSetup() {
 }
 
 $("#start-match").addEventListener("click", () => {
-  if (practiceWorldActive && !practiceTerminal.hidden) closePracticeTerminal();
+  if (!practiceTerminal.hidden) {
+    if (practiceWorldActive) closePracticeTerminal();
+    else {
+      practiceTerminal.hidden = true;
+      setupScreen.classList.remove("ranked-preparation-active");
+      progressionUi?.helper.setContext(null);
+    }
+  }
   beginMatch().catch(reportOnlineError);
+});
+towerScreen.addEventListener("click", event => {
+  if (!(event.target instanceof Element)) return;
+  const removeButton = event.target.closest("[data-tower-remove]");
+  if (removeButton && !removeButton.disabled) {
+    towerDraftTeam = towerDraftTeam.filter(key => key !== removeButton.dataset.towerRemove);
+    renderTowerTeamPanel();
+    return;
+  }
+  const pokemonButton = event.target.closest("[data-tower-pokemon]");
+  if (pokemonButton && !pokemonButton.disabled) {
+    const key = pokemonButton.dataset.towerPokemon;
+    towerDraftTeam = towerDraftTeam.includes(key)
+      ? towerDraftTeam.filter(selected => selected !== key)
+      : [...towerDraftTeam, key].slice(0, 3);
+    renderTowerTeamPanel();
+    return;
+  }
+  if (event.target.closest("#tower-team-start")) {
+    saveTowerTeamAndBegin().catch(error => {
+      console.error("No se pudo guardar el equipo de la Torre.", error);
+      towerTeamMessage.textContent = `No se pudo guardar el equipo: ${error.message}`;
+    });
+    return;
+  }
+  if (event.target.closest("#tower-floor-team")) {
+    openTowerFloorTeamPicker();
+    return;
+  }
+  if (event.target.closest("#tower-dialogue-next")) {
+    if (towerDialogueTypingActive) {
+      finishTowerDialogueTyping();
+      return;
+    }
+    towerDialogueIndex += 1;
+    if (towerDialogueIndex < towerDialogueLines.length) {
+      renderTowerDialogueLine();
+      return;
+    }
+    const onComplete = towerDialogueOnComplete;
+    towerDialogueLines = [];
+    towerDialogueOnComplete = null;
+    onComplete?.();
+    return;
+  }
+  const actionButton = event.target.closest("[data-tower-action]");
+  if (!actionButton) return;
+  const action = actionButton.dataset.towerAction;
+  if (action === "start-floor" || action === "start-invasion") {
+    startTowerExpeditionMatch().catch(error => {
+      console.error("No se pudo iniciar el encuentro de la Torre.", error);
+      renderTowerLanding(`No se pudo iniciar el combate: ${error.message}`);
+    });
+  } else if (action === "replay") {
+    saveTowerProgress(progress => {
+      progress.unlocked = false;
+      progress.investigated = false;
+      progress.gengarDefeated = false;
+      progress.currentFloor = 1;
+      progress.floorCleared = false;
+      progress.highestFloor = 0;
+      progress.previousFloorPokemon = [];
+      progress.defeatedGuardians = [];
+      progress.completed = false;
+      progress.team = [];
+      progress.nextObjective = `Derrota a los ${TOWER_INVASION_COUNT} Pokémon espectrales que han invadido el salón de cofres.`;
+    }).then(() => {
+      towerFloorNumber = null;
+      towerFloorOpponentTeam = [];
+      towerScreen.hidden = true;
+      towerScreen.classList.remove("chest-room-event");
+      setupScreen.classList.remove("hidden");
+      progressionUi?.open("chests");
+    }).catch(error => {
+      console.error("No se pudo reiniciar la expedición de la Torre.", error);
+      renderTowerResult("No se pudo reiniciar", error.message, "", "replay", "REINTENTAR", "ERROR");
+    });
+  } else if (action === "save-retry" && pendingTowerVictory) {
+    activeTowerEncounter = pendingTowerVictory.encounter;
+    handleTowerMatchEnd({ win: true }).catch(error => {
+      console.error("No se pudo reintentar el guardado de la Torre.", error);
+      renderTowerResult("No se pudo guardar la victoria", error.message, "", "save-retry", "REINTENTAR GUARDADO", "ERROR DE GUARDADO");
+    });
+  }
+});
+$("#tower-floor-exit").addEventListener("click", exitTowerFloorExploration);
+towerFloorStage.addEventListener("pointerdown", handleTowerFloorPointer);
+$("#tower-back").addEventListener("click", () => {
+  if (towerScreen.classList.contains("chest-room-event")) {
+    towerScreen.hidden = true;
+    towerScreen.classList.remove("chest-room-event");
+    return;
+  }
+  towerDialogueLines = [];
+  towerDialogueIndex = 0;
+  towerDialogueOnComplete = null;
+  stopTowerDialogueTyping();
+  towerScreen.hidden = true;
+  setupScreen.classList.remove("hidden");
+  progressionUi?.open("home");
 });
 $("#online-create").addEventListener("click", () => {
   onlineIntent = { role: "host" };
@@ -2691,6 +4499,71 @@ $("#online-join").addEventListener("click", () => {
   startOnlineLobby();
 });
 $("#online-back-to-menu").addEventListener("click", returnToMenuFromOnline);
+$("#online-maintenance-close").addEventListener("click", () => $("#online-maintenance-dialog").close());
+$("#news-close").addEventListener("click", () => $("#news-dialog").close());
+$("#news-close-footer").addEventListener("click", () => $("#news-dialog").close());
+$("#boat-guard-next").addEventListener("click", () => {
+  if (boatGuardLineIndex < boatGuardLines.length - 1) {
+    boatGuardLineIndex += 1;
+    renderBoatGuardLine();
+    return;
+  }
+  const notifyAboutTower = boatGuardLines[boatGuardLineIndex]?.notifyAfterContinue;
+  const startsChallenge = boatGuardStartsChallenge;
+  $("#boat-guard-dialog").close();
+  if (notifyAboutTower) {
+    progressionUi?.helper.showNotification(
+      "¡Entrenador, es urgente! Ha habido una explosión en la sala de cofres. Ve allí cuanto antes; algo ha atravesado la compuerta.",
+      "thinking"
+    );
+  }
+  if (startsChallenge) {
+    openBoatGuardPokemonSelection();
+    return;
+  }
+  if (boatGuardOpensIsland) {
+    boatGuardOpensIsland = false;
+    openHoopaIslandIntro();
+  }
+});
+$("#boat-guard-pokemon-cancel").addEventListener("click", () => {
+  $("#boat-guard-pokemon-dialog").close();
+  $("#boat-guard-dialog").showModal();
+});
+$("#boat-guard-pokemon-start").addEventListener("click", () => {
+  if (!boatGuardPokemonChoice || !progression.profile.collection.unlocked[boatGuardPokemonChoice]) {
+    renderBoatGuardPokemonSelection();
+    $("#boat-guard-pokemon-status").textContent = "Elige un Pokémon desbloqueado para continuar.";
+    return;
+  }
+  selection.pokemon = boatGuardPokemonChoice;
+  boatGuardStartsChallenge = false;
+  $("#boat-guard-pokemon-dialog").close();
+  beginMatch("portGuard").catch(error => {
+    console.error("No se pudo iniciar el duelo de la guardia del puerto.", error);
+    boatGuardStartsChallenge = true;
+    $("#boat-guard-pokemon-status").textContent = error.message || "No se pudo iniciar el combate.";
+    $("#boat-guard-pokemon-dialog").showModal();
+  });
+});
+$("#hoopa-island-close").addEventListener("click", () => $("#hoopa-island-dialog").close());
+$("#hoopa-island-intro-next").addEventListener("click", openHoopaIslandSetup);
+$("#hoopa-island-back").addEventListener("click", () => {
+  $("#hoopa-island-setup-page").hidden = true;
+  $("#hoopa-island-intro-page").hidden = false;
+});
+$("#hoopa-island-launch").addEventListener("click", () => {
+  beginMatch("island").catch(error => {
+    console.error("No se pudo iniciar la incursión de Hoopa.", error);
+    renderHoopaIslandSetup();
+    $("#hoopa-island-status").textContent = error.message || "No se pudo iniciar la incursión.";
+  });
+});
+document.addEventListener("click", event => {
+  if (!(event.target instanceof Element) || !event.target.closest("[data-action='open-news']")) return;
+  const newsDialog = $("#news-dialog");
+  if (!newsDialog.open) newsDialog.showModal();
+});
 $("#account-button").addEventListener("click", () => showAccountDialog());
 $("#welcome-account-button").addEventListener("click", () => showAccountDialog("login"));
 $("#account-close").addEventListener("click", () => $("#account-dialog").close());
@@ -2818,22 +4691,92 @@ onlineCopyCode.addEventListener("click", async () => {
 });
 $("#pause-button").addEventListener("click", () => togglePause());
 $("#resume-button").addEventListener("click", () => togglePause(false));
-$("#retry-button").addEventListener("click", () => beginMatch(
-  activeMatchMode === "ranked" ? "ranked" : activeMatchMode === "online" ? "online" : selection.mode
-).catch(reportOnlineError));
-$("#setup-button").addEventListener("click", returnToSetup);
-$("#retry-save-button").addEventListener("click", async () => {
-  if (!failedResultSave) return;
-  $("#retry-save-button").disabled = true;
-  await showResults(failedResultSave.result);
-  $("#retry-save-button").disabled = false;
+$("#retry-button").addEventListener("click", () => {
+  if (activeTowerEncounter) {
+    activeTowerEncounter = null;
+    towerScreen.hidden = false;
+    startTowerExpeditionMatch().catch(error => {
+      console.error("No se pudo reintentar el combate de la Torre.", error);
+      renderTowerLanding(`No se pudo reiniciar el combate: ${error.message}`);
+    });
+    return;
+  }
+  beginMatch(
+    activeMatchMode === "ranked" ? "ranked"
+      : activeMatchMode === "online" ? "online"
+        : activeMatchMode === "portGuard" ? "portGuard"
+          : selection.mode
+  ).catch(reportOnlineError);
 });
+$("#setup-button").addEventListener("click", () => {
+  const showPortGuardVictoryDialogue = portGuardVictoryDialoguePending;
+  portGuardVictoryDialoguePending = false;
+  const showPortGuardLossDialogue = portGuardLossDialoguePending;
+  portGuardLossDialoguePending = false;
+  const returnDialogueReward = hoopaIslandReturnDialoguePending;
+  hoopaIslandReturnDialoguePending = null;
+  const towerStoryPending = progression.profile.hoopaIsland.bossDefeats >= 3 &&
+    !progression.profile.tower.investigated;
+  returnToSetup();
+  if (showPortGuardVictoryDialogue) openBoatGuardVictoryDialogue();
+  else if (showPortGuardLossDialogue) openBoatGuardLossDialogue();
+  else if (returnDialogueReward || towerStoryPending) openHoopaIslandReturnDialogue(returnDialogueReward);
+});
+$("#retry-save-button").addEventListener("click", async () => {
+  $("#retry-save-button").disabled = true;
+  try {
+    if (failedHoopaReward) {
+      const pending = failedHoopaReward;
+      const reward = await progression.completeHoopaIslandRun(pending.runId);
+      const { islandRewardError, ...result } = pending.result;
+      failedHoopaReward = null;
+      activeHoopaRun = null;
+      hoopaIslandReturnDialoguePending = reward;
+      progressionUi.render();
+      await showResults({
+        ...result,
+        islandReward: reward.amount ?? 1000,
+        ...(reward.finalVictory ? { islandFinalVictory: true, islandEloReward: reward.eloAmount ?? 0 } : {})
+      });
+    } else if (failedResultSave) {
+      await showResults(failedResultSave.result);
+    }
+  } catch (error) {
+    console.error("No se pudo reintentar el guardado de la recompensa de Hoopa.", error);
+    if (failedHoopaReward) {
+      const result = {
+        ...failedHoopaReward.result,
+        islandRewardError: error.message || "Error al guardar la recompensa."
+      };
+      failedHoopaReward = { ...failedHoopaReward, result };
+      await showResults(result);
+    } else {
+      showNotice(error.message || "No se pudo guardar el resultado.");
+    }
+  } finally {
+    $("#retry-save-button").disabled = false;
+  }
+});
+$("#ranked-congratulations-thanks").addEventListener("click", () => {
+  $("#ranked-congratulations-dialog").close();
+});
+$("#ranked-congratulations-dialog").addEventListener("cancel", event => event.preventDefault());
 
 window.addEventListener("keydown", event => {
+  if ($("#ranked-congratulations-dialog").open) return;
   if (handlePracticeWorldKeyDown(event)) return;
+  if (!towerScreen.hidden) {
+    handleTowerFloorKeyDown(event);
+    return;
+  }
   if (event.code === "Escape" && !pokemonPicker.classList.contains("hidden")) {
     setPokemonPickerOpen(false);
     pokemonPickerToggle.focus();
+    return;
+  }
+  if (event.code === "Escape" && setupScreen.classList.contains("ranked-preparation-active")) {
+    event.preventDefault();
+    closePracticeTerminal();
     return;
   }
   if (!setupScreen.classList.contains("hidden")) return;
@@ -2862,6 +4805,10 @@ window.addEventListener("keydown", event => {
 window.addEventListener("keyup", event => {
   if (practiceWorldActive && !setupScreen.classList.contains("hidden")) {
     practiceHeldKeys.delete(event.code);
+    return;
+  }
+  if (!towerScreen.hidden) {
+    if (towerScreen.classList.contains("is-floor-exploring")) towerFloorHeldKeys.delete(event.code);
     return;
   }
   if (combat?.online && combat.onlineRole === "guest") {

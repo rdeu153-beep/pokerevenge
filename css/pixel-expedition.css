@@ -120,13 +120,13 @@
   display: grid;
   gap: 2px;
   color: var(--px-muted);
-  font-size: 9px;
+  font-size: 8.1px;
   letter-spacing: .12em;
 }
 
 #arena-app.pixel-adventure-ui .lobby-brand span strong {
   color: var(--px-ink);
-  font: 700 13px/1.2 "Pixelify Sans", "Courier New", monospace;
+  font: 700 11.7px/1.2 "Pixelify Sans", "Courier New", monospace;
   letter-spacing: .025em;
 }
 
@@ -139,7 +139,7 @@
   border-radius: 5px;
   background: #edf5d7;
   color: #3e7651;
-  font-size: 9px;
+  font-size: 8.1px;
   font-weight: 800;
   letter-spacing: .08em;
 }
@@ -164,7 +164,7 @@
   padding: 6px 9px;
   border-block: 1px solid rgba(62, 117, 81, .3);
   color: var(--px-muted);
-  font-size: 11px;
+  font-size: 9.9px;
 }
 
 #arena-app.pixel-adventure-ui .quick-profile-summary {
@@ -206,7 +206,7 @@
   border-radius: 5px;
   background: #fff8df;
   color: #315e49;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 800;
   letter-spacing: .04em;
 }
@@ -218,7 +218,7 @@
 
 #arena-app.pixel-adventure-ui #progression-menu-toggle span {
   margin-left: 5px;
-  font-size: 16px;
+  font-size: 14.4px;
 }
 
 #arena-app.pixel-adventure-ui .progression-alert {
@@ -233,7 +233,7 @@
   background: #f8f6df;
   box-shadow: 0 4px 0 rgba(68, 127, 79, .2);
   color: #315844;
-  font-size: 13px;
+  font-size: 11.7px;
 }
 
 #arena-app.pixel-adventure-ui .progression-alert.is-error {
@@ -308,13 +308,13 @@
 #arena-app.pixel-adventure-ui .pixel-player-chip small,
 #arena-app.pixel-adventure-ui .pixel-wallet small {
   color: var(--px-muted);
-  font-size: 9px;
+  font-size: 8.1px;
   font-weight: 800;
   letter-spacing: .1em;
 }
 
 #arena-app.pixel-adventure-ui .pixel-home-brand strong {
-  font: 700 13px/1.2 "Pixelify Sans", "Courier New", monospace;
+  font: 700 11.7px/1.2 "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .pixel-weather {
@@ -324,7 +324,7 @@
   padding: 9px 12px;
   border-inline: 1px solid #d5d9bb;
   color: #587d61;
-  font-size: 9px;
+  font-size: 8.1px;
   font-weight: 800;
   letter-spacing: .08em;
   white-space: nowrap;
@@ -341,7 +341,7 @@
 
 #arena-app.pixel-adventure-ui .pixel-weather b {
   color: #d5784f;
-  font: 700 15px "Pixelify Sans", "Courier New", monospace;
+  font: 700 13.5px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .pixel-player-chip,
@@ -375,7 +375,7 @@
   max-width: 150px;
   overflow: hidden;
   color: var(--px-ink);
-  font-size: 12px;
+  font-size: 10.8px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -383,7 +383,7 @@
 #arena-app.pixel-adventure-ui .pixel-player-chip > b {
   margin-left: 5px;
   color: var(--px-leaf);
-  font-size: 17px;
+  font-size: 15.3px;
 }
 
 #arena-app.pixel-adventure-ui .pixel-wallet {
@@ -401,7 +401,7 @@
 #arena-app.pixel-adventure-ui .pixel-wallet i {
   margin-left: auto;
   color: #9c7228;
-  font-size: 18px;
+  font-size: 16.2px;
   font-style: normal;
   font-weight: 800;
 }
@@ -433,7 +433,7 @@
   gap: 7px;
   margin: 0 0 10px;
   color: #527b5f;
-  font-size: 9px;
+  font-size: 8.1px;
   font-weight: 800;
   letter-spacing: .08em;
 }
@@ -442,13 +442,13 @@
   padding: 4px 6px;
   background: #e9b94e;
   color: #4d5837;
-  font: 700 10px "Pixelify Sans", "Courier New", monospace;
+  font: 700 9px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .pixel-home-intro h1 {
   margin: 0;
   color: #21463d;
-  font: 700 clamp(32px, 4.5vw, 61px)/.98 "Pixelify Sans", "Courier New", monospace;
+  font: 700 clamp(28.8px, 4.05vw, 54.9px)/.98 "Pixelify Sans", "Courier New", monospace;
   letter-spacing: -.025em;
   text-shadow: 0 2px 0 rgba(255, 255, 255, .68);
 }
@@ -462,7 +462,7 @@
   max-width: 290px;
   margin: 12px 0 17px;
   color: #3e6255;
-  font-size: 13px;
+  font-size: 11.7px;
   line-height: 1.55;
 }
 
@@ -492,14 +492,14 @@
 
 #arena-app.pixel-adventure-ui .pixel-rank-ticket small {
   color: var(--px-muted);
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 800;
   letter-spacing: .09em;
 }
 
 #arena-app.pixel-adventure-ui .pixel-rank-ticket strong {
   color: var(--px-ink);
-  font-size: 11px;
+  font-size: 9.9px;
 }
 
 #arena-app.pixel-adventure-ui .pixel-rank-ticket > i {
@@ -530,7 +530,7 @@
   border-radius: 4px;
   background: rgba(255, 248, 220, .78);
   color: #52745b;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
   letter-spacing: .12em;
 }
@@ -577,14 +577,14 @@
 
 #arena-app.pixel-adventure-ui .pixel-partner-plaque small {
   color: var(--px-muted);
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 800;
   letter-spacing: .08em;
 }
 
 #arena-app.pixel-adventure-ui .pixel-partner-plaque strong {
   color: #2e593f;
-  font: 700 15px "Pixelify Sans", "Courier New", monospace;
+  font: 700 13.5px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .pixel-partner-plaque > b {
@@ -592,7 +592,7 @@
   border-radius: 3px;
   background: #8fc97d;
   color: #28523b;
-  font-size: 7px;
+  font-size: 6.3px;
   letter-spacing: .06em;
 }
 
@@ -615,12 +615,12 @@
 
 #arena-app.pixel-adventure-ui .pixel-destination-board > header span {
   color: #315a46;
-  font: 700 15px "Pixelify Sans", "Courier New", monospace;
+  font: 700 13.5px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .pixel-destination-board > header small {
   color: var(--px-muted);
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 800;
   letter-spacing: .1em;
 }
@@ -664,7 +664,7 @@
   border-radius: 4px;
   background: rgba(255, 255, 255, .56);
   color: #3b7852;
-  font: 700 13px "Pixelify Sans", "Courier New", monospace;
+  font: 700 11.7px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .pixel-route-online .pixel-route-index {
@@ -679,19 +679,19 @@
 
 #arena-app.pixel-adventure-ui .pixel-route-copy small {
   color: #5d7d60;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 900;
   letter-spacing: .1em;
 }
 
 #arena-app.pixel-adventure-ui .pixel-route-copy strong {
   color: #2a503a;
-  font: 700 17px "Pixelify Sans", "Courier New", monospace;
+  font: 700 15.3px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .pixel-route-copy em {
   color: #5f7764;
-  font-size: 9px;
+  font-size: 8.1px;
   font-style: normal;
 }
 
@@ -702,7 +702,7 @@
 
 #arena-app.pixel-adventure-ui .pixel-route > b {
   color: #468252;
-  font-size: 18px;
+  font-size: 16.2px;
 }
 
 #arena-app.pixel-adventure-ui .pixel-route-online > b {
@@ -721,14 +721,14 @@
   justify-content: space-between;
   gap: 8px;
   color: #53705c;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 900;
   letter-spacing: .06em;
 }
 
 #arena-app.pixel-adventure-ui .pixel-rank-meter > div b {
   color: #446946;
-  font-size: 7px;
+  font-size: 6.3px;
 }
 
 #arena-app.pixel-adventure-ui .pixel-rank-meter > i {
@@ -749,7 +749,7 @@
 
 #arena-app.pixel-adventure-ui .pixel-rank-meter > small {
   color: #6b826e;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 800;
 }
 
@@ -781,7 +781,7 @@
   gap: 10px;
   margin: 0 1px 3px;
   color: #547560;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
   letter-spacing: .11em;
 }
@@ -792,7 +792,7 @@
   border: 0;
   background: none;
   color: #3b805a;
-  font-size: 9px;
+  font-size: 8.1px;
   font-weight: 900;
   cursor: pointer;
 }
@@ -834,7 +834,7 @@
 
 #arena-app.pixel-adventure-ui .pixel-party-member small {
   color: #60835f;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
 }
 
@@ -842,7 +842,7 @@
   max-width: 78px;
   overflow: hidden;
   color: #31543e;
-  font-size: 9px;
+  font-size: 8.1px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -853,12 +853,12 @@
   gap: 4px;
   padding: 0 4px;
   color: #d16e50;
-  font: 700 18px "Pixelify Sans", "Courier New", monospace;
+  font: 700 16.2px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .pixel-dex-count small {
   color: #637b65;
-  font: 800 7px/1.3 "Segoe UI", sans-serif;
+  font: 800 6.3px/1.3 "Segoe UI", sans-serif;
 }
 
 #arena-app.pixel-adventure-ui .pixel-world-nav {
@@ -883,7 +883,7 @@
   border-radius: 4px;
   background: transparent;
   color: #466f55;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
   letter-spacing: .04em;
   transition: background .14s ease, transform .14s ease;
@@ -907,7 +907,7 @@
   align-items: center;
   gap: 5px;
   color: #f9f4dc;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
   letter-spacing: .08em;
   text-shadow: 0 1px 3px #385d48;
@@ -953,7 +953,7 @@
   align-items: center;
   gap: 7px;
   color: #3e795c;
-  font-size: 9px;
+  font-size: 8.1px;
   font-weight: 900;
   letter-spacing: .12em;
 }
@@ -970,7 +970,7 @@
 #arena-app.pixel-adventure-ui .setup-heading h1 {
   margin: 9px 0 4px;
   color: #234b3b;
-  font: 700 clamp(25px, 3vw, 39px)/1.08 "Pixelify Sans", "Courier New", monospace;
+  font: 700 clamp(22.5px, 2.7vw, 35.1px)/1.08 "Pixelify Sans", "Courier New", monospace;
   letter-spacing: 0;
   text-shadow: none;
 }
@@ -984,7 +984,7 @@
   max-width: 340px;
   margin: 0 0 12px;
   color: #4f715d;
-  font-size: 12px;
+  font-size: 10.8px;
   line-height: 1.5;
 }
 
@@ -1028,7 +1028,7 @@
   border-radius: 3px;
   background: rgba(255, 248, 219, .92);
   color: #376449;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
   letter-spacing: .08em;
 }
@@ -1043,7 +1043,7 @@
   align-items: center;
   gap: 5px;
   color: #4f7058;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 800;
 }
 
@@ -1065,7 +1065,7 @@
   border-radius: 3px;
   background: #fff8df;
   color: #416249;
-  font: 800 8px "Segoe UI", sans-serif;
+  font: 800 7.2px "Segoe UI", sans-serif;
 }
 
 #arena-app.pixel-adventure-ui .pokemon-detail {
@@ -1099,7 +1099,7 @@
 #arena-app.pixel-adventure-ui .detail-profile strong {
   display: block;
   color: #315740;
-  font: 700 15px "Pixelify Sans", "Courier New", monospace;
+  font: 700 13.5px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .detail-profile small,
@@ -1107,7 +1107,7 @@
 #arena-app.pixel-adventure-ui .potential-note,
 #arena-app.pixel-adventure-ui .move-chip span {
   color: var(--px-muted);
-  font-size: 8px;
+  font-size: 7.2px;
 }
 
 #arena-app.pixel-adventure-ui .detail-stats {
@@ -1119,7 +1119,7 @@
 #arena-app.pixel-adventure-ui .stat-item b {
   display: block;
   color: #375d45;
-  font-size: 10px;
+  font-size: 9px;
 }
 
 #arena-app.pixel-adventure-ui .move-list {
@@ -1141,7 +1141,7 @@
   display: block;
   overflow: hidden;
   color: #355a45;
-  font-size: 8px;
+  font-size: 7.2px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1172,18 +1172,18 @@
   border-radius: 3px;
   background: #e7efcf;
   color: #53815e;
-  font: 700 12px "Pixelify Sans", "Courier New", monospace;
+  font: 700 10.8px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .section-title h2 {
   margin: 0;
   color: #315a43;
-  font: 700 18px "Pixelify Sans", "Courier New", monospace;
+  font: 700 16.2px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .section-title small {
   color: var(--px-muted);
-  font-size: 9px;
+  font-size: 8.1px;
 }
 
 #arena-app.pixel-adventure-ui .roster-count {
@@ -1192,7 +1192,7 @@
   border-radius: 3px;
   background: #e8f0d4;
   color: #54805a;
-  font: 700 11px "Pixelify Sans", "Courier New", monospace;
+  font: 700 9.9px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .dex-trigger {
@@ -1218,7 +1218,7 @@
 
 #arena-app.pixel-adventure-ui .dex-trigger-mark {
   color: #78a96c;
-  font-size: 16px;
+  font-size: 14.4px;
 }
 
 #arena-app.pixel-adventure-ui .dex-trigger-copy {
@@ -1229,14 +1229,14 @@
 #arena-app.pixel-adventure-ui .dex-trigger-copy small,
 #arena-app.pixel-adventure-ui .dex-trigger-action {
   color: #67836a;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 900;
   letter-spacing: .06em;
 }
 
 #arena-app.pixel-adventure-ui .dex-trigger-copy strong {
   color: #315841;
-  font: 700 14px "Pixelify Sans", "Courier New", monospace;
+  font: 700 12.6px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .dex-selected-sprite {
@@ -1266,7 +1266,7 @@
   display: grid;
   gap: 5px;
   color: #5c7d62;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
   letter-spacing: .06em;
 }
@@ -1279,7 +1279,7 @@
   border-radius: 3px;
   background: #fffdf1;
   color: #294b39;
-  font-size: 12px;
+  font-size: 10.8px;
 }
 
 #arena-app.pixel-adventure-ui input::placeholder {
@@ -1301,7 +1301,7 @@
   border-radius: 3px;
   background: #f7f2db;
   color: #54745a;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 800;
 }
 
@@ -1357,14 +1357,14 @@
   max-width: 100%;
   overflow: hidden;
   color: #355740;
-  font-size: 8px;
+  font-size: 7.2px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 #arena-app.pixel-adventure-ui .pokemon-choice small {
   color: #74866d;
-  font-size: 7px;
+  font-size: 6.3px;
 }
 
 #arena-app.pixel-adventure-ui .pokemon-choice.roster-locked {
@@ -1387,7 +1387,7 @@
   border-radius: 4px;
   background: #73b96d;
   color: #fffced;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 900;
   letter-spacing: .035em;
   text-shadow: 0 1px rgba(40, 94, 57, .4);
@@ -1428,7 +1428,7 @@
   justify-content: space-between;
   margin-bottom: 7px;
   color: #45694d;
-  font-size: 9px;
+  font-size: 8.1px;
 }
 
 #arena-app.pixel-adventure-ui .team-selection-slots,
@@ -1463,7 +1463,7 @@
 #arena-app.pixel-adventure-ui .team-selection-message {
   margin: 6px 0 0;
   color: var(--px-muted);
-  font-size: 8px;
+  font-size: 7.2px;
 }
 
 #arena-app.pixel-adventure-ui .setup-options {
@@ -1495,12 +1495,12 @@
 
 #arena-app.pixel-adventure-ui .option-heading b {
   color: #3c6349;
-  font: 700 12px "Pixelify Sans", "Courier New", monospace;
+  font: 700 10.8px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .option-heading small {
   color: #72816b;
-  font-size: 8px;
+  font-size: 7.2px;
 }
 
 #arena-app.pixel-adventure-ui .option-grid {
@@ -1525,7 +1525,7 @@
   border-radius: 3px;
   background: #fffdf0;
   color: #536f58;
-  font-size: 9px;
+  font-size: 8.1px;
   text-align: left;
 }
 
@@ -1548,13 +1548,13 @@
 
 #arena-app.pixel-adventure-ui .mode-grid .choice b {
   color: #385e43;
-  font: 700 11px "Pixelify Sans", "Courier New", monospace;
+  font: 700 9.9px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .mode-grid .choice small {
   margin-top: 2px;
   color: #718268;
-  font-size: 7px;
+  font-size: 6.3px;
 }
 
 #arena-app.pixel-adventure-ui .mode-grid .choice i {
@@ -1562,7 +1562,7 @@
   top: 5px;
   right: 6px;
   color: #d18d43;
-  font: 700 10px "Pixelify Sans", "Courier New", monospace;
+  font: 700 9px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .setup-footer {
@@ -1581,7 +1581,7 @@
   align-items: center;
   gap: 4px 7px;
   color: #657d65;
-  font-size: 8px;
+  font-size: 7.2px;
 }
 
 #arena-app.pixel-adventure-ui .control-summary > b {
@@ -1592,12 +1592,12 @@
   border-radius: 3px;
   background: #e8eccc;
   color: #4e8159;
-  font: 700 11px "Pixelify Sans", "Courier New", monospace;
+  font: 700 9.9px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .control-summary span {
   color: #47664d;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
 }
 
@@ -1613,7 +1613,7 @@
 
 #arena-app.pixel-adventure-ui .start-button span {
   margin-left: 5px;
-  font-size: 16px;
+  font-size: 14.4px;
 }
 
 #arena-app.pixel-adventure-ui .legal-note {
@@ -1625,7 +1625,7 @@
   width: min(1320px, 100%);
   margin: 8px auto 0;
   color: #597b62;
-  font-size: 8px;
+  font-size: 7.2px;
 }
 
 #arena-app.pixel-adventure-ui .legal-note a {
@@ -1691,7 +1691,7 @@
   border-radius: 4px;
   background: #edf3d7;
   color: #45684f;
-  font-size: 9px;
+  font-size: 8.1px;
   font-weight: 900;
 }
 
@@ -1700,7 +1700,7 @@
   align-items: center;
   gap: 5px;
   color: #71816a;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 900;
 }
 
@@ -1708,7 +1708,7 @@
   max-width: 165px;
   min-height: 34px;
   padding: 5px 7px;
-  font-size: 9px;
+  font-size: 8.1px;
 }
 
 #arena-app.pixel-adventure-ui .progression-heading-copy {
@@ -1718,13 +1718,13 @@
 #arena-app.pixel-adventure-ui .progression-heading-copy h2 {
   margin: 0;
   color: #315943;
-  font: 700 21px "Pixelify Sans", "Courier New", monospace;
+  font: 700 18.9px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .progression-heading-copy p {
   margin: 2px 0 0;
   color: #68806a;
-  font-size: 9px;
+  font-size: 8.1px;
   line-height: 1.5;
 }
 
@@ -1748,7 +1748,7 @@
 
 #arena-app.pixel-adventure-ui .pixel-page-eyebrow {
   color: #6a8368;
-  font-size: 9px;
+  font-size: 8.1px;
   font-weight: 900;
   letter-spacing: .11em;
 }
@@ -1767,7 +1767,7 @@
 
 #arena-app.pixel-adventure-ui .pixel-section-heading > div small {
   color: #6d846b;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
   letter-spacing: .1em;
 }
@@ -1775,7 +1775,7 @@
 #arena-app.pixel-adventure-ui .pixel-section-heading h3 {
   margin: 0;
   color: #335b44;
-  font: 700 17px "Pixelify Sans", "Courier New", monospace;
+  font: 700 15.3px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .pixel-section-stamp {
@@ -1787,13 +1787,13 @@
   border-radius: 3px;
   background: #e5efce;
   color: #54835a;
-  font: 700 12px "Pixelify Sans", "Courier New", monospace;
+  font: 700 10.8px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .pixel-text-link {
   margin-left: auto;
   white-space: nowrap;
-  font-size: 9px;
+  font-size: 8.1px;
 }
 
 /* Trainer profile */
@@ -1836,13 +1836,13 @@
   border-radius: 3px;
   background: #e8b84c;
   color: #554b2c;
-  font: 700 9px "Pixelify Sans", "Courier New", monospace;
+  font: 700 8.1px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .pixel-trainer-heading h3 {
   margin: 4px 0 8px;
   color: #2d543e;
-  font: 700 clamp(22px, 3vw, 34px) "Pixelify Sans", "Courier New", monospace;
+  font: 700 clamp(19.8px, 2.7vw, 30.6px) "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .pixel-experience-line {
@@ -1850,7 +1850,7 @@
   justify-content: space-between;
   gap: 10px;
   color: #667f62;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
 }
 
@@ -1881,14 +1881,14 @@
 
 #arena-app.pixel-adventure-ui .pixel-trainer-purse small {
   color: #7b8159;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
   letter-spacing: .12em;
 }
 
 #arena-app.pixel-adventure-ui .pixel-trainer-purse strong {
   color: #a8792d;
-  font: 700 20px "Pixelify Sans", "Courier New", monospace;
+  font: 700 18px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .pixel-trainer-purse .currency-value {
@@ -1929,7 +1929,7 @@
 #arena-app.pixel-adventure-ui .pixel-setting-copy h3 {
   margin: 4px 0;
   color: #355d45;
-  font: 700 17px "Pixelify Sans", "Courier New", monospace;
+  font: 700 15.3px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .pixel-name-station p,
@@ -1937,14 +1937,14 @@
 #arena-app.pixel-adventure-ui .pixel-setting-copy p {
   margin: 5px 0 10px;
   color: #657b67;
-  font-size: 11px;
+  font-size: 9.9px;
   line-height: 1.5;
 }
 
 #arena-app.pixel-adventure-ui .username-form label,
 #arena-app.pixel-adventure-ui .creator-code-form label {
   color: #5d7b60;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
 }
 
@@ -1981,11 +1981,11 @@
 
 #arena-app.pixel-adventure-ui .pixel-league-copy > strong {
   color: #8c6b31;
-  font: 700 17px "Pixelify Sans", "Courier New", monospace;
+  font: 700 15.3px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .pixel-league-copy > strong small {
-  font: 800 8px "Segoe UI", sans-serif;
+  font: 800 7.2px "Segoe UI", sans-serif;
 }
 
 #arena-app.pixel-adventure-ui .pixel-league-track,
@@ -2003,7 +2003,7 @@
 
 #arena-app.pixel-adventure-ui .pixel-league-next {
   color: #718164;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 900;
   letter-spacing: .07em;
 }
@@ -2037,7 +2037,7 @@
 #arena-app.pixel-adventure-ui .pixel-stat-tile b {
   overflow: hidden;
   color: #355b42;
-  font: 700 17px "Pixelify Sans", "Courier New", monospace;
+  font: 700 15.3px "Pixelify Sans", "Courier New", monospace;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2045,7 +2045,7 @@
 #arena-app.pixel-adventure-ui .pixel-stat-tile small {
   margin-top: 2px;
   color: #6c8065;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
   letter-spacing: .055em;
 }
@@ -2074,7 +2074,7 @@
   border-radius: 4px;
   background: #fffdf1;
   color: #47634b;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 800;
 }
 
@@ -2098,12 +2098,12 @@
   padding: 5px 7px;
   border-bottom: 1px solid #e1e2ca;
   color: #526a54;
-  font-size: 9px;
+  font-size: 8.1px;
 }
 
 #arena-app.pixel-adventure-ui .pixel-history-result {
   color: #57915b;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
 }
 
@@ -2123,17 +2123,17 @@
 #arena-app.pixel-adventure-ui .pixel-history-row time,
 #arena-app.pixel-adventure-ui .pixel-history-row small {
   color: #788674;
-  font-size: 8px;
+  font-size: 7.2px;
 }
 
 #arena-app.pixel-adventure-ui .pixel-history-row > b {
   color: #50855a;
-  font-size: 9px;
+  font-size: 8.1px;
 }
 
 #arena-app.pixel-adventure-ui .empty-progress {
   color: #70816a;
-  font-size: 11px;
+  font-size: 9.9px;
 }
 
 /* Ranked is presented as a tournament board, not a set of dashboard cards. */
@@ -2169,13 +2169,13 @@
 #arena-app.pixel-adventure-ui .pixel-ranked-copy h3 {
   margin: 4px 0 1px;
   color: #6b562e;
-  font: 700 clamp(23px, 3vw, 35px) "Pixelify Sans", "Courier New", monospace;
+  font: 700 clamp(20.7px, 2.7vw, 31.5px) "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .pixel-ranked-copy p {
   margin: 0;
   color: #776a4b;
-  font-size: 10px;
+  font-size: 9px;
 }
 
 #arena-app.pixel-adventure-ui .pixel-ranked-score {
@@ -2189,14 +2189,14 @@
 #arena-app.pixel-adventure-ui .pixel-ranked-score span,
 #arena-app.pixel-adventure-ui .pixel-ranked-score small {
   color: #887547;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 900;
   letter-spacing: .09em;
 }
 
 #arena-app.pixel-adventure-ui .pixel-ranked-score strong {
   color: #8c672a;
-  font: 700 28px "Pixelify Sans", "Courier New", monospace;
+  font: 700 25.2px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .pixel-ranked-progress {
@@ -2209,7 +2209,7 @@
   display: flex;
   justify-content: space-between;
   color: #87784f;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 900;
 }
 
@@ -2225,7 +2225,7 @@
 }
 
 #arena-app.pixel-adventure-ui .pixel-find-match b {
-  font-size: 17px;
+  font-size: 15.3px;
 }
 
 #arena-app.pixel-adventure-ui .pixel-ranked-columns {
@@ -2250,7 +2250,7 @@
   align-items: center;
   gap: 9px;
   color: #58735c;
-  font-size: 9px;
+  font-size: 8.1px;
 }
 
 #arena-app.pixel-adventure-ui .pixel-ai-stat i {
@@ -2270,7 +2270,7 @@
 
 #arena-app.pixel-adventure-ui .pixel-ai-stat strong {
   color: #476949;
-  font-size: 9px;
+  font-size: 8.1px;
   text-align: right;
 }
 
@@ -2281,20 +2281,20 @@
   border-radius: 3px;
   background: #e7f0d5;
   color: #527450;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
 }
 
 #arena-app.pixel-adventure-ui .pixel-opponent-note b {
   color: #7d6933;
-  font: 700 13px "Pixelify Sans", "Courier New", monospace;
+  font: 700 11.7px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .pixel-ranked-rules,
 #arena-app.pixel-adventure-ui .pixel-ladder-footnote {
   margin: 10px 0 0;
   color: #74816a;
-  font-size: 9px;
+  font-size: 8.1px;
   line-height: 1.5;
 }
 
@@ -2332,17 +2332,17 @@
 
 #arena-app.pixel-adventure-ui .pixel-ladder-row > span strong {
   color: #46634a;
-  font-size: 9px;
+  font-size: 8.1px;
 }
 
 #arena-app.pixel-adventure-ui .pixel-ladder-row > span small {
   color: #78836b;
-  font-size: 7px;
+  font-size: 6.3px;
 }
 
 #arena-app.pixel-adventure-ui .pixel-ladder-row > b {
   color: #987238;
-  font-size: 9px;
+  font-size: 8.1px;
 }
 
 #arena-app.pixel-adventure-ui .pixel-ladder-row .coin-icon {
@@ -2368,7 +2368,7 @@
 #arena-app.pixel-adventure-ui .pixel-settings-intro h3 {
   margin: 3px 0;
   color: #315a43;
-  font: 700 27px "Pixelify Sans", "Courier New", monospace;
+  font: 700 24.3px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .pixel-dex-intro p,
@@ -2376,7 +2376,7 @@
 #arena-app.pixel-adventure-ui .pixel-settings-intro p {
   margin: 0;
   color: #657a64;
-  font-size: 10px;
+  font-size: 9px;
 }
 
 #arena-app.pixel-adventure-ui .pixel-dex-progress {
@@ -2389,17 +2389,17 @@
 
 #arena-app.pixel-adventure-ui .pixel-dex-progress strong {
   color: #d16f4e;
-  font: 700 27px "Pixelify Sans", "Courier New", monospace;
+  font: 700 24.3px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .pixel-dex-progress strong small {
   color: #719067;
-  font-size: 12px;
+  font-size: 10.8px;
 }
 
 #arena-app.pixel-adventure-ui .pixel-dex-progress > span {
   color: #72836b;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 900;
 }
 
@@ -2488,7 +2488,7 @@
   border-radius: 2px;
   background: rgba(255, 250, 224, .9);
   color: #647d61;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
 }
 
@@ -2506,7 +2506,7 @@
   border-radius: 4px;
   background: #fff8df;
   color: #d49036;
-  font-size: 17px;
+  font-size: 15.3px;
 }
 
 #arena-app.pixel-adventure-ui .pixel-lock-mark {
@@ -2537,12 +2537,12 @@
 #arena-app.pixel-adventure-ui .pixel-dex-heading h4 {
   margin: 0;
   color: #345940;
-  font: 700 17px "Pixelify Sans", "Courier New", monospace;
+  font: 700 15.3px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .pixel-dex-heading small {
   color: #8c7850;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 800;
 }
 
@@ -2551,7 +2551,7 @@
   border-radius: 2px;
   background: #dcedc4;
   color: #4c8556;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
 }
 
@@ -2569,18 +2569,18 @@
   justify-content: space-between;
   gap: 3px;
   color: #73816a;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 800;
 }
 
 #arena-app.pixel-adventure-ui .pixel-pokemon-stats b {
   color: #3f6246;
-  font-size: 9px;
+  font-size: 8.1px;
 }
 
 #arena-app.pixel-adventure-ui .pixel-match-record {
   color: #74816d;
-  font-size: 8px;
+  font-size: 7.2px;
 }
 
 #arena-app.pixel-adventure-ui .pixel-dex-actions {
@@ -2597,7 +2597,7 @@
   border-radius: 3px;
   background: #f6f3dd;
   color: #4b6c4e;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
 }
 
@@ -2635,12 +2635,12 @@
 #arena-app.pixel-adventure-ui .pixel-dex-actions .avatar-current {
   padding: 5px;
   color: #698167;
-  font-size: 8px;
+  font-size: 7.2px;
 }
 
 #arena-app.pixel-adventure-ui .pixel-locked-copy {
   color: #879079;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
   text-align: center;
 }
@@ -2678,7 +2678,7 @@
   align-items: center;
   gap: 6px;
   color: #9b742f;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
 }
 
@@ -2697,12 +2697,12 @@
 
 #arena-app.pixel-adventure-ui .pixel-chest-count b {
   color: #b57c38;
-  font: 700 30px "Pixelify Sans", "Courier New", monospace;
+  font: 700 27px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .pixel-chest-count span {
   color: #806f4c;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
   line-height: 1.4;
   text-align: center;
@@ -2780,12 +2780,12 @@
   border-radius: 2px;
   background: rgba(255, 250, 226, .9);
   color: #67805c;
-  font: 700 9px "Pixelify Sans", "Courier New", monospace;
+  font: 700 8.1px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .pixel-chest-card .chest-price {
   color: #8f6a30;
-  font: 700 15px "Pixelify Sans", "Courier New", monospace;
+  font: 700 13.5px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .pixel-chest-card .coin-icon {
@@ -2806,7 +2806,7 @@
   align-items: center;
   gap: 5px;
   color: #65745c;
-  font-size: 8px;
+  font-size: 7.2px;
 }
 
 #arena-app.pixel-adventure-ui .chest-odds span i,
@@ -2841,13 +2841,13 @@
   padding: 6px 3px;
   border-bottom: 1px solid #e1e2cd;
   color: #4d684f;
-  font-size: 9px;
+  font-size: 8.1px;
 }
 
 #arena-app.pixel-adventure-ui .chest-history small,
 #arena-app.pixel-adventure-ui .chest-history time {
   color: #7a846d;
-  font-size: 8px;
+  font-size: 7.2px;
 }
 
 /* Settings are a field guide list with clear, separate actions. */
@@ -2912,7 +2912,7 @@
   border-radius: 3px;
   background: #eaf0d4;
   color: #56805b;
-  font: 700 13px "Pixelify Sans", "Courier New", monospace;
+  font: 700 11.7px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .pixel-setting-copy h3 {
@@ -2921,7 +2921,7 @@
 
 #arena-app.pixel-adventure-ui .pixel-setting-copy p {
   margin: 0;
-  font-size: 9px;
+  font-size: 8.1px;
 }
 
 #arena-app.pixel-adventure-ui .pixel-settings-row > .progress-action {
@@ -2936,13 +2936,13 @@
   min-height: 12px;
   margin: 3px 0 0;
   color: #62775e;
-  font-size: 8px;
+  font-size: 7.2px;
 }
 
 #arena-app.pixel-adventure-ui .pixel-save-status {
   justify-self: end;
   color: #5c815a;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 900;
 }
 
@@ -2977,7 +2977,7 @@
 
 #arena-app.pixel-adventure-ui .online-screen-kicker {
   color: #5e8963;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
   letter-spacing: .11em;
 }
@@ -2985,13 +2985,13 @@
 #arena-app.pixel-adventure-ui .online-screen-header h2 {
   margin: 4px 0;
   color: #315a42;
-  font: 700 26px "Pixelify Sans", "Courier New", monospace;
+  font: 700 23.4px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .online-screen-header p {
   margin: 0;
   color: #6c8068;
-  font-size: 10px;
+  font-size: 9px;
 }
 
 #arena-app.pixel-adventure-ui .online-header-actions {
@@ -3006,7 +3006,7 @@
   border-radius: 3px;
   background: #edf2d8;
   color: #60795e;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
 }
 
@@ -3018,7 +3018,7 @@
   border-radius: 3px;
   background: #edf2d8;
   color: #46664d;
-  font-size: 9px;
+  font-size: 8.1px;
   font-weight: 900;
 }
 
@@ -3035,7 +3035,7 @@
   border-radius: 3px;
   background: #f6f1db;
   color: #647b61;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
 }
 
@@ -3066,7 +3066,7 @@
 
 #arena-app.pixel-adventure-ui .online-step {
   color: #c1843d;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
   letter-spacing: .09em;
 }
@@ -3074,12 +3074,12 @@
 #arena-app.pixel-adventure-ui .online-panel-heading h3 {
   margin: 4px 0;
   color: #355c45;
-  font: 700 16px "Pixelify Sans", "Courier New", monospace;
+  font: 700 14.4px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .online-panel-heading small {
   color: #71836a;
-  font-size: 9px;
+  font-size: 8.1px;
 }
 
 #arena-app.pixel-adventure-ui .online-team-slot {
@@ -3092,7 +3092,7 @@
   border-radius: 3px;
   background: #fffced;
   color: #43664b;
-  font-size: 9px;
+  font-size: 8.1px;
 }
 
 #arena-app.pixel-adventure-ui .online-team-slot.selected {
@@ -3104,7 +3104,7 @@
 #arena-app.pixel-adventure-ui .online-status {
   min-height: 16px;
   color: #68816b;
-  font-size: 9px;
+  font-size: 8.1px;
 }
 
 #arena-app.pixel-adventure-ui .online-pokemon-roster {
@@ -3124,7 +3124,7 @@
   border-radius: 3px;
   background: #fffdf0;
   color: #42634a;
-  font-size: 8px;
+  font-size: 7.2px;
 }
 
 #arena-app.pixel-adventure-ui .online-pokemon-roster img {
@@ -3158,7 +3158,7 @@
   align-items: center;
   gap: 8px;
   color: #7b876f;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 900;
 }
 
@@ -3171,7 +3171,7 @@
 }
 
 #arena-app.pixel-adventure-ui .online-code-label input {
-  font: 700 17px "Pixelify Sans", "Courier New", monospace;
+  font: 700 15.3px "Pixelify Sans", "Courier New", monospace;
   letter-spacing: .14em;
   text-align: center;
 }
@@ -3198,7 +3198,7 @@
 
 #arena-app.pixel-adventure-ui .online-subheading {
   color: #668068;
-  font-size: 8px;
+  font-size: 7.2px;
 }
 
 #arena-app.pixel-adventure-ui .online-social-list {
@@ -3212,7 +3212,7 @@
   border-radius: 3px;
   background: #fffced;
   color: #526e54;
-  font-size: 9px;
+  font-size: 8.1px;
 }
 
 /* Combat remains full-screen and readable over the live arena. */
@@ -3289,12 +3289,12 @@
 
 #arena-app.pixel-adventure-ui .fighter-meta strong {
   color: #31553f;
-  font: 700 14px "Pixelify Sans", "Courier New", monospace;
+  font: 700 12.6px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .fighter-meta span {
   color: #6c8165;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 900;
   letter-spacing: .08em;
 }
@@ -3319,7 +3319,7 @@
   position: absolute;
   inset: 0;
   color: #fffdf2;
-  font-size: 8px;
+  font-size: 7.2px;
   line-height: 11px;
   text-align: center;
   text-shadow: 0 1px 2px #35533c;
@@ -3348,20 +3348,20 @@
 
 #arena-app.pixel-adventure-ui .match-readout span {
   color: #5f7c62;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 900;
   letter-spacing: .11em;
 }
 
 #arena-app.pixel-adventure-ui .match-readout b {
   color: #365a43;
-  font: 700 18px "Pixelify Sans", "Courier New", monospace;
+  font: 700 16.2px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .match-readout small {
   margin-top: 2px;
   color: #76846a;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 800;
 }
 
@@ -3375,18 +3375,18 @@
 
 #arena-app.pixel-adventure-ui .score-card small {
   color: #728267;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 900;
 }
 
 #arena-app.pixel-adventure-ui .score-card b {
   color: #c18b35;
-  font: 700 19px "Pixelify Sans", "Courier New", monospace;
+  font: 700 17.1px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .score-card span {
   color: #687b62;
-  font-size: 7px;
+  font-size: 6.3px;
 }
 
 #arena-app.pixel-adventure-ui .pause-button {
@@ -3398,7 +3398,7 @@
   border-radius: 4px;
   background: #eff2d8;
   color: #4e7051;
-  font-size: 16px;
+  font-size: 14.4px;
 }
 
 #arena-app.pixel-adventure-ui .pause-button:hover {
@@ -3416,7 +3416,7 @@
   border-radius: 4px;
   background: rgba(255, 248, 219, .92);
   color: #3b6848;
-  font-size: 12px;
+  font-size: 10.8px;
   font-weight: 900;
   text-align: center;
   text-shadow: none;
@@ -3447,19 +3447,19 @@
 
 #arena-app.pixel-adventure-ui .round-announcement small {
   color: #698263;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
   letter-spacing: .1em;
 }
 
 #arena-app.pixel-adventure-ui .round-announcement strong {
   color: #d17a4f;
-  font: 700 clamp(45px, 8vw, 76px)/1 "Pixelify Sans", "Courier New", monospace;
+  font: 700 clamp(40.5px, 7.2vw, 68.4px)/1 "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .round-announcement span {
   color: #64805e;
-  font-size: 9px;
+  font-size: 8.1px;
   font-weight: 900;
 }
 
@@ -3493,7 +3493,7 @@
   max-width: 300px;
   padding: 5px 7px;
   gap: 3px;
-  font-size: 8px;
+  font-size: 7.2px;
 }
 
 #arena-app.pixel-adventure-ui .combat-tip kbd {
@@ -3504,7 +3504,7 @@
   border-radius: 2px;
   background: #fffdf0;
   color: #476a4c;
-  font: 800 7px "Segoe UI", sans-serif;
+  font: 800 6.3px "Segoe UI", sans-serif;
 }
 
 #arena-app.pixel-adventure-ui .ability-bar {
@@ -3548,13 +3548,13 @@
   border-radius: 2px;
   background: #e4edcf;
   color: #4a7851;
-  font: 700 9px "Pixelify Sans", "Courier New", monospace;
+  font: 700 8.1px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .ability-slot b {
   display: block;
   overflow: hidden;
-  font-size: 8px;
+  font-size: 7.2px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -3563,7 +3563,7 @@
   display: block;
   margin-top: 2px;
   color: #75816a;
-  font-size: 7px;
+  font-size: 6.3px;
 }
 
 #arena-app.pixel-adventure-ui .ability-slot .cooldown-mask {
@@ -3585,7 +3585,7 @@
 
 #arena-app.pixel-adventure-ui .dash-panel > span {
   color: #57754f;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
   letter-spacing: .08em;
 }
@@ -3649,7 +3649,7 @@
 #arena-app.pixel-adventure-ui .result-eyebrow,
 #arena-app.pixel-adventure-ui .team-switch-kicker {
   color: #6d8d5e;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
   letter-spacing: .13em;
 }
@@ -3658,14 +3658,14 @@
 #arena-app.pixel-adventure-ui .team-switch-card h2 {
   margin: 8px 0;
   color: #315941;
-  font: 700 25px "Pixelify Sans", "Courier New", monospace;
+  font: 700 22.5px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .result-card p,
 #arena-app.pixel-adventure-ui .team-switch-card p {
   margin: 0;
   color: #6b7b62;
-  font-size: 11px;
+  font-size: 9.9px;
 }
 
 #arena-app.pixel-adventure-ui .result-stats {
@@ -3689,12 +3689,12 @@
 #arena-app.pixel-adventure-ui .result-stat b {
   display: block;
   color: #4c784f;
-  font: 700 16px "Pixelify Sans", "Courier New", monospace;
+  font: 700 14.4px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .result-stat small {
   color: #76826b;
-  font-size: 7px;
+  font-size: 6.3px;
 }
 
 #arena-app.pixel-adventure-ui .result-actions {
@@ -3713,7 +3713,7 @@
   border-radius: 3px;
   background: #eef1d9;
   color: #506b52;
-  font-size: 9px;
+  font-size: 8.1px;
   font-weight: 900;
 }
 
@@ -3734,7 +3734,7 @@
   border-radius: 4px;
   background: #eff2d8;
   color: #436848;
-  font-size: 9px;
+  font-size: 8.1px;
 }
 
 #arena-app.pixel-adventure-ui .team-switch-options img {
@@ -3746,7 +3746,7 @@
 
 #arena-app.pixel-adventure-ui .team-switch-footnote {
   color: #7b846c;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 900;
 }
 
@@ -3832,7 +3832,7 @@
   background: rgba(255, 247, 218, .88);
   color: #3d6947;
   box-shadow: 0 3px 0 rgba(49, 103, 65, .6);
-  font-size: 9px;
+  font-size: 8.1px;
   font-weight: 900;
 }
 
@@ -3891,7 +3891,7 @@
 
 #arena-app.pixel-adventure-ui .dialog-kicker {
   color: #66855f;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
   letter-spacing: .12em;
 }
@@ -3899,13 +3899,13 @@
 #arena-app.pixel-adventure-ui .dialog-card h2 {
   margin: 5px 0 8px;
   color: #315a42;
-  font: 700 23px "Pixelify Sans", "Courier New", monospace;
+  font: 700 20.7px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .dialog-card p,
 #arena-app.pixel-adventure-ui .welcome-copy {
   color: #6c7d65;
-  font-size: 11px;
+  font-size: 9.9px;
   line-height: 1.5;
 }
 
@@ -3936,7 +3936,7 @@
 #arena-app.pixel-adventure-ui .welcome-form > label,
 #arena-app.pixel-adventure-ui .account-form > label {
   color: #5b795c;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
   letter-spacing: .08em;
 }
@@ -3945,7 +3945,7 @@
 #arena-app.pixel-adventure-ui .account-form > small,
 #arena-app.pixel-adventure-ui .account-recovery-note {
   color: #75826b;
-  font-size: 8px;
+  font-size: 7.2px;
 }
 
 #arena-app.pixel-adventure-ui .starter-choice-fieldset {
@@ -3958,7 +3958,7 @@
 #arena-app.pixel-adventure-ui .starter-choice-fieldset legend {
   padding: 0 5px;
   color: #537955;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
 }
 
@@ -3981,7 +3981,7 @@
   border-radius: 4px;
   background: #f2f2dc;
   color: #426649;
-  font-size: 9px;
+  font-size: 8.1px;
 }
 
 #arena-app.pixel-adventure-ui .starter-choice input:checked + .starter-choice-card {
@@ -3998,7 +3998,7 @@
 #arena-app.pixel-adventure-ui .starter-choice-count {
   margin: 0 0 5px;
   color: #637d60;
-  font-size: 8px;
+  font-size: 7.2px;
 }
 
 #arena-app.pixel-adventure-ui .account-inline-button {
@@ -4007,7 +4007,7 @@
   border: 0;
   background: none;
   color: #4e8058;
-  font-size: 9px;
+  font-size: 8.1px;
   font-weight: 800;
   text-decoration: underline;
 }
@@ -4018,7 +4018,7 @@
   border-radius: 3px;
   background: #fff0dc;
   color: #914c40;
-  font-size: 10px;
+  font-size: 9px;
 }
 
 #arena-app.pixel-adventure-ui .account-close,
@@ -4031,7 +4031,7 @@
   border-radius: 4px;
   background: #f5efda;
   color: #667a5f;
-  font-size: 19px;
+  font-size: 17.1px;
 }
 
 #arena-app.pixel-adventure-ui .account-close {
@@ -4089,7 +4089,7 @@
 #arena-app.pixel-adventure-ui .upgrade-pokemon h3 {
   margin: 0;
   color: #355b42;
-  font: 700 18px "Pixelify Sans", "Courier New", monospace;
+  font: 700 16.2px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .upgrade-potential-line {
@@ -4097,7 +4097,7 @@
   justify-content: space-between;
   gap: 8px;
   color: #6d8061;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
 }
 
@@ -4134,13 +4134,13 @@
 #arena-app.pixel-adventure-ui .upgrade-stat-deltas small,
 #arena-app.pixel-adventure-ui .upgrade-price {
   color: #6f8064;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
 }
 
 #arena-app.pixel-adventure-ui .upgrade-stat-deltas strong {
   color: #3f6749;
-  font-size: 11px;
+  font-size: 9.9px;
 }
 
 #arena-app.pixel-adventure-ui .upgrade-stat-deltas strong span {
@@ -4165,7 +4165,7 @@
   border-radius: 3px;
   background: #f0f0d9;
   color: #58705a;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
 }
 
@@ -4185,7 +4185,7 @@
 
 #arena-app.pixel-adventure-ui .move-build-title-group p {
   margin: 0;
-  font-size: 9px;
+  font-size: 8.1px;
 }
 
 #arena-app.pixel-adventure-ui .move-section-heading {
@@ -4194,7 +4194,7 @@
   gap: 8px;
   margin-bottom: 6px;
   color: #4c7252;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
 }
 
@@ -4245,19 +4245,19 @@
   border-radius: 2px;
   background: #dfebcd;
   color: #4c8056;
-  font: 700 9px "Pixelify Sans", "Courier New", monospace;
+  font: 700 8.1px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .move-slot-topline small,
 #arena-app.pixel-adventure-ui .move-slot-meta {
   color: #75816b;
-  font-size: 7px;
+  font-size: 6.3px;
 }
 
 #arena-app.pixel-adventure-ui .move-build-slot-main strong {
   overflow: hidden;
   color: #395c43;
-  font-size: 9px;
+  font-size: 8.1px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -4267,7 +4267,7 @@
   border: 0;
   background: transparent;
   color: #ba6c51;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 900;
 }
 
@@ -4333,19 +4333,19 @@
   justify-content: space-between;
   gap: 4px;
   color: #6a815e;
-  font-size: 7px;
+  font-size: 6.3px;
 }
 
 #arena-app.pixel-adventure-ui .move-option-card > strong {
   overflow: hidden;
-  font-size: 9px;
+  font-size: 8.1px;
   text-overflow: ellipsis;
 }
 
 #arena-app.pixel-adventure-ui .move-option-meta,
 #arena-app.pixel-adventure-ui .move-option-lock {
   color: #78846e;
-  font-size: 7px;
+  font-size: 6.3px;
 }
 
 #arena-app.pixel-adventure-ui .move-build-details {
@@ -4362,20 +4362,20 @@
 
 #arena-app.pixel-adventure-ui .move-details-type {
   color: #6b835f;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 900;
 }
 
 #arena-app.pixel-adventure-ui .move-details-card h3 {
   margin: 3px 0;
   color: #355a40;
-  font: 700 16px "Pixelify Sans", "Courier New", monospace;
+  font: 700 14.4px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .move-details-category,
 #arena-app.pixel-adventure-ui .move-details-effect p {
   color: #6c7c66;
-  font-size: 8px;
+  font-size: 7.2px;
   line-height: 1.45;
 }
 
@@ -4394,13 +4394,13 @@
 #arena-app.pixel-adventure-ui .move-details-effect small,
 #arena-app.pixel-adventure-ui .move-details-unlock {
   color: #718269;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 900;
 }
 
 #arena-app.pixel-adventure-ui .move-details-stats b {
   color: #466949;
-  font-size: 11px;
+  font-size: 9.9px;
 }
 
 #arena-app.pixel-adventure-ui .move-equip-button {
@@ -4410,14 +4410,14 @@
   border-radius: 3px;
   background: #dcebc5;
   color: #426b49;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
 }
 
 #arena-app.pixel-adventure-ui .move-build-status,
 #arena-app.pixel-adventure-ui .move-build-empty {
   color: #6b8064;
-  font-size: 8px;
+  font-size: 7.2px;
 }
 
 #arena-app.pixel-adventure-ui .loading-overlay {
@@ -4447,7 +4447,7 @@
 
 #arena-app.pixel-adventure-ui .loading-kicker {
   color: #63835f;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
   letter-spacing: .13em;
 }
@@ -4461,12 +4461,12 @@
 #arena-app.pixel-adventure-ui .loading-copy strong {
   display: block;
   color: #365b42;
-  font: 700 16px "Pixelify Sans", "Courier New", monospace;
+  font: 700 14.4px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .loading-copy small {
   color: #758069;
-  font-size: 9px;
+  font-size: 8.1px;
 }
 
 #arena-app.pixel-adventure-ui .loading-progress-wrap {
@@ -4493,7 +4493,7 @@
   justify-content: space-between;
   margin-top: 4px;
   color: #6b8063;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 900;
 }
 
@@ -4523,12 +4523,12 @@
 #arena-app.pixel-adventure-ui .chest-reveal-heading h2 {
   margin: 3px 0;
   color: #466540;
-  font: 700 24px "Pixelify Sans", "Courier New", monospace;
+  font: 700 21.6px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .chest-reveal-heading small {
   color: #c0803a;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
 }
 
@@ -4556,7 +4556,7 @@
 #arena-app.pixel-adventure-ui .chest-opening-spark {
   position: absolute;
   color: #db9a3e;
-  font-size: 20px;
+  font-size: 18px;
 }
 
 #arena-app.pixel-adventure-ui .chest-opening-spark.one {
@@ -4590,20 +4590,20 @@
 #arena-app.pixel-adventure-ui .chest-reward h3 {
   margin: 2px 0;
   color: #375e43;
-  font: 700 18px "Pixelify Sans", "Courier New", monospace;
+  font: 700 16.2px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .chest-reward small,
 #arena-app.pixel-adventure-ui .chest-reward b {
   color: var(--rarity-color, #607d53);
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
 }
 
 #arena-app.pixel-adventure-ui .chest-reward p {
   margin: 3px 0 0;
   color: #6d7e65;
-  font-size: 9px;
+  font-size: 8.1px;
 }
 
 #arena-app.pixel-adventure-ui .chest-reveal-actions {
@@ -4621,7 +4621,7 @@
   border-radius: 3px;
   background: #eaf0d5;
   color: #4b6b4d;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
 }
 
@@ -4784,23 +4784,23 @@
   }
 
   #arena-app.pixel-adventure-ui .lobby-brand span {
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .lobby-brand span strong {
-    font-size: 10px;
+    font-size: 9px;
   }
 
   #arena-app.pixel-adventure-ui .offline-pill {
     padding: 5px 6px;
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .progression-quicknav {
     flex-wrap: wrap;
     gap: 5px;
     margin-bottom: 10px;
-    font-size: 9px;
+    font-size: 8.1px;
   }
 
   #arena-app.pixel-adventure-ui .quick-profile-summary {
@@ -4810,7 +4810,7 @@
   #arena-app.pixel-adventure-ui .progression-quicknav button {
     min-height: 30px;
     padding: 5px 7px;
-    font-size: 8px;
+    font-size: 7.2px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-home {
@@ -4850,11 +4850,11 @@
   }
 
   #arena-app.pixel-adventure-ui .pixel-wallet small {
-    font-size: 8px;
+    font-size: 7.2px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-wallet strong {
-    font-size: 11px;
+    font-size: 9.9px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-home-stage {
@@ -4871,20 +4871,20 @@
   }
 
   #arena-app.pixel-adventure-ui .pixel-home-intro h1 {
-    font-size: clamp(28px, 9vw, 40px);
+    font-size: clamp(25.2px, 8.1vw, 36px);
   }
 
   #arena-app.pixel-adventure-ui .pixel-location {
     flex-wrap: wrap;
     gap: 4px;
     margin-bottom: 5px;
-    font-size: 9px;
+    font-size: 8.1px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-home-copy {
     max-width: 34ch;
     margin: 8px 0 10px;
-    font-size: 12px;
+    font-size: 10.8px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-rank-ticket {
@@ -4899,11 +4899,11 @@
   }
 
   #arena-app.pixel-adventure-ui .pixel-rank-ticket small {
-    font-size: 8px;
+    font-size: 7.2px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-rank-ticket strong {
-    font-size: 10px;
+    font-size: 9px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-rank-ticket > i {
@@ -4920,7 +4920,7 @@
 
   #arena-app.pixel-adventure-ui .pixel-partner-kicker {
     padding: 5px 8px;
-    font-size: 8px;
+    font-size: 7.2px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-home-partner canvas {
@@ -4936,11 +4936,11 @@
 
   #arena-app.pixel-adventure-ui .pixel-partner-plaque small,
   #arena-app.pixel-adventure-ui .pixel-partner-plaque > b {
-    font-size: 8px;
+    font-size: 7.2px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-partner-plaque strong {
-    font-size: 13px;
+    font-size: 11.7px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-destination-board {
@@ -4952,11 +4952,11 @@
   }
 
   #arena-app.pixel-adventure-ui .pixel-destination-board > header span {
-    font-size: 13px;
+    font-size: 11.7px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-destination-board > header small {
-    font-size: 8px;
+    font-size: 7.2px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-route {
@@ -4969,29 +4969,29 @@
   #arena-app.pixel-adventure-ui .pixel-route-index {
     width: 30px;
     height: 30px;
-    font-size: 12px;
+    font-size: 10.8px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-route-copy small {
-    font-size: 8px;
+    font-size: 7.2px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-route-copy strong {
-    font-size: 16px;
+    font-size: 14.4px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-route-copy em {
-    font-size: 10px;
+    font-size: 9px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-route > b {
-    font-size: 17px;
+    font-size: 15.3px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-rank-meter > div,
   #arena-app.pixel-adventure-ui .pixel-rank-meter > div b,
   #arena-app.pixel-adventure-ui .pixel-rank-meter > small {
-    font-size: 8px;
+    font-size: 7.2px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-home-bottom {
@@ -5016,21 +5016,21 @@
   }
 
   #arena-app.pixel-adventure-ui .pixel-party-member small {
-    font-size: 8px;
+    font-size: 7.2px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-party-member strong {
     max-width: 55px;
-    font-size: 9px;
+    font-size: 8.1px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-dex-count {
     gap: 2px;
-    font-size: 12px;
+    font-size: 10.8px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-dex-count small {
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-world-nav {
@@ -5042,7 +5042,7 @@
     flex: 1;
     min-width: 0;
     padding: 4px 2px;
-    font-size: 8px;
+    font-size: 7.2px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-world-nav svg {
@@ -5057,11 +5057,11 @@
 
   #arena-app.pixel-adventure-ui .setup-heading h1 {
     margin: 3px 0;
-    font-size: 22px;
+    font-size: 19.8px;
   }
 
   #arena-app.pixel-adventure-ui .setup-heading > p {
-    font-size: 9px;
+    font-size: 8.1px;
   }
 
   #arena-app.pixel-adventure-ui .lobby-stage {
@@ -5069,7 +5069,7 @@
   }
 
   #arena-app.pixel-adventure-ui .lobby-controls {
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .pokemon-detail {
@@ -5081,11 +5081,11 @@
   }
 
   #arena-app.pixel-adventure-ui .section-title h2 {
-    font-size: 15px;
+    font-size: 13.5px;
   }
 
   #arena-app.pixel-adventure-ui .section-title small {
-    font-size: 8px;
+    font-size: 7.2px;
   }
 
   #arena-app.pixel-adventure-ui .pokemon-roster {
@@ -5106,11 +5106,11 @@
   }
 
   #arena-app.pixel-adventure-ui .pokemon-choice b {
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .pokemon-choice small {
-    font-size: 6px;
+    font-size: 5.4px;
   }
 
   #arena-app.pixel-adventure-ui .dex-trigger {
@@ -5127,7 +5127,7 @@
 
   #arena-app.pixel-adventure-ui .dex-trigger-action {
     padding: 4px;
-    font-size: 8px;
+    font-size: 7.2px;
   }
 
   #arena-app.pixel-adventure-ui .setup-options {
@@ -5165,13 +5165,13 @@
 
   #arena-app.pixel-adventure-ui .control-summary {
     max-width: 130px;
-    font-size: 8px;
+    font-size: 7.2px;
   }
 
   #arena-app.pixel-adventure-ui .start-button {
     min-width: 112px;
     padding: 7px;
-    font-size: 9px;
+    font-size: 8.1px;
   }
 
   #arena-app.pixel-adventure-ui .progression-screen-header {
@@ -5189,7 +5189,7 @@
   }
 
   #arena-app.pixel-adventure-ui .progression-heading-copy h2 {
-    font-size: 17px;
+    font-size: 15.3px;
   }
 
   #arena-app.pixel-adventure-ui .progression-screen-header .progression-select-wrap select {
@@ -5232,7 +5232,7 @@
   #arena-app.pixel-adventure-ui .pixel-history-row {
     grid-template-columns: 62px minmax(0, 1fr) auto;
     gap: 5px;
-    font-size: 8px;
+    font-size: 7.2px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-history-row time {
@@ -5248,7 +5248,7 @@
   #arena-app.pixel-adventure-ui .pixel-dex-intro h3,
   #arena-app.pixel-adventure-ui .pixel-treasure-intro h3,
   #arena-app.pixel-adventure-ui .pixel-settings-intro h3 {
-    font-size: 21px;
+    font-size: 18.9px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-dex-progress {
@@ -5256,7 +5256,7 @@
   }
 
   #arena-app.pixel-adventure-ui .pixel-dex-progress strong {
-    font-size: 21px;
+    font-size: 18.9px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-dex-grid {
@@ -5279,15 +5279,15 @@
   }
 
   #arena-app.pixel-adventure-ui .pixel-dex-heading h4 {
-    font-size: 14px;
+    font-size: 12.6px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-pokemon-stats span {
-    font-size: 8px;
+    font-size: 7.2px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-pokemon-stats b {
-    font-size: 9px;
+    font-size: 8.1px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-dex-actions {
@@ -5297,7 +5297,7 @@
   #arena-app.pixel-adventure-ui .pixel-dex-actions button {
     min-height: 30px;
     padding: 4px 2px;
-    font-size: 8px;
+    font-size: 7.2px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-chest-collection {
@@ -5335,7 +5335,7 @@
   #arena-app.pixel-adventure-ui .pixel-setting-number {
     width: 27px;
     height: 27px;
-    font-size: 10px;
+    font-size: 9px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-settings-row > .progress-action,
@@ -5359,7 +5359,7 @@
   }
 
   #arena-app.pixel-adventure-ui .online-screen-header h2 {
-    font-size: 20px;
+    font-size: 18px;
   }
 
   #arena-app.pixel-adventure-ui .online-header-actions {
@@ -5394,7 +5394,7 @@
 
   #arena-app.pixel-adventure-ui .legal-note {
     flex-direction: column;
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .combat-top {
@@ -5420,11 +5420,11 @@
   }
 
   #arena-app.pixel-adventure-ui .fighter-meta strong {
-    font-size: 10px;
+    font-size: 9px;
   }
 
   #arena-app.pixel-adventure-ui .fighter-meta span {
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .hp-meter {
@@ -5432,7 +5432,7 @@
   }
 
   #arena-app.pixel-adventure-ui .hp-meter b {
-    font-size: 7px;
+    font-size: 6.3px;
     line-height: 8px;
   }
 
@@ -5442,12 +5442,12 @@
   }
 
   #arena-app.pixel-adventure-ui .match-readout b {
-    font-size: 13px;
+    font-size: 11.7px;
   }
 
   #arena-app.pixel-adventure-ui .match-readout small {
     margin-top: 1px;
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .score-card {
@@ -5457,16 +5457,16 @@
   }
 
   #arena-app.pixel-adventure-ui .score-card small {
-    font-size: 6px;
+    font-size: 5.4px;
     letter-spacing: 0;
   }
 
   #arena-app.pixel-adventure-ui .score-card b {
-    font-size: 12px;
+    font-size: 10.8px;
   }
 
   #arena-app.pixel-adventure-ui .score-card span {
-    font-size: 7px;
+    font-size: 6.3px;
     line-height: 1.1;
     text-align: center;
   }
@@ -5480,7 +5480,7 @@
 
   #arena-app.pixel-adventure-ui .combat-notice {
     top: 76px;
-    font-size: 10px;
+    font-size: 9px;
   }
 
   #arena-app.pixel-adventure-ui .combat-bottom {
@@ -5507,11 +5507,11 @@
   }
 
   #arena-app.pixel-adventure-ui .ability-slot b {
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .ability-slot small {
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .dash-panel {
@@ -5522,7 +5522,7 @@
 
   #arena-app.pixel-adventure-ui .dash-panel > span,
   #arena-app.pixel-adventure-ui .dash-panel kbd {
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .dash-charge {
@@ -5547,7 +5547,7 @@
 
   #arena-app.pixel-adventure-ui .result-card h2,
   #arena-app.pixel-adventure-ui .team-switch-card h2 {
-    font-size: 20px;
+    font-size: 18px;
   }
 
   #arena-app.pixel-adventure-ui .result-stats.ranked {
@@ -5597,7 +5597,7 @@
   }
 
   #arena-app.pixel-adventure-ui .pixel-home-intro h1 {
-    font-size: clamp(26px, 9vw, 34px);
+    font-size: clamp(23.4px, 8.1vw, 30.6px);
   }
 
   #arena-app.pixel-adventure-ui .pixel-route {
@@ -5610,11 +5610,11 @@
   }
 
   #arena-app.pixel-adventure-ui .pixel-route-copy strong {
-    font-size: 15px;
+    font-size: 13.5px;
   }
 
   #arena-app.pixel-adventure-ui .pixel-world-nav button {
-    font-size: 7px;
+    font-size: 6.3px;
   }
 }
 
@@ -6063,7 +6063,7 @@
   border-radius: 3px;
   background: #eee8ff;
   color: #4d3a80;
-  font-size: 9px;
+  font-size: 8.1px;
 }
 
 #arena-app.pixel-adventure-ui .loading-card > img {
@@ -6110,7 +6110,7 @@
 
 #arena-app.pixel-adventure-ui .loading-copy small {
   color: #675f7d;
-  font-size: 10px;
+  font-size: 9px;
 }
 
 #arena-app.pixel-adventure-ui .loading-tip {
@@ -6120,7 +6120,7 @@
   border-left: 4px solid #49a8d7;
   background: #e5f4fb;
   color: #3c617d;
-  font-size: 9px;
+  font-size: 8.1px;
   font-weight: 800;
   text-align: left;
 }
@@ -6129,7 +6129,7 @@
   width: 100%;
   margin: -5px 0 0;
   color: #77718b;
-  font-size: 8px;
+  font-size: 7.2px;
   text-align: right;
 }
 
@@ -6151,7 +6151,7 @@
 
 #arena-app.pixel-adventure-ui .loading-progress-meta {
   color: #57467e;
-  font-size: 8px;
+  font-size: 7.2px;
 }
 
 @keyframes pixel-loading-hop {
@@ -6339,14 +6339,14 @@
 #arena-app.pixel-adventure-ui .world-wallet-chip small,
 #arena-app.pixel-adventure-ui .world-player-chip small {
   color: #a7d6d2;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
   letter-spacing: .1em;
 }
 
 #arena-app.pixel-adventure-ui .world-brand strong {
   color: #fff3d6;
-  font: 700 11px/1.2 "Pixelify Sans", "Courier New", monospace;
+  font: 700 9.9px/1.2 "Pixelify Sans", "Courier New", monospace;
   letter-spacing: .02em;
 }
 
@@ -6389,14 +6389,14 @@
   max-width: 130px;
   overflow: hidden;
   color: #fff8e6;
-  font-size: 10px;
+  font-size: 9px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 #arena-app.pixel-adventure-ui .world-rank-chip em {
   color: #a7d6d2;
-  font-size: 8px;
+  font-size: 7.2px;
   font-style: normal;
   font-weight: 800;
 }
@@ -6413,7 +6413,7 @@
 
 #arena-app.pixel-adventure-ui .world-wallet-chip strong {
   color: #17384b;
-  font: 700 13px "Pixelify Sans", "Courier New", monospace;
+  font: 700 11.7px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .world-coin-icon {
@@ -6512,7 +6512,7 @@
   align-items: center;
   gap: 7px;
   color: #fff4d8;
-  font: 700 11px "Pixelify Sans", "Courier New", monospace;
+  font: 700 9.9px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .world-map-heading i {
@@ -6524,7 +6524,7 @@
 
 #arena-app.pixel-adventure-ui .world-map-heading small {
   color: #b7d9d4;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 800;
   letter-spacing: .1em;
 }
@@ -6624,7 +6624,7 @@
 
 #arena-app.pixel-adventure-ui .world-destination-label small {
   color: #b7d9d4;
-  font-size: 6px;
+  font-size: 5.4px;
   font-weight: 900;
   letter-spacing: .09em;
   white-space: nowrap;
@@ -6632,14 +6632,14 @@
 
 #arena-app.pixel-adventure-ui .world-destination-label strong {
   color: #fff5dc;
-  font: 700 10px/1.2 "Pixelify Sans", "Courier New", monospace;
+  font: 700 9px/1.2 "Pixelify Sans", "Courier New", monospace;
   letter-spacing: .02em;
   white-space: nowrap;
 }
 
 #arena-app.pixel-adventure-ui .world-destination-label em {
   color: #d3e6d9;
-  font-size: 7px;
+  font-size: 6.3px;
   font-style: normal;
   white-space: nowrap;
 }
@@ -6652,7 +6652,7 @@
   padding: 4px 6px;
   background: rgba(17, 47, 62, .84);
   color: #e8f0d7;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 900;
   letter-spacing: .12em;
 }
@@ -6682,7 +6682,7 @@
 
 #arena-app.pixel-adventure-ui .world-companion-heading {
   color: #567d79;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
   letter-spacing: .12em;
 }
@@ -6745,21 +6745,21 @@
 
 #arena-app.pixel-adventure-ui .world-companion-info > small {
   color: #61827b;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 900;
   letter-spacing: .12em;
 }
 
 #arena-app.pixel-adventure-ui .world-companion-info > strong {
   color: #17384b;
-  font: 700 18px "Pixelify Sans", "Courier New", monospace;
+  font: 700 16.2px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .world-companion-info > span {
   padding: 3px 7px;
   background: #d5ece2;
   color: #346d65;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 900;
   letter-spacing: .1em;
 }
@@ -6770,7 +6770,7 @@
   border: 0;
   background: transparent;
   color: #187b82;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
   cursor: pointer;
 }
@@ -6781,14 +6781,14 @@
 
 #arena-app.pixel-adventure-ui .world-team-heading {
   color: #55736f;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
   letter-spacing: .1em;
 }
 
 #arena-app.pixel-adventure-ui .world-team-heading > b {
   color: #187b82;
-  font: 700 10px "Pixelify Sans", "Courier New", monospace;
+  font: 700 9px "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .world-team-roster {
@@ -6830,7 +6830,7 @@
 #arena-app.pixel-adventure-ui .world-team-member span {
   max-width: 100%;
   overflow: hidden;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 800;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -6844,14 +6844,14 @@
 
 #arena-app.pixel-adventure-ui .world-rank-progress > div {
   color: #55736f;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 900;
   letter-spacing: .05em;
 }
 
 #arena-app.pixel-adventure-ui .world-rank-progress > div b {
   color: #d46d5d;
-  font-size: 8px;
+  font-size: 7.2px;
 }
 
 #arena-app.pixel-adventure-ui .world-rank-progress > i {
@@ -6884,7 +6884,7 @@
   align-items: center;
   gap: 7px;
   color: #255966;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 900;
   letter-spacing: .1em;
 }
@@ -6911,7 +6911,7 @@
   border: 1px solid rgba(207, 238, 222, .24);
   background: #20485a;
   color: #d9ece0;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
   cursor: pointer;
 }
@@ -7032,7 +7032,7 @@
   }
 
   #arena-app.pixel-adventure-ui .world-companion-info > strong {
-    font-size: 14px;
+    font-size: 12.6px;
   }
 
   #arena-app.pixel-adventure-ui .world-team-heading {
@@ -7085,11 +7085,11 @@
   }
 
   #arena-app.pixel-adventure-ui .world-brand small {
-    font-size: 6px;
+    font-size: 5.4px;
   }
 
   #arena-app.pixel-adventure-ui .world-brand strong {
-    font-size: 8px;
+    font-size: 7.2px;
   }
 
   #arena-app.pixel-adventure-ui .world-rank-chip,
@@ -7102,17 +7102,17 @@
   #arena-app.pixel-adventure-ui .world-rank-chip small,
   #arena-app.pixel-adventure-ui .world-wallet-chip small,
   #arena-app.pixel-adventure-ui .world-player-chip small {
-    font-size: 6px;
+    font-size: 5.4px;
   }
 
   #arena-app.pixel-adventure-ui .world-rank-chip strong,
   #arena-app.pixel-adventure-ui .world-player-chip strong {
     max-width: 73px;
-    font-size: 8px;
+    font-size: 7.2px;
   }
 
   #arena-app.pixel-adventure-ui .world-rank-chip em {
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .world-map {
@@ -7129,11 +7129,11 @@
 
   #arena-app.pixel-adventure-ui .world-map-heading > span {
     gap: 4px;
-    font-size: 9px;
+    font-size: 8.1px;
   }
 
   #arena-app.pixel-adventure-ui .world-map-heading small {
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .world-destination {
@@ -7178,21 +7178,21 @@
   }
 
   #arena-app.pixel-adventure-ui .world-destination-label small {
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .world-destination-label strong {
-    font-size: 11px;
+    font-size: 9.9px;
   }
 
   #arena-app.pixel-adventure-ui .world-destination-label em {
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .world-map-coordinate {
     right: 5px;
     bottom: 5px;
-    font-size: 6px;
+    font-size: 5.4px;
   }
 
   #arena-app.pixel-adventure-ui .world-companion-panel {
@@ -7213,24 +7213,24 @@
   }
 
   #arena-app.pixel-adventure-ui .world-companion-info > small {
-    font-size: 6px;
+    font-size: 5.4px;
   }
 
   #arena-app.pixel-adventure-ui .world-companion-info > strong {
-    font-size: 12px;
+    font-size: 10.8px;
   }
 
   #arena-app.pixel-adventure-ui .world-companion-info > span {
     padding: 2px 5px;
-    font-size: 6px;
+    font-size: 5.4px;
   }
 
   #arena-app.pixel-adventure-ui .world-companion-info > button {
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .world-team-heading {
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .world-team-member {
@@ -7244,11 +7244,11 @@
   }
 
   #arena-app.pixel-adventure-ui .world-team-member span {
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .world-rank-progress > div {
-    font-size: 6px;
+    font-size: 5.4px;
   }
 
   #arena-app.pixel-adventure-ui .world-footer {
@@ -7258,7 +7258,7 @@
 
   #arena-app.pixel-adventure-ui .world-save-status {
     gap: 5px;
-    font-size: 6px;
+    font-size: 5.4px;
     letter-spacing: .04em;
   }
 
@@ -7270,7 +7270,7 @@
     gap: 3px;
     min-height: 28px;
     padding-inline: 5px;
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .world-footer-nav svg {
@@ -7305,7 +7305,7 @@
 
 #arena-app.pixel-adventure-ui .world-status-strip small {
   color: #a7d6d2;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 900;
   letter-spacing: .1em;
 }
@@ -7313,7 +7313,7 @@
 #arena-app.pixel-adventure-ui .world-status-strip strong {
   overflow: hidden;
   color: #fff3d6;
-  font: 700 10px/1.2 "Pixelify Sans", "Courier New", monospace;
+  font: 700 9px/1.2 "Pixelify Sans", "Courier New", monospace;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -7432,7 +7432,7 @@
   background: #1687df;
   box-shadow: 0 4px 0 rgba(8, 24, 45, .5);
   color: #fff;
-  font: 700 9px "Pixelify Sans", "Courier New", monospace;
+  font: 700 8.1px "Pixelify Sans", "Courier New", monospace;
   letter-spacing: .04em;
   white-space: nowrap;
   cursor: pointer;
@@ -7454,7 +7454,7 @@
   padding: 4px 6px;
   background: rgba(11, 40, 56, .78);
   color: #fff3d6;
-  font-size: 7px;
+  font-size: 6.3px;
 }
 
 #arena-app.pixel-adventure-ui .world-footer {
@@ -7465,7 +7465,7 @@
 
 #arena-app.pixel-adventure-ui .world-save-status {
   color: #d3e9df;
-  font-size: 7px;
+  font-size: 6.3px;
 }
 
 @media (max-width: 1050px) {
@@ -7513,11 +7513,11 @@
   }
 
   #arena-app.pixel-adventure-ui .world-brand small {
-    font-size: 6px;
+    font-size: 5.4px;
   }
 
   #arena-app.pixel-adventure-ui .world-brand strong {
-    font-size: 8px;
+    font-size: 7.2px;
   }
 
   #arena-app.pixel-adventure-ui .world-status-strip {
@@ -7525,11 +7525,11 @@
   }
 
   #arena-app.pixel-adventure-ui .world-status-strip small {
-    font-size: 6px;
+    font-size: 5.4px;
   }
 
   #arena-app.pixel-adventure-ui .world-status-strip strong {
-    font-size: 8px;
+    font-size: 7.2px;
   }
 
   #arena-app.pixel-adventure-ui .world-map-point {
@@ -7539,13 +7539,13 @@
   #arena-app.pixel-adventure-ui .world-map-online-point {
     gap: 4px;
     padding: 5px 7px;
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .world-map-coordinate {
     right: 5px;
     bottom: 4px;
-    font-size: 5px;
+    font-size: 4.5px;
   }
 }
 
@@ -7624,21 +7624,21 @@
 
 #arena-app.pixel-adventure-ui .practice-world-brand small {
   color: #ffda70;
-  font-size: 9px;
+  font-size: 8.1px;
   letter-spacing: .14em;
 }
 
 #arena-app.pixel-adventure-ui .practice-world-brand h1 {
   margin: 2px 0 0;
   color: #fff9de;
-  font-size: clamp(17px, 2vw, 27px);
+  font-size: clamp(15.3px, 1.8vw, 24.3px);
   line-height: 1.1;
 }
 
 #arena-app.pixel-adventure-ui .practice-world-header > p {
   margin: 0;
   color: #d3e6dc;
-  font: 700 clamp(9px, 1vw, 13px)/1.4 "Pixelify Sans", "Courier New", monospace;
+  font: 700 clamp(8.1px, 0.9vw, 11.7px)/1.4 "Pixelify Sans", "Courier New", monospace;
   text-align: center;
 }
 
@@ -7648,7 +7648,7 @@
   border: 2px solid #86d7be;
   background: #275b5f;
   color: #fff9de;
-  font: 800 10px/1.2 "Pixelify Sans", "Courier New", monospace;
+  font: 800 9px/1.2 "Pixelify Sans", "Courier New", monospace;
   cursor: pointer;
 }
 
@@ -7707,7 +7707,7 @@
   background: rgba(255, 227, 108, 0);
   box-shadow: none;
   color: #fff9de;
-  font: 800 9px/1 "Pixelify Sans", "Courier New", monospace;
+  font: 800 8.1px/1 "Pixelify Sans", "Courier New", monospace;
   cursor: pointer;
   transition: border-color .14s steps(2), background-color .14s steps(2);
 }
@@ -7780,7 +7780,7 @@
   background: #173c59;
   box-shadow: 2px 2px 0 rgba(11, 24, 37, .7);
   color: #fff9de;
-  font: 800 9px/1.2 "Pixelify Sans", "Courier New", monospace;
+  font: 800 8.1px/1.2 "Pixelify Sans", "Courier New", monospace;
   white-space: nowrap;
   pointer-events: none;
 }
@@ -7806,7 +7806,7 @@
   justify-content: center;
   gap: clamp(10px, 3vw, 34px);
   color: #e6ead1;
-  font-size: 9px;
+  font-size: 8.1px;
 }
 
 #arena-app.pixel-adventure-ui .practice-world-controls > span {
@@ -7877,14 +7877,14 @@
 
 #arena-app.pixel-adventure-ui .practice-terminal-header small {
   color: #c5e1fc;
-  font-size: 8px;
+  font-size: 7.2px;
   letter-spacing: .12em;
 }
 
 #arena-app.pixel-adventure-ui .practice-terminal-header h2 {
   margin: 2px 0 0;
   color: #fff9de;
-  font-size: clamp(13px, 1.7vw, 24px);
+  font-size: clamp(11.7px, 1.53vw, 21.6px);
   line-height: 1.05;
 }
 
@@ -7894,7 +7894,7 @@
   border: 2px solid #d5e6f4;
   background: #244b7d;
   color: #fff9de;
-  font: 800 9px/1 "Pixelify Sans", "Courier New", monospace;
+  font: 800 8.1px/1 "Pixelify Sans", "Courier New", monospace;
   cursor: pointer;
 }
 
@@ -7902,7 +7902,7 @@
   flex: 0 0 auto;
   margin: 0;
   color: #dceaf5;
-  font: 700 10px/1.25 "Pixelify Sans", "Courier New", monospace;
+  font: 700 9px/1.25 "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .practice-terminal-content {
@@ -7947,7 +7947,7 @@
 }
 
 #arena-app.pixel-adventure-ui .practice-terminal-pokemon .section-title h2 {
-  font-size: clamp(12px, 1.3vw, 18px);
+  font-size: clamp(10.8px, 1.17vw, 16.2px);
 }
 
 #arena-app.pixel-adventure-ui .practice-terminal-pokemon .pokemon-picker:not([hidden]) {
@@ -8014,11 +8014,11 @@
 
 #arena-app.pixel-adventure-ui .practice-terminal-content .option-heading b {
   color: #fff1a8;
-  font-size: 9px;
+  font-size: 8.1px;
 }
 
 #arena-app.pixel-adventure-ui .practice-terminal-content .option-heading small {
-  font-size: 8px;
+  font-size: 7.2px;
 }
 
 #arena-app.pixel-adventure-ui .practice-terminal-content .option-grid {
@@ -8030,11 +8030,11 @@
   padding: 5px;
   border-width: 1px;
   border-radius: 2px;
-  font-size: 10px;
+  font-size: 9px;
 }
 
 #arena-app.pixel-adventure-ui .practice-terminal-content .choice small {
-  font-size: 7px;
+  font-size: 6.3px;
 }
 
 #arena-app.pixel-adventure-ui .practice-terminal-content .setup-footer {
@@ -8052,7 +8052,7 @@
   min-height: 34px;
   padding: 6px 10px;
   border-radius: 2px;
-  font-size: 10px;
+  font-size: 9px;
 }
 
 #arena-app.pixel-adventure-ui #practice-terminal[data-zone="training"] .practice-terminal-pokemon,
@@ -8192,12 +8192,12 @@
 #arena-app.pixel-adventure-ui #setup-screen.practice-world-active .progression-select-wrap {
   min-height: 26px;
   padding: 4px 6px;
-  font-size: 8px;
+  font-size: 7.2px;
 }
 
 #arena-app.pixel-adventure-ui #setup-screen.practice-world-active .progression-heading-copy h2 {
   margin: 0;
-  font-size: clamp(13px, 1.6vw, 22px);
+  font-size: clamp(11.7px, 1.44vw, 19.8px);
 }
 
 #arena-app.pixel-adventure-ui #setup-screen.practice-world-active .progression-heading-copy p {
@@ -8217,21 +8217,21 @@
   }
 
   #arena-app.pixel-adventure-ui .practice-world-brand small {
-    font-size: 6px;
+    font-size: 5.4px;
   }
 
   #arena-app.pixel-adventure-ui .practice-world-brand h1 {
-    font-size: 14px;
+    font-size: 12.6px;
   }
 
   #arena-app.pixel-adventure-ui .practice-world-header > p {
     max-width: 34vw;
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .practice-world-exit {
     padding: 6px;
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .practice-map {
@@ -8240,7 +8240,7 @@
 
   #arena-app.pixel-adventure-ui .practice-world-controls {
     flex-wrap: wrap;
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .practice-world-controls > span {
@@ -8267,11 +8267,11 @@
   }
 
   #arena-app.pixel-adventure-ui .practice-terminal-pokemon .section-title h2 {
-    font-size: 11px;
+    font-size: 9.9px;
   }
 
   #arena-app.pixel-adventure-ui .practice-terminal-message {
-    font-size: 8px;
+    font-size: 7.2px;
   }
 
   #arena-app.pixel-adventure-ui .practice-terminal-content .setup-options {
@@ -8284,13 +8284,13 @@
 
   #arena-app.pixel-adventure-ui .practice-terminal-content .choice {
     min-height: 26px;
-    font-size: 8px;
+    font-size: 7.2px;
   }
 }
 
 @media (max-aspect-ratio: 16 / 9) {
   #arena-app.pixel-adventure-ui .practice-map {
-    width: min(100vw, 177.734375svh);
+    width: max(100vw, 177.734375svh);
   }
 }
 
@@ -8854,7 +8854,7 @@
 
 #arena-app.pixel-adventure-ui .world-map-online-sign small {
   color: #9edcf0;
-  font-size: 7px;
+  font-size: 6.3px;
   font-weight: 900;
   letter-spacing: .1em;
   white-space: nowrap;
@@ -8863,7 +8863,7 @@
 #arena-app.pixel-adventure-ui .world-map-online-sign strong {
   overflow: hidden;
   color: #fff6dc;
-  font: 700 11px/1.1 "Pixelify Sans", "Courier New", monospace;
+  font: 700 9.9px/1.1 "Pixelify Sans", "Courier New", monospace;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -8894,7 +8894,7 @@
 
 #arena-app.pixel-adventure-ui .world-map-tooltip small {
   color: #9ed5e4;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
   letter-spacing: .11em;
   white-space: nowrap;
@@ -8902,13 +8902,13 @@
 
 #arena-app.pixel-adventure-ui .world-map-tooltip strong {
   color: #fff6dd;
-  font: 700 15px/1.1 "Pixelify Sans", "Courier New", monospace;
+  font: 700 13.5px/1.1 "Pixelify Sans", "Courier New", monospace;
   white-space: nowrap;
 }
 
 #arena-app.pixel-adventure-ui .world-map-tooltip em {
   color: #c4d9df;
-  font-size: 10px;
+  font-size: 9px;
   font-style: normal;
   white-space: nowrap;
 }
@@ -8987,14 +8987,14 @@
 #arena-app.pixel-adventure-ui .world-brand small,
 #arena-app.pixel-adventure-ui .world-stat-copy small {
   color: #91cadc;
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
   letter-spacing: .12em;
 }
 
 #arena-app.pixel-adventure-ui .world-brand strong {
   color: #fff4d6;
-  font: 700 12px/1.2 "Pixelify Sans", "Courier New", monospace;
+  font: 700 10.8px/1.2 "Pixelify Sans", "Courier New", monospace;
   letter-spacing: .035em;
   white-space: nowrap;
 }
@@ -9042,7 +9042,7 @@
   border-radius: 7px;
   background: rgba(7, 31, 49, .72);
   color: #a4eaff;
-  font: 700 18px/1 "Pixelify Sans", "Courier New", monospace;
+  font: 700 16.2px/1 "Pixelify Sans", "Courier New", monospace;
 }
 
 #arena-app.pixel-adventure-ui .world-stat-rank {
@@ -9056,21 +9056,21 @@
 }
 
 #arena-app.pixel-adventure-ui .world-stat-copy small {
-  font-size: 7px;
+  font-size: 6.3px;
 }
 
 #arena-app.pixel-adventure-ui .world-stat-copy strong {
   max-width: 160px;
   overflow: hidden;
   color: #fff8e6;
-  font: 700 13px/1.1 "Pixelify Sans", "Courier New", monospace;
+  font: 700 11.7px/1.1 "Pixelify Sans", "Courier New", monospace;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 #arena-app.pixel-adventure-ui .world-stat-copy em {
   color: #b7d9de;
-  font-size: 8px;
+  font-size: 7.2px;
   font-style: normal;
   font-weight: 800;
   letter-spacing: .06em;
@@ -9104,7 +9104,7 @@
   align-items: center;
   gap: 7px;
   color: rgba(239, 249, 242, .88);
-  font-size: 8px;
+  font-size: 7.2px;
   font-weight: 900;
   letter-spacing: .1em;
   text-shadow: 0 2px 6px rgba(4, 19, 30, .8);
@@ -9193,11 +9193,11 @@
   }
 
   #arena-app.pixel-adventure-ui .world-brand small {
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .world-brand strong {
-    font-size: 10px;
+    font-size: 9px;
   }
 
   #arena-app.pixel-adventure-ui .world-status-strip {
@@ -9217,7 +9217,7 @@
     flex-basis: 25px;
     width: 25px;
     height: 25px;
-    font-size: 15px;
+    font-size: 13.5px;
   }
 
   #arena-app.pixel-adventure-ui .world-stat-copy {
@@ -9225,16 +9225,16 @@
   }
 
   #arena-app.pixel-adventure-ui .world-stat-copy small {
-    font-size: 6px;
+    font-size: 5.4px;
   }
 
   #arena-app.pixel-adventure-ui .world-stat-copy strong {
     max-width: 100%;
-    font-size: 10px;
+    font-size: 9px;
   }
 
   #arena-app.pixel-adventure-ui .world-stat-copy em {
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .world-map-tooltip {
@@ -9242,15 +9242,15 @@
   }
 
   #arena-app.pixel-adventure-ui .world-map-tooltip small {
-    font-size: 7px;
+    font-size: 6.3px;
   }
 
   #arena-app.pixel-adventure-ui .world-map-tooltip strong {
-    font-size: 12px;
+    font-size: 10.8px;
   }
 
   #arena-app.pixel-adventure-ui .world-map-tooltip em {
-    font-size: 8px;
+    font-size: 7.2px;
   }
 
   #arena-app.pixel-adventure-ui .world-map-online-sign {
@@ -9259,7 +9259,7 @@
   }
 
   #arena-app.pixel-adventure-ui .world-map-online-sign strong {
-    font-size: 10px;
+    font-size: 9px;
   }
 
   #arena-app.pixel-adventure-ui .world-map-point {
@@ -9281,7 +9281,7 @@
 
   #arena-app.pixel-adventure-ui .world-explore-hint,
   #arena-app.pixel-adventure-ui .world-save-status {
-    font-size: 6px;
+    font-size: 5.4px;
   }
 }
 
@@ -9295,7 +9295,7 @@
     flex-basis: 21px;
     width: 21px;
     height: 21px;
-    font-size: 13px;
+    font-size: 11.7px;
   }
 
   #arena-app.pixel-adventure-ui .world-stat-copy small {
@@ -9303,7 +9303,7 @@
   }
 
   #arena-app.pixel-adventure-ui .world-stat-copy strong {
-    font-size: 9px;
+    font-size: 8.1px;
   }
 
   #arena-app.pixel-adventure-ui .world-explore-hint {
@@ -9350,4 +9350,1060 @@ body.reduce-motion #arena-app.pixel-adventure-ui .world-bird-flock,
 body.reduce-motion #arena-app.pixel-adventure-ui .world-online-beacon::after,
 body.reduce-motion #arena-app.pixel-adventure-ui #progression-screen:not(.is-home) #progression-content > :first-child {
   animation-duration: .01ms;
+}
+
+#arena-app.pixel-adventure-ui .world-map-point-online {
+  top: 54%;
+  left: 50%;
+  width: 14%;
+  height: 12%;
+}
+
+#arena-app.pixel-adventure-ui .world-map-online-sign {
+  right: auto;
+  top: calc(100% + 4px);
+  bottom: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left-color: #ffcd67;
+}
+
+#arena-app.pixel-adventure-ui .world-map-online-sign strong {
+  font-size: 8.1px;
+}
+
+#arena-app.pixel-adventure-ui .world-map-point-online .world-online-beacon {
+  border-color: #ffe0aa;
+  background: #e6a84f;
+  box-shadow: 0 0 8px rgba(230, 168, 79, .55);
+}
+
+#arena-app.pixel-adventure-ui .world-map-point-online .world-online-beacon::after {
+  display: none;
+}
+
+#arena-app.pixel-adventure-ui .world-map-point-online .world-map-tooltip {
+  top: auto;
+  right: auto;
+  bottom: calc(100% + 54px);
+  left: 50%;
+  transform: translate(-50%, 5px);
+}
+
+#arena-app.pixel-adventure-ui .world-map-point-online:hover .world-map-tooltip,
+#arena-app.pixel-adventure-ui .world-map-point-online:focus-visible .world-map-tooltip {
+  transform: translate(-50%, 0);
+}
+
+#arena-app.pixel-adventure-ui .world-community-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+#arena-app.pixel-adventure-ui .community-action {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 1px solid rgba(214, 240, 250, .4);
+  border-radius: 6px;
+  color: #f7fbff;
+  font: 900 8.1px/1.1 "Pixelify Sans", "Courier New", monospace;
+  letter-spacing: .04em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: filter .16s ease, transform .16s ease, border-color .16s ease;
+}
+
+#arena-app.pixel-adventure-ui .community-action:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+}
+
+#arena-app.pixel-adventure-ui .community-action:focus-visible {
+  outline: 2px solid #fff0a3;
+  outline-offset: 2px;
+}
+
+#arena-app.pixel-adventure-ui .community-action-kofi {
+  border-color: #ffd27b;
+  background: linear-gradient(135deg, #ffdb82, #e99456);
+  box-shadow: 0 0 14px rgba(255, 180, 90, .28);
+  color: #382216;
+}
+
+#arena-app.pixel-adventure-ui .community-action-discord {
+  border-color: rgba(165, 176, 255, .72);
+  background: #414b91;
+}
+
+#arena-app.pixel-adventure-ui .community-action-news {
+  border-color: rgba(119, 222, 226, .64);
+  background: #18596a;
+}
+
+.community-dialog {
+  width: min(520px, calc(100vw - 28px));
+  max-width: none;
+  max-height: min(88svh, 720px);
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: #eaf5f8;
+}
+
+.community-dialog::backdrop {
+  background: rgba(3, 13, 25, .78);
+  backdrop-filter: blur(5px);
+}
+
+.community-dialog-card {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  max-height: min(88svh, 720px);
+  padding: clamp(20px, 5vw, 32px);
+  overflow: auto;
+  border: 2px solid #5cc5dd;
+  border-radius: 12px;
+  background: linear-gradient(155deg, #123f59, #0b243b 72%);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .52), inset 0 1px rgba(255, 255, 255, .1);
+}
+
+#arena-app.pixel-adventure-ui .game-dialog.community-dialog .community-dialog-card {
+  border: 2px solid #5cc5dd;
+  background: linear-gradient(155deg, #123f59, #0b243b 72%);
+  color: #eaf5f8;
+}
+
+#arena-app.pixel-adventure-ui .game-dialog.community-dialog .community-dialog-card h2 {
+  margin: 0;
+  color: #fff0bb;
+  font: 900 clamp(18px, 4.5vw, 25.2px)/1.1 "Pixelify Sans", "Courier New", monospace;
+}
+
+#arena-app.pixel-adventure-ui .game-dialog.community-dialog .community-dialog-card > p:not(.dialog-kicker) {
+  margin: 0;
+  color: #d3e6ee;
+  font-size: 12.6px;
+  line-height: 1.65;
+}
+
+#arena-app.pixel-adventure-ui .game-dialog.community-dialog .community-dialog-card .dialog-kicker {
+  margin: 0;
+  color: #76dcea;
+  font-size: 8.1px;
+  font-weight: 900;
+  letter-spacing: .14em;
+}
+
+.community-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.community-dialog-actions .community-kofi-button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 14px;
+  border: 1px solid #ffd27b;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #ffdb82, #e99456);
+  box-shadow: 0 0 16px rgba(255, 180, 90, .24);
+  color: #382216;
+  font: 900 9px/1.2 "Pixelify Sans", "Courier New", monospace;
+  text-decoration: none;
+}
+
+.community-dialog-actions .secondary-button,
+#news-close-footer {
+  min-height: 42px;
+  padding: 9px 14px;
+}
+
+.news-dialog-card {
+  gap: 14px;
+}
+
+.news-dialog-card .account-close {
+  top: 12px;
+  right: 12px;
+}
+
+.news-entry {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid rgba(119, 222, 226, .35);
+  border-left: 3px solid #63d1d5;
+  border-radius: 7px;
+  background: rgba(5, 23, 39, .72);
+}
+
+#arena-app.pixel-adventure-ui .game-dialog.community-dialog .news-entry > small {
+  color: #8de0e5;
+  font-size: 7.2px;
+  font-weight: 900;
+  letter-spacing: .12em;
+}
+
+#arena-app.pixel-adventure-ui .game-dialog.community-dialog .news-entry h3 {
+  margin: 0;
+  color: #fff0bb;
+  font: 800 13.5px/1.3 "Pixelify Sans", "Courier New", monospace;
+}
+
+#arena-app.pixel-adventure-ui .game-dialog.community-dialog .news-entry p {
+  margin: 0;
+  color: #d3e6ee;
+  font-size: 11.7px;
+  line-height: 1.55;
+}
+
+@media (max-width: 760px) {
+  #arena-app.pixel-adventure-ui .world-community-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  #arena-app.pixel-adventure-ui .community-action {
+    min-width: 0;
+    min-height: 34px;
+    gap: 4px;
+    padding: 6px 5px;
+    font-size: 7.2px;
+  }
+}
+
+@media (max-width: 1050px) and (min-width: 761px) {
+  #arena-app.pixel-adventure-ui .world-hud {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 7px;
+  }
+
+  #arena-app.pixel-adventure-ui .world-community-actions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  #arena-app.pixel-adventure-ui .world-status-strip {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+@media (max-width: 420px) {
+  #arena-app.pixel-adventure-ui .community-action {
+    font-size: 6.3px;
+    letter-spacing: 0;
+  }
+
+  #arena-app.pixel-adventure-ui .world-map-online-sign {
+    width: 120px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #arena-app.pixel-adventure-ui .community-action {
+    transition-duration: .01ms;
+  }
+}
+
+#arena-app.pixel-adventure-ui .world-map-point-boat {
+  top: 81%;
+  left: 8%;
+  width: 15%;
+  height: 16%;
+}
+
+#arena-app.pixel-adventure-ui .world-map-boat-sign {
+  position: absolute;
+  z-index: 6;
+  right: auto;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  display: grid;
+  gap: 3px;
+  width: max-content;
+  max-width: min(190px, 42vw);
+  padding: 7px 9px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(255, 215, 136, .72);
+  border-left: 3px solid #ffcd67;
+  border-radius: 5px;
+  background: rgba(15, 35, 48, .96);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .35);
+  text-align: left;
+  pointer-events: none;
+}
+
+#arena-app.pixel-adventure-ui .world-map-boat-sign small {
+  color: #ffe0aa;
+  font-size: 6.3px;
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+
+#arena-app.pixel-adventure-ui .world-map-boat-sign strong {
+  color: #fff6dc;
+  font: 700 9px/1.1 "Pixelify Sans", "Courier New", monospace;
+  white-space: nowrap;
+}
+
+#arena-app.pixel-adventure-ui .game-dialog.boat-guard-dialog {
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: #081625;
+}
+
+.boat-guard-dialog::backdrop {
+  background: #081625;
+}
+
+.boat-guard-scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(9, 27, 45, .02), rgba(6, 19, 33, .2)),
+    url("../assets/ui/boat-harbor-background.png?v=harbor-background-2") center center / 100% auto no-repeat,
+    linear-gradient(180deg, #2487db 0%, #126f9a 100%);
+}
+
+.boat-guard-scene::before {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(128, 220, 238, .08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(128, 220, 238, .08) 1px, transparent 1px);
+  background-size: 38px 38px;
+  content: "";
+  opacity: .12;
+  pointer-events: none;
+}
+
+.boat-guard-character {
+  position: absolute;
+  z-index: 6;
+  left: clamp(32px, 13vw, 200px);
+  bottom: clamp(180px, 21vh, 205px);
+  width: clamp(280px, 27vw, 420px);
+  height: clamp(380px, 62vh, 520px);
+  object-fit: contain;
+  object-position: bottom center;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 16px 12px rgba(4, 18, 38, .36));
+}
+
+.boat-guard-textbox {
+  position: absolute;
+  z-index: 7;
+  bottom: 34px;
+  left: 50%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 10px;
+  box-sizing: border-box;
+  width: min(920px, calc(100vw - 40px));
+  min-height: 220px;
+  padding: 36px 48px 24px;
+  transform: translateX(-50%);
+  border: 8px solid #eef8ff;
+  outline: 6px solid #397ec1;
+  border-radius: 8px;
+  background: #f8fbff;
+  box-shadow: 0 10px 24px rgba(4, 18, 38, .34);
+  color: #1d3558;
+}
+
+.boat-guard-textbox::before {
+  position: absolute;
+  top: -22px;
+  left: 58px;
+  width: 32px;
+  height: 32px;
+  transform: rotate(45deg);
+  border-top: 7px solid #397ec1;
+  border-left: 7px solid #397ec1;
+  background: #f8fbff;
+  content: "";
+}
+
+.boat-guard-speaker {
+  position: relative;
+  color: #397ec1;
+  font: 900 9px/1.2 var(--pixel);
+  letter-spacing: .12em;
+}
+
+.boat-guard-copy {
+  position: relative;
+  align-self: center;
+  margin: 0;
+  color: #31506f;
+  font: 700 clamp(12.6px, 0.945vw, 15.3px)/1.48 var(--pixel);
+}
+
+.boat-guard-actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.boat-guard-step {
+  color: #55718b;
+  font: 700 9px/1 var(--pixel);
+}
+
+.boat-guard-actions .start-button {
+  min-height: 42px;
+  padding: 9px 14px;
+}
+
+#arena-app.is-explosion-shaking {
+  animation: coastal-explosion-screen-shake 680ms ease-out;
+}
+
+#boat-guard-dialog.is-explosion-shaking {
+  animation: coastal-explosion-dialog-shake 680ms ease-out;
+}
+
+@keyframes coastal-explosion-screen-shake {
+  0%, 100% { transform: translate(0, 0); }
+  12% { transform: translate(-7px, 3px); }
+  24% { transform: translate(6px, -4px); }
+  38% { transform: translate(-5px, -2px); }
+  52% { transform: translate(4px, 3px); }
+  68% { transform: translate(-2px, 1px); }
+  84% { transform: translate(1px, -1px); }
+}
+
+@keyframes coastal-explosion-dialog-shake {
+  0%, 100% { translate: 0 0; }
+  12% { translate: -5px 2px; }
+  24% { translate: 4px -3px; }
+  38% { translate: -3px -1px; }
+  52% { translate: 3px 2px; }
+  68% { translate: -1px 1px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #arena-app.is-explosion-shaking,
+  #boat-guard-dialog.is-explosion-shaking {
+    animation: none;
+  }
+}
+
+.game-dialog.boat-guard-pokemon-dialog {
+  width: min(940px, 94vw);
+  max-width: none;
+  max-height: min(92vh, 900px);
+  max-height: min(92dvh, 900px);
+  padding: 0;
+  overflow: auto;
+  border: 2px solid rgba(153, 222, 255, .72);
+  border-radius: 20px;
+  background: transparent;
+  box-shadow: 0 28px 90px rgba(2, 12, 27, .58);
+  color: #edf7ff;
+}
+
+.boat-guard-pokemon-dialog::backdrop {
+  background: rgba(3, 12, 26, .78);
+  backdrop-filter: blur(7px);
+}
+
+.boat-guard-pokemon-shell {
+  display: grid;
+  gap: 20px;
+  padding: clamp(20px, 4vw, 38px);
+  background:
+    radial-gradient(ellipse at 12% 0, rgba(80, 190, 239, .2), transparent 42%),
+    linear-gradient(145deg, #10243d, #0a162b 78%);
+}
+
+.boat-guard-pokemon-heading {
+  display: grid;
+  gap: 8px;
+  text-align: center;
+}
+
+.boat-guard-pokemon-heading p {
+  margin: 0;
+  color: #85d8f4;
+  font: 900 9px/1.3 var(--pixel);
+  letter-spacing: .16em;
+}
+
+.boat-guard-pokemon-heading h2 {
+  margin: 0;
+  color: #fff;
+  font: 900 clamp(20px, 4vw, 32px)/1.15 var(--pixel);
+  text-shadow: 0 3px 0 #236b9a;
+}
+
+.boat-guard-pokemon-heading span {
+  color: #b7cde0;
+  font: 600 13px/1.5 var(--pixel);
+}
+
+.boat-guard-rival-card {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 18px;
+  border: 1px solid rgba(152, 213, 244, .26);
+  border-radius: 14px;
+  background: linear-gradient(100deg, rgba(34, 81, 119, .72), rgba(22, 43, 69, .8));
+}
+
+.boat-guard-rival-card canvas {
+  width: 72px;
+  height: 72px;
+  image-rendering: pixelated;
+}
+
+.boat-guard-rival-card div {
+  display: grid;
+  gap: 5px;
+}
+
+.boat-guard-rival-card small {
+  color: #85d8f4;
+  font: 800 8px/1.4 var(--pixel);
+  letter-spacing: .08em;
+}
+
+.boat-guard-rival-card strong {
+  color: #fff;
+  font: 900 17px/1.2 var(--pixel);
+}
+
+.boat-guard-rival-card span {
+  color: #c4d6e5;
+  font: 600 11px/1.4 var(--pixel);
+}
+
+.boat-guard-rival-card > b {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid rgba(255, 223, 142, .6);
+  border-radius: 50%;
+  background: rgba(255, 194, 87, .12);
+  color: #ffda8b;
+  font: 900 12px/1 var(--pixel);
+}
+
+.boat-guard-pokemon-roster {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  max-height: 36vh;
+  padding: 2px 3px 8px;
+  overflow-y: auto;
+}
+
+.boat-guard-pokemon-choice {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 10px 8px;
+  border: 1px solid rgba(152, 194, 223, .24);
+  border-radius: 12px;
+  background: rgba(15, 34, 55, .82);
+  color: #e8f4ff;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, transform .16s ease;
+}
+
+.boat-guard-pokemon-choice:hover,
+.boat-guard-pokemon-choice:focus-visible {
+  transform: translateY(-2px);
+  border-color: #7fd8f5;
+  outline: none;
+  background: rgba(34, 80, 114, .9);
+}
+
+.boat-guard-pokemon-choice.is-selected {
+  border-color: #ffd681;
+  background: linear-gradient(150deg, rgba(102, 79, 45, .7), rgba(40, 50, 64, .94));
+  box-shadow: inset 0 0 0 1px rgba(255, 214, 129, .35), 0 0 20px rgba(255, 203, 111, .14);
+}
+
+.boat-guard-pokemon-choice canvas {
+  width: 62px;
+  height: 62px;
+  image-rendering: pixelated;
+}
+
+.boat-guard-pokemon-choice strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: #fff;
+  font: 800 11px/1.3 var(--pixel);
+  text-align: center;
+}
+
+.boat-guard-pokemon-choice small {
+  color: #a9c5dc;
+  font: 600 8px/1.3 var(--pixel);
+  text-align: center;
+}
+
+.boat-guard-pokemon-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(152, 194, 223, .2);
+}
+
+.boat-guard-pokemon-footer p {
+  margin: 0;
+  color: #b7cde0;
+  font: 600 11px/1.5 var(--pixel);
+}
+
+.boat-guard-pokemon-footer > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.boat-guard-pokemon-footer button {
+  min-height: 42px;
+  padding: 9px 14px;
+  font: 800 9px/1.3 var(--pixel);
+}
+
+.boat-guard-pokemon-footer .start-button:disabled {
+  cursor: not-allowed;
+  filter: grayscale(.7);
+  opacity: .48;
+}
+
+@media (max-height: 700px) {
+  .boat-guard-character {
+    bottom: 180px;
+    width: 280px;
+    height: 390px;
+  }
+
+  .boat-guard-textbox {
+    bottom: 24px;
+    min-height: 190px;
+    padding: 34px 52px 20px 64px;
+  }
+}
+
+@media (max-width: 700px) {
+  .game-dialog.boat-guard-pokemon-dialog {
+    width: 96vw;
+    max-height: 94vh;
+    max-height: 94dvh;
+  }
+
+  .boat-guard-pokemon-shell {
+    gap: 13px;
+    padding: 18px 14px 14px;
+  }
+
+  .boat-guard-pokemon-heading span {
+    font-size: 10px;
+  }
+
+  .boat-guard-rival-card {
+    grid-template-columns: 58px minmax(0, 1fr) 34px;
+    gap: 10px;
+    padding: 8px 10px;
+  }
+
+  .boat-guard-rival-card canvas {
+    width: 58px;
+    height: 58px;
+  }
+
+  .boat-guard-rival-card > b {
+    width: 34px;
+    height: 34px;
+    font-size: 9px;
+  }
+
+  .boat-guard-pokemon-roster {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 34vh;
+  }
+
+  .boat-guard-pokemon-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .boat-guard-pokemon-footer > div {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .boat-guard-pokemon-footer button {
+    width: 100%;
+  }
+
+  .boat-guard-character {
+    bottom: 215px;
+    left: 50%;
+    width: 230px;
+    height: 330px;
+    transform: translateX(-50%);
+  }
+
+  .boat-guard-textbox {
+    bottom: 26px;
+    width: calc(100vw - 20px);
+    min-height: 220px;
+    padding: 38px 30px 18px;
+  }
+
+  .boat-guard-copy {
+    font-size: 10.8px;
+  }
+
+  .boat-guard-textbox::before {
+    left: 50%;
+    transform: translateX(-50%) rotate(45deg);
+  }
+}
+
+#arena-app.pixel-adventure-ui .game-dialog.hoopa-island-dialog {
+  width: min(1240px, 96vw);
+  max-width: none;
+  max-height: 92vh;
+  max-height: 92dvh;
+  padding: 0;
+  overflow: hidden;
+  border: 5px solid #c8e8ad;
+  border-radius: 12px;
+  background: #102a36;
+  color: #f7ffe8;
+}
+
+.hoopa-island-dialog::backdrop {
+  background: rgba(3, 10, 20, .84);
+  backdrop-filter: blur(5px);
+}
+
+.hoopa-island-shell {
+  position: relative;
+  min-height: min(760px, 88vh);
+  overflow: auto;
+  background: linear-gradient(145deg, #193c43, #102634 68%);
+}
+
+.hoopa-island-close {
+  position: absolute;
+  z-index: 4;
+  top: 14px;
+  right: 16px;
+  width: 42px;
+  height: 42px;
+  border: 2px solid #d1ecbc;
+  border-radius: 8px;
+  background: #163440;
+  color: #f7ffe8;
+  font: 700 25.2px/1 var(--pixel);
+  cursor: pointer;
+}
+
+.hoopa-island-intro {
+  position: relative;
+  display: grid;
+  min-height: min(760px, 88vh);
+  align-items: end;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.hoopa-island-intro[hidden],
+.hoopa-island-setup[hidden] {
+  display: none !important;
+}
+
+.hoopa-island-intro > img {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.hoopa-island-intro::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(5, 18, 30, .1) 18%, rgba(5, 18, 30, .88) 69%),
+    linear-gradient(0deg, rgba(5, 18, 30, .35), transparent 60%);
+  content: "";
+}
+
+.hoopa-island-intro-copy {
+  justify-self: end;
+  width: min(540px, 48%);
+  padding: 78px 54px 58px 12px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, .6);
+}
+
+.hoopa-island-kicker {
+  margin: 0 0 14px;
+  color: #c5f58f;
+  font: 700 9px/1.5 var(--pixel);
+  letter-spacing: .12em;
+}
+
+.hoopa-island-intro-copy h2,
+.hoopa-island-setup-header h2 {
+  margin: 0 0 18px;
+  color: #fffce9;
+  font: 900 clamp(19.8px, 2.7vw, 32.4px)/1.2 var(--pixel);
+}
+
+.hoopa-island-intro-copy p:not(.hoopa-island-kicker) {
+  color: #e4efd7;
+  font: 600 13.5px/1.65 "Pixelify Sans", "Courier New", monospace;
+}
+
+.hoopa-island-warning {
+  margin: 18px 0 24px;
+  padding: 12px 14px;
+  border-left: 4px solid #ffc968;
+  background: rgba(13, 30, 36, .72);
+  color: #ffe8ac !important;
+}
+
+.hoopa-island-setup {
+  padding: 34px;
+}
+
+.hoopa-island-setup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px 52px 24px 0;
+}
+
+.hoopa-island-setup-header h2 {
+  margin-bottom: 0;
+}
+
+.hoopa-island-daily-status {
+  display: grid;
+  gap: 8px;
+  text-align: right;
+  color: #f7ffe8;
+  font: 700 8.1px/1.4 var(--pixel);
+}
+
+.hoopa-island-daily-status small {
+  color: #bbd0c3;
+  font: 600 7.2px/1.4 var(--pixel);
+}
+
+.hoopa-island-setup-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr);
+  gap: 22px;
+}
+
+.hoopa-island-map-panel,
+.hoopa-island-team-panel {
+  min-width: 0;
+  padding: 16px;
+  border: 2px solid rgba(201, 231, 173, .35);
+  border-radius: 9px;
+  background: rgba(6, 20, 29, .72);
+}
+
+.hoopa-island-map-panel img {
+  display: block;
+  width: 100%;
+  max-height: 500px;
+  border-radius: 5px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.hoopa-island-map-panel p {
+  margin: 12px 2px 0;
+  color: #c1d2c2;
+  font: 600 10.8px/1.5 "Pixelify Sans", "Courier New", monospace;
+}
+
+.hoopa-island-team-panel h3 {
+  margin: 2px 0 12px;
+  color: #d3f4ac;
+  font: 800 9px/1.5 var(--pixel);
+}
+
+.hoopa-island-team {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.hoopa-team-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  border: 1px solid rgba(201, 231, 173, .28);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, .04);
+  color: #e8f4dc;
+}
+
+.hoopa-team-slot small {
+  color: #b7d59f;
+  font: 700 7.2px/1.35 var(--pixel);
+}
+
+.hoopa-team-slot strong {
+  color: #e8f4dc;
+  font: 600 10.8px/1.35 "Pixelify Sans", "Courier New", monospace;
+}
+
+.hoopa-island-roster {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.hoopa-pokemon-choice {
+  min-height: 38px;
+  padding: 7px 8px;
+  border: 1px solid #45636a;
+  border-radius: 5px;
+  background: #193943;
+  color: #eef7df;
+  font: 600 9.9px/1.3 "Pixelify Sans", "Courier New", monospace;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hoopa-pokemon-choice[aria-pressed="true"] {
+  border-color: #c5f58f;
+  background: #345b3e;
+  box-shadow: inset 0 0 0 1px #c5f58f;
+}
+
+.hoopa-island-status {
+  min-height: 18px;
+  margin: 10px 0;
+  color: #c5f58f;
+  font: 600 9.9px/1.5 "Pixelify Sans", "Courier New", monospace;
+}
+
+.hoopa-island-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hoopa-island-actions .start-button,
+.hoopa-island-actions .secondary-button {
+  min-height: 42px;
+}
+
+.hoopa-island-actions .start-button:disabled {
+  filter: grayscale(.7);
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 760px) {
+  #arena-app.pixel-adventure-ui .game-dialog.hoopa-island-dialog {
+    width: 96vw;
+    max-height: 94vh;
+    max-height: 94dvh;
+  }
+
+  .hoopa-island-shell,
+  .hoopa-island-intro {
+    min-height: 86vh;
+    min-height: 86dvh;
+  }
+
+  .hoopa-island-intro > img {
+    object-position: 35% center;
+  }
+
+  .hoopa-island-intro::after {
+    background: linear-gradient(0deg, rgba(5, 18, 30, .96), rgba(5, 18, 30, .6) 58%, rgba(5, 18, 30, .05));
+  }
+
+  .hoopa-island-intro-copy {
+    justify-self: stretch;
+    width: auto;
+    padding: 170px 22px 30px;
+  }
+
+  .hoopa-island-intro-copy p:not(.hoopa-island-kicker) {
+    font-size: 11.7px;
+  }
+
+  .hoopa-island-setup {
+    padding: 24px 16px 18px;
+  }
+
+  .hoopa-island-setup-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    padding-right: 44px;
+  }
+
+  .hoopa-island-daily-status {
+    text-align: left;
+  }
+
+  .hoopa-island-setup-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hoopa-island-map-panel img {
+    max-height: 260px;
+  }
 }

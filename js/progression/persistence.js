@@ -1,6 +1,13 @@
-const STORAGE_KEY = "pokerevenge.progression.v1";
+const BASE_STORAGE_KEY = "pokerevenge.progression.v1";
+const TOWER_TEST_MODE = ["localhost", "127.0.0.1"].includes(globalThis.location?.hostname) &&
+  new URLSearchParams(globalThis.location?.search || "").get("towerTest") === "1";
+const STORAGE_KEY = TOWER_TEST_MODE ? `${BASE_STORAGE_KEY}.tower-test` : BASE_STORAGE_KEY;
 const BACKUP_KEY = `${STORAGE_KEY}.backup`;
 const SCHEMA_VERSIONS = new Set([1, 2, 3]);
+
+export function isTowerTestMode() {
+  return TOWER_TEST_MODE;
+}
 
 function isSnapshot(value) {
   return value && typeof value === "object" &&
@@ -25,7 +32,7 @@ function parseSnapshot(raw, source) {
 }
 
 export async function loadProgressionSnapshot() {
-  if (globalThis.pokerevengeStorage) return globalThis.pokerevengeStorage.load();
+  if (!TOWER_TEST_MODE && globalThis.pokerevengeStorage) return globalThis.pokerevengeStorage.load();
   if (!globalThis.localStorage) throw new Error("No hay un almacenamiento local disponible para el progreso.");
 
   const primary = localStorage.getItem(STORAGE_KEY);
@@ -54,7 +61,7 @@ export async function loadProgressionSnapshot() {
 
 export async function saveProgressionSnapshot(snapshot) {
   if (!isSnapshot(snapshot)) throw new Error("Se rechazó un perfil de progreso con formato incorrecto.");
-  if (globalThis.pokerevengeStorage) return globalThis.pokerevengeStorage.save(snapshot);
+  if (!TOWER_TEST_MODE && globalThis.pokerevengeStorage) return globalThis.pokerevengeStorage.save(snapshot);
   if (!globalThis.localStorage) throw new Error("No hay un almacenamiento local disponible para el progreso.");
 
   const serialized = JSON.stringify(snapshot);

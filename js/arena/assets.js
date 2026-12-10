@@ -1,5 +1,4 @@
-import { POKEMON } from "./data.js?v=pages-release-1";
-import { getAttackVfxVariants } from "../progression/moves.js?v=pages-release-2";
+import { POKEMON } from "./data.js?v=hoopa-cinematic-6";
 
 const assets = new Map();
 const animations = new Map();
@@ -7,8 +6,26 @@ const pokemonAssetsLoading = new Map();
 const previews = new Map();
 const previewLoads = new Map();
 const attackVfx = new Map();
+const attackVfxLoads = new Map();
+let attackVfxManifestPromise;
 const arenaImages = new Map();
 const arenaPixels = new Map();
+const arenaImageLoads = new Map();
+const ASSET_LOAD_TIMEOUT_MS = 10000;
+const IMAGE_LOAD_TIMEOUT_MS = 30000;
+
+async function fetchAsset(url) {
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), ASSET_LOAD_TIMEOUT_MS);
+  try {
+    return await fetch(url, { signal: controller.signal });
+  } catch (error) {
+    if (controller.signal.aborted) throw new Error(`Se agotó el tiempo de espera al cargar ${url}.`);
+    throw error;
+  } finally {
+    window.clearTimeout(timeout);
+  }
+}
 
 function getAnimationImagePath(id, pmdRoot, animationName) {
   if (pmdRoot) return `${pmdRoot}${animationName}-Anim.png`;
@@ -21,20 +38,37 @@ function getAnimationImagePath(id, pmdRoot, animationName) {
 }
 
 const ARENA_ART = {
-  sky: "sky.png",
-  island: "arena-map.png",
-  impactrueno: "impactrueno.png",
-  rayo: "rayo.png",
-  beach: "beach.png",
-  cave: "cave-map.png",
-  volcano: "volcano-map.png",
-  forest: "forest-map.png"
+  sky: "assets/arena/sky.png",
+  island: "assets/arena/arena-map.png",
+  impactrueno: "assets/arena/impactrueno.png",
+  rayo: "assets/arena/rayo.png",
+  beach: "assets/arena/beach.png",
+  cave: "assets/arena/cave-map.png",
+  volcano: "assets/arena/volcano-map.png",
+  forest: "assets/arena/forest-map.png",
+  hoopaIsland: "assets/ui/hoopa-island-map.png",
+  treasureRoom: "assets/ui/treasure-room-map.png?v=tower-hall-1",
+  hoopaIslandCollision: "assets/ui/hoopa-island-collision-reference.png"
 };
+const TOWER_FLOOR_ART = {
+  purple: "assets/ui/tower-floor-purple.png?v=tower-floor-art-1",
+  blue: "assets/ui/tower-floor-blue.png?v=tower-floor-art-1"
+};
+const towerFloorImageKey = floor => floor % 2 === 1 ? "towerFloorPurple" : "towerFloorBlue";
+const towerFloorImagePath = floor => floor % 2 === 1 ? TOWER_FLOOR_ART.purple : TOWER_FLOOR_ART.blue;
 const ROUND_ANIMATION_FILES = {
   sleep: "Sleep",
   swing: "Swing",
   deepbreath: "DeepBreath",
-  pose: "Pose"
+  pose: "Pose",
+  hurt: "Hurt",
+  faint: "Faint",
+  double: "Double",
+  hop: "Hop",
+  rotate: "Rotate",
+  special0: "Special0",
+  special1: "Special1",
+  special2: "Special2"
 };
 export function loadAssets(onProgress = () => {}) {
   const pendingAnimations = [];
@@ -42,12 +76,10 @@ export function loadAssets(onProgress = () => {}) {
   const animationWeight = 4;
   const initialPokemon = ["bulbasaur", "pikachu", "charmander"];
   const baseTaskWeight = Object.keys(ARENA_ART).length + initialPokemon.length * animationWeight;
-  let totalTaskWeight = null;
+  const totalTaskWeight = baseTaskWeight;
   let completedTasks = 0;
-  let completedVfxTasks = 0;
   const reportProgress = () => {
-    if (totalTaskWeight === null) return;
-    onProgress((completedTasks + completedVfxTasks) / totalTaskWeight * 100);
+    onProgress(completedTasks / totalTaskWeight * 100);
   };
   const completeTask = weight => {
     completedTasks += weight;
@@ -57,7 +89,7 @@ export function loadAssets(onProgress = () => {}) {
 
   for (const [key, file] of Object.entries(ARENA_ART)) {
     const image = new Image();
-    image.src = `assets/arena/${file}`;
+    image.src = file;
     arenaImages.set(key, image);
     pendingArenaImages.push(waitForImage(image).then(() => completeTask(1)));
   }
@@ -67,13 +99,36 @@ export function loadAssets(onProgress = () => {}) {
   }
   return Promise.all([
     ...pendingAnimations,
-    ...pendingArenaImages,
-    loadAttackVfx((progress, totalImages) => {
-      totalTaskWeight = baseTaskWeight + totalImages;
-      completedVfxTasks = progress * totalImages;
-      reportProgress();
-    })
+    ...pendingArenaImages
   ]);
+}
+
+export function getTowerFloorMapPath(floor) {
+  if (!Number.isInteger(floor) || floor < 1 || floor > 20) {
+    throw new Error(`Planta de Torre no válida: ${floor}.`);
+  }
+  return towerFloorImagePath(floor);
+}
+
+export function loadTowerFloorMap(floor) {
+  const imageKey = towerFloorImageKey(floor);
+  const imagePath = getTowerFloorMapPath(floor);
+  const existing = arenaImages.get(imageKey);
+  if (existing?.complete && existing.naturalWidth) return Promise.resolve(existing);
+  if (arenaImageLoads.has(imageKey)) return arenaImageLoads.get(imageKey);
+
+  const image = existing?.complete ? new Image() : existing || new Image();
+  arenaImages.set(imageKey, image);
+  image.src = imagePath;
+  const loading = waitForImage(image)
+    .then(() => image)
+    .catch(error => {
+      if (arenaImages.get(imageKey) === image) arenaImages.delete(imageKey);
+      throw error;
+    })
+    .finally(() => arenaImageLoads.delete(imageKey));
+  arenaImageLoads.set(imageKey, loading);
+  return loading;
 }
 
 export function loadPokemonAssets(key) {
@@ -85,6 +140,14 @@ export function loadPokemonAssets(key) {
   const pmdRoot = species.spriteRoot
     ? `${species.spriteRoot}/`
     : species.pmdcollab ? `assets/pmdcollab/${id}/` : null;
+  const optionalAnimationImages = Object.fromEntries(Object.entries(ROUND_ANIMATION_FILES)
+    .filter(([name, file]) =>
+      !["sleep", "swing", "deepbreath", "pose"].includes(name) &&
+      (pmdRoot
+        ? (!species.spriteAnimations || species.spriteAnimations.includes(file))
+        : species.spriteAnimations?.includes(file))
+    )
+    .map(([name]) => [name, new Image()]));
   const item = {
     idle: new Image(),
     walk: new Image(),
@@ -94,6 +157,7 @@ export function loadPokemonAssets(key) {
     swing: new Image(),
     deepbreath: new Image(),
     pose: new Image(),
+    ...optionalAnimationImages,
     ...(key === "pikachu" ? { shock: new Image(), double: new Image() } : {}),
     portrait: new Image()
   };
@@ -123,7 +187,7 @@ export function loadPokemonPreview(key) {
     ? `${species.spriteRoot}/`
     : species.pmdcollab ? `assets/pmdcollab/${id}/` : null;
   const preview = { image: new Image(), frameWidth: 0, frameHeight: 0 };
-  const loading = fetch(pmdRoot
+  const loading = fetchAsset(pmdRoot
     ? `${pmdRoot}AnimData.xml`
     : `assets/forager/sprites/${id}-AnimData.xml`)
     .then(async response => {
@@ -162,37 +226,24 @@ export function getPokemonPreview(key) {
   return previews.get(key);
 }
 
-async function loadAttackVfx(onProgress = () => {}) {
-  const response = await fetch("assets/projectile-vfx/manifest.json");
-  if (!response.ok) throw new Error(`No se pudo leer el índice de sprites de ataque (HTTP ${response.status}).`);
-  const manifest = await response.json();
-  const variants = new Map();
-  for (const variant of getAttackVfxVariants()) {
-    variants.set(`${variant.shape}/${variant.palette}`, variant);
-  }
-
-  const pendingImages = [];
-  let totalImages = 0;
-  let completedImages = 0;
-  for (const [key, variant] of variants) {
-    const frameCount = manifest.shapes?.[variant.shape]?.[variant.palette];
-    if (!Number.isInteger(frameCount) || frameCount < 1) {
-      throw new Error(`No hay sprites para el efecto ${variant.shape}/${variant.palette}.`);
-    }
-    const frames = Array.from({ length: frameCount }, (_, index) => {
-      const image = new Image();
-      image.src = `assets/projectile-vfx/${variant.shape}/${variant.palette}/frame-${String(index + 1).padStart(2, "0")}.png`;
-      pendingImages.push(waitForImage(image).then(() => {
-        completedImages += 1;
-        onProgress(totalImages ? completedImages / totalImages : 1, totalImages);
-      }));
-      return image;
+async function loadAttackVfx(variant, key) {
+  attackVfxManifestPromise ||= fetchAsset("assets/projectile-vfx/manifest.json")
+    .then(async response => {
+      if (!response.ok) throw new Error(`No se pudo leer el índice de sprites de ataque (HTTP ${response.status}).`);
+      return response.json();
     });
-    attackVfx.set(key, frames);
+  const manifest = await attackVfxManifestPromise;
+  const frameCount = manifest.shapes?.[variant.shape]?.[variant.palette];
+  if (!Number.isInteger(frameCount) || frameCount < 1) {
+    throw new Error(`No hay sprites para el efecto ${variant.shape}/${variant.palette}.`);
   }
-  totalImages = pendingImages.length;
-  onProgress(totalImages ? 0 : 1, totalImages);
-  await Promise.all(pendingImages);
+  const frames = Array.from({ length: frameCount }, (_, index) => {
+    const image = new Image();
+    image.src = `assets/projectile-vfx/${variant.shape}/${variant.palette}/frame-${String(index + 1).padStart(2, "0")}.png`;
+    return image;
+  });
+  await Promise.all(frames.map(waitForImage));
+  attackVfx.set(key, frames);
 }
 
 function waitForImage(image) {
@@ -202,8 +253,25 @@ function waitForImage(image) {
       : Promise.reject(new Error(`No se pudo cargar la imagen ${image.src}.`));
   }
   return new Promise((resolve, reject) => {
-    image.addEventListener("load", resolve, { once: true });
-    image.addEventListener("error", () => reject(new Error(`No se pudo cargar la imagen ${image.src}.`)), { once: true });
+    const timeout = window.setTimeout(() => {
+      cleanup();
+      reject(new Error(`Se agotó el tiempo de espera al cargar ${image.src}.`));
+    }, IMAGE_LOAD_TIMEOUT_MS);
+    const cleanup = () => {
+      window.clearTimeout(timeout);
+      image.removeEventListener("load", onLoad);
+      image.removeEventListener("error", onError);
+    };
+    const onLoad = () => {
+      cleanup();
+      resolve();
+    };
+    const onError = () => {
+      cleanup();
+      reject(new Error(`No se pudo cargar la imagen ${image.src}.`));
+    };
+    image.addEventListener("load", onLoad, { once: true });
+    image.addEventListener("error", onError, { once: true });
   });
 }
 
@@ -272,7 +340,7 @@ export function getSpriteGeometry(key, width) {
 }
 
 async function loadAnimation(key, id, pmdRoot, species) {
-  const response = await fetch(pmdRoot
+  const response = await fetchAsset(pmdRoot
     ? `${pmdRoot}AnimData.xml`
     : `assets/forager/sprites/${id}-AnimData.xml`);
   if (!response.ok) throw new Error(`No se pudo leer AnimData.xml de ${species.name} (HTTP ${response.status}).`);
@@ -323,34 +391,46 @@ async function loadAnimation(key, id, pmdRoot, species) {
   const requiredNames = new Set(["idle", "walk"]);
   const resolvedAnimations = new Map();
   for (const name of names) {
-    const animation = resolve(name);
+    const animation = resolve(name) || (name === "shoot" ? resolve("charge") : null);
     if (!animation) {
       if (requiredNames.has(name)) throw new Error(`${species.name} no tiene una animación ${name} válida.`);
       continue;
     }
     resolvedAnimations.set(name, animation);
-    if (name !== "shock" && name !== "double") {
+    if (!(key === "pikachu" && ["shock", "double"].includes(name))) {
       const imageName = pmdRoot
         ? animation.fileName
         : ROUND_ANIMATION_FILES[name] || `${name[0].toUpperCase()}${name.slice(1)}`;
       sprite[name].src = getAnimationImagePath(id, pmdRoot, imageName);
     }
   }
-  await Promise.all([...resolvedAnimations.keys()].map(name => waitForImage(sprite[name]).catch(error => {
-    if (requiredNames.has(name)) throw error;
-  })));
+  await Promise.all([...requiredNames].map(name => waitForImage(sprite[name])));
   const result = {};
   for (const [name, animation] of resolvedAnimations) {
-    if (!sprite[name].naturalWidth) continue;
-    result[name] = {
-      ...animation,
-      frameBounds: getFrameBounds(sprite[name], animation)
-    };
-  }
-  for (const name of requiredNames) {
-    if (!result[name]) throw new Error(`${species.name} no tiene una animación ${name} válida.`);
+    if (requiredNames.has(name) && sprite[name].naturalWidth) {
+      result[name] = {
+        ...animation,
+        frameBounds: getFrameBounds(sprite[name], animation)
+      };
+    }
   }
   animations.set(key, result);
+
+  const optionalLoads = [...resolvedAnimations]
+    .filter(([name]) => !requiredNames.has(name))
+    .map(([name, animation]) => waitForImage(sprite[name]).then(() => {
+      if (!sprite[name].naturalWidth) return;
+      animations.set(key, {
+        ...animations.get(key),
+        [name]: {
+          ...animation,
+          frameBounds: getFrameBounds(sprite[name], animation)
+        }
+      });
+    }).catch(error => {
+      console.warn(`No se pudo cargar la animación opcional ${name} de ${species.name}.`, error);
+    }));
+  void Promise.all(optionalLoads);
 }
 
 export function getSprite(key) {
@@ -362,7 +442,16 @@ export function getAnimation(key, name) {
 }
 
 export function getAttackVfx(variant) {
-  return variant ? attackVfx.get(`${variant.shape}/${variant.palette}`) : undefined;
+  if (!variant) return undefined;
+  const key = `${variant.shape}/${variant.palette}`;
+  if (attackVfx.has(key)) return attackVfx.get(key);
+  if (!attackVfxLoads.has(key)) {
+    const loading = loadAttackVfx(variant, key).catch(error => {
+      console.error(`No se pudo cargar el efecto de ataque ${key}.`, error);
+    });
+    attackVfxLoads.set(key, loading);
+  }
+  return undefined;
 }
 
 export function getArenaImage(key) {
@@ -370,7 +459,9 @@ export function getArenaImage(key) {
 }
 
 function getArenaPixels(arenaKey) {
-  const imageKey = arenaKey === "ruins" ? "island" : arenaKey;
+  const imageKey = arenaKey === "ruins"
+    ? "island"
+    : arenaKey === "hoopaIsland" ? "hoopaIslandCollision" : arenaKey;
   const image = arenaImages.get(imageKey);
   if (!image?.complete || !image.naturalWidth) return null;
   const cached = arenaPixels.get(arenaKey);
@@ -394,6 +485,7 @@ function getArenaPixels(arenaKey) {
 
 function isArenaHazard(arenaKey, red, green, blue, alpha) {
   if (alpha < 160) return true;
+  if (arenaKey === "hoopaIsland") return red >= 180 && red > green * 1.35 && red > blue * 1.2;
   if (arenaKey === "volcano") return red >= 190 && red > green * 1.35 && red > blue * 1.5;
   if (arenaKey === "cave") return blue >= 150 && green >= 90 && blue > red * 1.2;
   if (arenaKey === "beach" || arenaKey === "forest") {
@@ -403,6 +495,12 @@ function isArenaHazard(arenaKey, red, green, blue, alpha) {
 }
 
 function isWalkableArenaPixel(arenaKey, red, green, blue) {
+  if (arenaKey === "hoopaIsland") {
+    const grass = green >= 70 && green >= red * 1.08 && green >= blue * 0.88;
+    const sand = red >= 185 && green >= 145 && blue >= 100 &&
+      red - green >= 10 && green - blue >= 18;
+    return grass || sand;
+  }
   if (arenaKey === "ruins") {
     const grass = green > 65 && green >= red * 1.04 && green >= blue * 0.9;
     const stone = red >= 140 && green >= 125 && blue >= 115 &&
@@ -449,6 +547,9 @@ export function isArenaSurfaceAt(arenaKey, x, y) {
   const centerBlue = map.data[centerIndex + 2];
   const centerAlpha = map.data[centerIndex + 3];
   if (isArenaHazard(arenaKey, centerRed, centerGreen, centerBlue, centerAlpha)) return false;
+  if (arenaKey === "hoopaIsland") {
+    return isWalkableArenaPixel(arenaKey, centerRed, centerGreen, centerBlue);
+  }
 
   for (let offsetY = -1; offsetY <= 1; offsetY += 1) {
     for (let offsetX = -1; offsetX <= 1; offsetX += 1) {
