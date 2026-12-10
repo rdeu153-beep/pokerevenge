@@ -308,7 +308,8 @@ export class ArenaCombat {
   constructor({
     onHud, onEnd, onToast, onIslandBossAwaken = complete => complete(),
     onIslandBossEnrage = () => {},
-    onSpecial = (ability, complete) => complete(), onSound = () => {}
+    onSpecial = (ability, complete) => complete(), onTowerBossSpecial = () => {},
+    onSound = () => {}
   }) {
     this.onHud = onHud;
     this.onEnd = onEnd;
@@ -316,6 +317,7 @@ export class ArenaCombat {
     this.onIslandBossAwaken = onIslandBossAwaken;
     this.onIslandBossEnrage = onIslandBossEnrage;
     this.onSpecial = onSpecial;
+    this.onTowerBossSpecial = onTowerBossSpecial;
     this.onSound = onSound;
     this.keys = new Set();
     this.mouse = { x: 0, y: 0, hasPosition: false };
@@ -438,6 +440,8 @@ export class ArenaCombat {
     this.lastRoundWinner = null;
     this.roundWinner = null;
     this.roundWinnerAnimation = null;
+    this.ceruledgeSpecialTimer = 0;
+    this.ceruledgeSpecialSequence = 0;
     this.kills = 0;
     this.damageDone = 0;
     this.cameraShake = 0;
@@ -929,6 +933,7 @@ export class ArenaCombat {
     this.roundPhase = "countdown";
     this.roundPhaseTimer = 4;
     this.roundPhasePrepared = true;
+    this.ceruledgeSpecialTimer = 4.5;
     this.keys.clear();
     if (this.roundMatch && this.teamMode && roundNumber > 1) {
       this.resetRoundTeams();
@@ -1415,6 +1420,8 @@ export class ArenaCombat {
     this.screenFlash = Math.max(0, this.screenFlash - dt * 2.8);
     this.frame += 1;
     this.updateActorTimers(dt);
+    this.updateCeruledgeSpecial(dt);
+    if (this.islandBossSpecialCinematic) return;
     if (this.teamSelectionPending || this.finished) return;
     this.updateIslandBossSummons(dt);
     if (this.finished) return;
@@ -1430,6 +1437,7 @@ export class ArenaCombat {
         this.updateBot(companion, dt);
         if (this.finished) return;
       }
+
     }
     for (const bot of this.bots) {
       if (bot.isRemotePlayer) continue;
@@ -1448,6 +1456,19 @@ export class ArenaCombat {
     this.updateCamera(dt);
     if (this.mode === "brawl") this.checkBrawlEnd();
     if (this.frame % 5 === 0) this.onHud(this.getHudState());
+  }
+
+  updateCeruledgeSpecial(dt) {
+    if (!this.roundMatch || this.towerFloor !== 20 || this.roundPhase ||
+        this.finished || this.islandBossSpecialCinematic) return;
+    this.ceruledgeSpecialTimer -= dt;
+    if (this.ceruledgeSpecialTimer > 0) return;
+    const boss = this.bots.find(actor => actor.boss && actor.alive);
+    if (!boss) return;
+    const specialIndex = this.ceruledgeSpecialSequence % 2;
+    this.ceruledgeSpecialSequence += 1;
+    this.ceruledgeSpecialTimer = 10;
+    this.useAbility(boss, specialIndex, this.player);
   }
 
   updateIslandBossSummons(dt) {
@@ -1890,15 +1911,20 @@ export class ArenaCombat {
       });
       return;
     }
-    const bossAnimation = actor.islandBossEnraged && ability.special &&
-      ability.specialKind !== "ultradash"
-      ? ability.specialKind === "shadowVortex" ? "special2" : "special1"
-      : null;
+    const bossAnimation = actor.boss && ability.special
+      ? ability.specialKind === "ceruledgeRain" ? "shoot" : "attack"
+      : actor.islandBossEnraged && ability.special &&
+        ability.specialKind !== "ultradash"
+        ? ability.specialKind === "shadowVortex" ? "special2" : "special1"
+        : null;
     if (bossAnimation && !cinematicComplete) {
-      this.startIslandBossCinematic(actor, bossAnimation, ability.name, () => {
+      const started = this.startIslandBossCinematic(actor, bossAnimation, ability.name, () => {
         this.useAbility(actor, index, explicitTarget, explicitPoint, specialReady, true);
       });
-      if (this.islandBossSpecialCinematic) return;
+      if (started) {
+        if (actor.boss) this.onTowerBossSpecial(ability.name);
+        return;
+      }
     }
     if (actor === this.player && !ability.special) this.onSound("ability");
     const sprite = abilityEffectSprite(actor, ability);
@@ -2519,6 +2545,51 @@ export class ArenaCombat {
         this.effects.push({ kind: "specialBurst", specialKind: ability.specialKind, x: origin.x, y: origin.y, radius: 76, color: ability.color, life: 0.42, maxLife: 0.42 });
         break;
       }
+      case "ceruledgeRain": {
+        const count = ability.projectileCount || 14;
+        const targetCenter = specialTarget ? bodyCenter(specialTarget) : center;
+        const spread = ability.radius || 240;
+        const speed = ability.speed || 480;
+        for (let shotIndex = 0; shotIndex < count; shotIndex += 1) {
+          const x = targetCenter.x + (Math.random() - 0.5) * spread * 2;
+          const y = targetCenter.y - 420 - (shotIndex % 4) * 22;
+          const direction = normalized(targetCenter.x - x, targetCenter.y - y);
+          this.projectiles.push({
+            x, y,
+            vx: direction.x * speed, vy: direction.y * speed,
+            owner: actor, homingTarget: specialTarget, homing: 1.35,
+            damage: ability.damage, moveKind: "volley", special: true,
+            projectileCount: count, range: ability.range || 620, travelled: 0,
+            radius: ability.radius || 18, collisionRadius: 8, visualRadius: 18,
+            color: ability.color, effect: "ceruledgeRain", vfx: ability.vfx,
+            age: -shotIndex * 0.075, ttl: (ability.range || 620) / speed + 0.7,
+            slow: 0, stun: 0, heal: 0, ceruledgeRain: true
+          });
+        }
+        this.effects.push({
+          kind: "specialBurst", specialKind: ability.specialKind,
+          x: origin.x, y: origin.y, radius: 92, color: ability.color,
+          life: 0.55, maxLife: 0.55
+        });
+        break;
+      }
+      case "ceruledgeFury": {
+        this.effects.push({
+          kind: "area", specialKind: ability.specialKind,
+          x: center.x, y: center.y, radius: ability.radius * AREA_RADIUS_SCALE,
+          size: ability.radius * 1.65, sprite: "ghost", spriteOpacity: 0.9,
+          color: ability.color, life: ability.duration, maxLife: ability.duration,
+          damage: ability.damage, special: true, tick: ability.tick,
+          tickTimer: 0.12, slow: ability.slow, pull: ability.pull || 0,
+          owner: actor
+        });
+        this.effects.push({
+          kind: "specialBurst", specialKind: ability.specialKind,
+          x: center.x, y: center.y, radius: ability.radius,
+          color: ability.color, life: 0.62, maxLife: 0.62
+        });
+        break;
+      }
       case "psychicTime":
         this.effects.push({ kind: "timeStop", specialKind: ability.specialKind, sprite: "psychic", x: origin.x, y: origin.y, radius: ability.radius, size: ability.radius * 1.55, spriteOpacity: 0.9, color: ability.color, life: 0.9, maxLife: 0.9 });
         for (const enemy of this.enemiesOf(actor)) {
@@ -3017,6 +3088,8 @@ export class ArenaCombat {
             }
             this.onHud(this.getHudState());
           }
+        } else if (this.roundMatch && this.towerFloor === 20) {
+          this.finishRound(false);
         } else if (!remaining.length) {
           if (this.roundMatch) this.finishRound(false);
           else this.finishTeamMatch(false);

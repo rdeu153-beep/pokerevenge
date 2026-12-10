@@ -1,7 +1,7 @@
 import { getAnimation, getPokemonPreview, getSprite, getTowerFloorMapPath, loadAssets, loadPokemonAssets, loadPokemonPreview, loadTowerFloorMap } from "./assets.js?v=hoopa-cinematic-9";
 import { ARENAS, BASIC_ATTACK_COOLDOWN, DIFFICULTIES, getAbilityCooldown, getPokemonSizeScale, MODES, POKEMON, POKEMON_KEYS } from "./data.js?v=hoopa-cinematic-6";
-import { ArenaCombat, DASH_RECHARGE_TIME, ISLAND_BOSS_SUMMON_INTERVAL } from "./combat.js?v=ceruledge-floor20-1";
-import { ArenaRenderer } from "./renderer.js?v=hoopa-cinematic-21";
+import { ArenaCombat, DASH_RECHARGE_TIME, ISLAND_BOSS_SUMMON_INTERVAL } from "./combat.js?v=ceruledge-final-1";
+import { ArenaRenderer } from "./renderer.js?v=ceruledge-final-1";
 import { playSound, setSoundVolume } from "./audio.js?v=chest-gacha-9";
 import { setWorldAudioVolume, setWorldMenuActive } from "./world-audio.js?v=global-ui-2";
 import { ProgressionService, getPokemonEffectiveStats, getRankForElo, getRankedOpponentElo, RANKS } from "../progression/service.js?v=hoopa-cinematic-10";
@@ -25,7 +25,7 @@ import {
   TOWER_FLOOR_COUNT,
   TOWER_INVASION_COUNT,
   TOWER_REST_FLOORS
-} from "./tower.js?v=ceruledge-floor20-1";
+} from "./tower.js?v=ceruledge-final-1";
 
 const $ = selector => document.querySelector(selector);
 const hoopaBossTestMode = ["localhost", "127.0.0.1"].includes(window.location.hostname) &&
@@ -177,8 +177,7 @@ let towerOpponentEntranceTimer = 0;
 let towerOpponentEntranceAnimationFrame = 0;
 let towerCharacterFrameTimer = 0;
 let towerCharacterFrameIndex = 0;
-let ceruledgeBossPortraitTimer = 0;
-let ceruledgeBossPortraitFrame = 0;
+let ceruledgeBossPortraitAnimationFrame = 0;
 let towerDraftTeam = [];
 let towerTeamSelectionMode = false;
 let towerInvasionNotice = "";
@@ -821,20 +820,17 @@ function stopTowerCharacterAnimation() {
 }
 
 function stopCeruledgeBossPortraitAnimation() {
-  clearTimeout(ceruledgeBossPortraitTimer);
-  ceruledgeBossPortraitTimer = 0;
+  cancelAnimationFrame(ceruledgeBossPortraitAnimationFrame);
+  ceruledgeBossPortraitAnimationFrame = 0;
 }
 
 function startCeruledgeBossPortraitAnimation() {
   stopCeruledgeBossPortraitAnimation();
-  ceruledgeBossPortraitFrame = 0;
-  const showNextFrame = () => {
-    ceruledgeBossPortraitFrame = (ceruledgeBossPortraitFrame + 1) % 5;
-    ceruledgeBossPortrait.src = `assets/ui/ceruledge-character/frame-${ceruledgeBossPortraitFrame + 1}.png`;
-    ceruledgeBossPortraitTimer = window.setTimeout(showNextFrame, 230);
+  const drawPortrait = now => {
+    drawAnimatedPokemonFrame(ceruledgeBossPortrait, "ceruledge", "idle", 0, now, true);
+    ceruledgeBossPortraitAnimationFrame = requestAnimationFrame(drawPortrait);
   };
-  ceruledgeBossPortrait.src = "assets/ui/ceruledge-character/frame-1.png";
-  ceruledgeBossPortraitTimer = window.setTimeout(showNextFrame, 230);
+  ceruledgeBossPortraitAnimationFrame = requestAnimationFrame(drawPortrait);
 }
 
 function startTowerCharacterAnimation(characterPortrait) {
@@ -915,19 +911,9 @@ function showTowerOpponentEntrance(state) {
     ? `ESPECTRO ${opponent.index + 1} DE ${opponent.count}`
     : `PLANTA ${activeTowerEncounter.floor} · ${opponent.boss ? "GUARDIÁN" : `ESPECTRO ${opponent.index + 1} DE ${opponent.count}`}`;
   $("#tower-opponent-entrance-name").textContent = opponent.name;
-  towerOpponentEntranceCharacter.hidden = !isCeruledgeBoss;
-  towerOpponentEntranceSprite.hidden = isCeruledgeBoss;
-  if (isCeruledgeBoss) {
-    towerCharacterFrameIndex = 0;
-    towerOpponentEntranceCharacter.src = "assets/ui/ceruledge-character/frame-1.png";
-    clearTimeout(towerCharacterFrameTimer);
-    const animateCeruledgeEntrance = () => {
-      towerCharacterFrameIndex = (towerCharacterFrameIndex + 1) % 5;
-      towerOpponentEntranceCharacter.src = `assets/ui/ceruledge-character/frame-${towerCharacterFrameIndex + 1}.png`;
-      towerCharacterFrameTimer = window.setTimeout(animateCeruledgeEntrance, 180);
-    };
-    towerCharacterFrameTimer = window.setTimeout(animateCeruledgeEntrance, 180);
-  } else if (towerOpponentEntranceSprite.dataset.pokemon !== opponent.species) {
+  towerOpponentEntranceCharacter.hidden = true;
+  towerOpponentEntranceSprite.hidden = false;
+  if (towerOpponentEntranceSprite.dataset.pokemon !== opponent.species) {
     towerOpponentEntranceSprite.dataset.pokemon = opponent.species;
     loadPokemonPreview(opponent.species).then(() => {
       if (towerOpponentEntranceSprite.dataset.pokemon === opponent.species) {
@@ -938,15 +924,13 @@ function showTowerOpponentEntrance(state) {
     });
   }
   combat.setPaused(true);
-  if (!isCeruledgeBoss) {
-    cancelAnimationFrame(towerOpponentEntranceAnimationFrame);
-    const animateSpectralEntrance = now => {
-      if (!towerOpponentEntrance.classList.contains("is-visible")) return;
-      drawAnimatedPokemonFrame(towerOpponentEntranceSprite, opponent.species, "idle", 0, now, true);
-      towerOpponentEntranceAnimationFrame = requestAnimationFrame(animateSpectralEntrance);
-    };
+  cancelAnimationFrame(towerOpponentEntranceAnimationFrame);
+  const animateSpectralEntrance = now => {
+    if (!towerOpponentEntrance.classList.contains("is-visible")) return;
+    drawAnimatedPokemonFrame(towerOpponentEntranceSprite, opponent.species, "idle", 0, now, true);
     towerOpponentEntranceAnimationFrame = requestAnimationFrame(animateSpectralEntrance);
-  }
+  };
+  towerOpponentEntranceAnimationFrame = requestAnimationFrame(animateSpectralEntrance);
   requestAnimationFrame(() => towerOpponentEntrance.classList.add("is-visible"));
   const matchId = activeMatchId;
   towerOpponentEntranceTimer = window.setTimeout(() => {
@@ -2732,7 +2716,7 @@ function loadHud(state) {
     $("#ceruledge-boss-score").textContent = state.opponentRoundWins;
     $("#ceruledge-round-label").textContent = `RONDA ${state.round}/${state.roundsTotal}`;
     ceruledgeScoreboard.classList.toggle("is-round-over", Boolean(state.roundPhase));
-    if (!ceruledgeBossPortraitTimer) startCeruledgeBossPortraitAnimation();
+    if (!ceruledgeBossPortraitAnimationFrame) startCeruledgeBossPortraitAnimation();
   } else {
     stopCeruledgeBossPortraitAnimation();
   }
@@ -2781,8 +2765,8 @@ function loadHud(state) {
       roundValue.textContent = playerWon ? "¡VICTORIA!" : "¡NO TE RELAJES!";
     } else if (state.roundPhase === "intermission") {
       roundTitle.textContent = state.lastRoundWinner === "player"
-        ? "CERULEDGE: IMPRESIONANTE... PERO AÚN NO HAS GANADO."
-        : "CERULEDGE: LA PRÓXIMA RONDA TE VA A DESTRUIR.";
+        ? "CERULEDGE: NO ESTÁS MAL... PERO ESTA RONDA NO ES SUFICIENTE."
+        : "CERULEDGE: SABÍA QUE ERA FÁCIL. ESTA RONDA NO HA SIDO NADA.";
       roundValue.textContent = "PREPARANDO SIGUIENTE RONDA";
     } else {
       roundTitle.textContent = "COMBATE FINALIZADO";
@@ -2943,6 +2927,7 @@ combat = new ArenaCombat({
   onToast: showNotice,
   onIslandBossAwaken: complete => showIslandBossAwakening(complete),
   onIslandBossEnrage: showIslandBossEnrage,
+  onTowerBossSpecial: showCeruledgeSpecialAnnouncement,
   onSpecial: (ability, complete) => ability.specialKind === "ultradash"
     ? playUltraDashIntro(complete)
     : (playSound("special"), complete()),
@@ -4136,6 +4121,15 @@ function showIslandBossAnnouncement(phase, eyebrow, title, duration, onComplete 
     islandBossAnnouncementTimer = 0;
     onComplete();
   }, duration);
+}
+
+function showCeruledgeSpecialAnnouncement(name) {
+  showIslandBossAnnouncement(
+    "ceruledge",
+    "CERULEDGE DESATA SU PODER",
+    name,
+    2400
+  );
 }
 
 function showIslandBossAwakening(onComplete = () => {}) {

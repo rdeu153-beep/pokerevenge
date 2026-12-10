@@ -992,6 +992,35 @@ export class ArenaRenderer {
         ctx.restore();
         continue;
       }
+      if (shot.effect === "ceruledgeRain") {
+        const angle = Math.atan2(shot.vy, shot.vx);
+        const opacity = clamp(shot.age * 4, 0, 1);
+        ctx.save();
+        ctx.translate(shot.x, shot.y);
+        ctx.rotate(angle + Math.PI / 2);
+        ctx.globalAlpha = opacity;
+        ctx.shadowColor = shot.color;
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = shot.color;
+        ctx.fillRect(-3, -26, 6, 52);
+        ctx.fillStyle = "#f7d9ff";
+        ctx.fillRect(-1, -24, 2, 44);
+        ctx.beginPath();
+        ctx.moveTo(-9, -19);
+        ctx.lineTo(0, -31);
+        ctx.lineTo(9, -19);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = opacity * 0.42;
+        ctx.strokeStyle = shot.color;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(0, 24);
+        ctx.lineTo(0, 66);
+        ctx.stroke();
+        ctx.restore();
+        continue;
+      }
       const direction = Math.atan2(shot.vy, shot.vx);
       const effectSize = shot.visualRadius || 8;
       ctx.save();
@@ -1119,6 +1148,27 @@ export class ArenaRenderer {
           for (let index = 0; index < 10; index += 1) {
             const angle = index * Math.PI / 5 + progress * 0.6;
             ctx.fillRect(effect.x + Math.cos(angle) * radius - 4, effect.y + Math.sin(angle) * radius - 4, 8, 8);
+          }
+        } else if (effect.specialKind === "ceruledgeFury") {
+          ctx.globalAlpha = effect.life / effect.maxLife * 0.72;
+          ctx.strokeStyle = "#f4cfff";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([14, 7]);
+          ctx.beginPath();
+          ctx.arc(effect.x, effect.y, radius * (0.74 + Math.sin(this.frame * 0.15) * 0.08), 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          for (let index = 0; index < 8; index += 1) {
+            const angle = index * Math.PI / 4 + this.frame * 0.025;
+            const inner = radius * 0.18;
+            const outer = radius * (0.72 + (index % 2) * 0.12);
+            ctx.globalAlpha = 0.38 + (index % 3) * 0.12;
+            ctx.strokeStyle = index % 2 ? "#fff1bd" : effect.color;
+            ctx.lineWidth = index % 3 === 0 ? 5 : 2;
+            ctx.beginPath();
+            ctx.moveTo(effect.x + Math.cos(angle) * inner, effect.y + Math.sin(angle) * inner);
+            ctx.lineTo(effect.x + Math.cos(angle) * outer, effect.y + Math.sin(angle) * outer);
+            ctx.stroke();
           }
         }
       } else if (effect.kind === "rootBind") {

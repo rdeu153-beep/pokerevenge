@@ -111,6 +111,23 @@ export function buildTowerOpponentTeam({
       equippedMoveIds: getDefaultMoveIdsAtLevel(key, level)
     });
     if (isBoss && invasion) data.name = guardian.name;
+    if (isBoss && floor === 20) {
+      data.moves = [
+        {
+          key: "2", name: "LLUVIA DE LLAVES", special: true,
+          specialKind: "ceruledgeRain", kind: "volley", damage: 11,
+          cooldown: 6.5, range: 620, projectileCount: 16, speed: 480,
+          radius: 18, color: "#bd67ff", effect: "ceruledgeRain"
+        },
+        {
+          key: "3", name: "FURIA ESPECTRAL", special: true,
+          specialKind: "ceruledgeFury", kind: "area", damage: 14,
+          cooldown: 9.5, range: 460, radius: 190, duration: 2.7,
+          tick: 0.42, slow: 1.8, pull: 110, color: "#b55aff"
+        },
+        ...data.moves.slice(0, 2)
+      ];
+    }
     data.hp = Math.round(data.hp * hpScale * bossScale);
     data.attack = Math.round(data.attack * attackScale * (isBoss ? (floor === 20 ? 1.32 : 1.18) : 1));
     data.moves = data.moves.map(move => ({

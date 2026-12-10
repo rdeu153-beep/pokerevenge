@@ -2451,6 +2451,17 @@ kbd { border-color: rgba(236, 245, 226, .22); background: rgba(17, 29, 25, .32);
   color: #fff3d4;
   text-shadow: 2px 3px #66213a, 0 0 20px #ffc268, 0 0 36px rgba(255,73,87,.92);
 }
+.island-boss-announcement[data-phase="ceruledge"]::before {
+  background: repeating-conic-gradient(from 0deg, rgba(186,94,255,.28) 0deg 6deg, transparent 6deg 17deg);
+}
+.island-boss-announcement[data-phase="ceruledge"]::after {
+  border-color: rgba(235,190,255,.92);
+  box-shadow: 0 0 42px rgba(184,75,255,.8), inset 0 0 42px rgba(229,146,255,.42);
+}
+.island-boss-announcement[data-phase="ceruledge"] span {
+  color: #f2d5ff;
+  text-shadow: 0 0 16px #bb59ff;
+}
 .island-boss-announcement.active[data-phase="enraged"],
 .island-boss-announcement.active[data-phase="enraged"]::before,
 .island-boss-announcement.active[data-phase="enraged"]::after { animation-duration: 4.77s; }
