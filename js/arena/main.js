@@ -70,6 +70,9 @@ const towerCombatHud = $("#tower-combat-hud");
 const towerBossMeter = $("#tower-boss-meter");
 const towerOpponentEntrance = $("#tower-opponent-entrance");
 const towerOpponentEntranceSprite = $("#tower-opponent-entrance-sprite");
+const towerOpponentEntranceCharacter = $("#tower-opponent-entrance-character");
+const ceruledgeScoreboard = $("#ceruledge-duel-scoreboard");
+const ceruledgeBossPortrait = $("#ceruledge-boss-portrait");
 const TOWER_DIALOGUE_WPM = 450;
 const TOWER_DIALOGUE_CHARACTER_DELAY_MS = 60_000 / (TOWER_DIALOGUE_WPM * 5);
 const canvas = $("#arena-canvas");
@@ -171,6 +174,11 @@ let towerFloorBattleStarting = false;
 let towerFloorBarrierOpening = false;
 let towerOpponentEntranceMatchId = null;
 let towerOpponentEntranceTimer = 0;
+let towerOpponentEntranceAnimationFrame = 0;
+let towerCharacterFrameTimer = 0;
+let towerCharacterFrameIndex = 0;
+let ceruledgeBossPortraitTimer = 0;
+let ceruledgeBossPortraitFrame = 0;
 let towerDraftTeam = [];
 let towerTeamSelectionMode = false;
 let towerInvasionNotice = "";
@@ -765,6 +773,7 @@ function showTowerPanel(panel) {
 
 function showTowerDialogue(lines, onComplete) {
   stopTowerDialogueTyping();
+  stopTowerCharacterAnimation();
   towerDialogueLines = lines;
   towerDialogueIndex = 0;
   towerDialogueOnComplete = onComplete;
@@ -775,6 +784,7 @@ function showTowerDialogue(lines, onComplete) {
 function renderTowerDialogueLine() {
   const line = towerDialogueLines[towerDialogueIndex];
   if (!line) return;
+  stopTowerCharacterAnimation();
   $("#tower-dialogue-speaker").textContent = line.speaker;
   $("#tower-dialogue-title").textContent = line.title || line.speaker;
   startTowerDialogueTyping(line.text);
@@ -801,8 +811,42 @@ function renderTowerDialogueLine() {
     drawDexSprite(portrait, line.pokemon);
   }
   if (line.character) {
-    characterPortrait.src = `assets/ui/${line.character}-character.png?v=ceruledge-character-1`;
+    startTowerCharacterAnimation(characterPortrait);
   }
+}
+
+function stopTowerCharacterAnimation() {
+  clearTimeout(towerCharacterFrameTimer);
+  towerCharacterFrameTimer = 0;
+}
+
+function stopCeruledgeBossPortraitAnimation() {
+  clearTimeout(ceruledgeBossPortraitTimer);
+  ceruledgeBossPortraitTimer = 0;
+}
+
+function startCeruledgeBossPortraitAnimation() {
+  stopCeruledgeBossPortraitAnimation();
+  ceruledgeBossPortraitFrame = 0;
+  const showNextFrame = () => {
+    ceruledgeBossPortraitFrame = (ceruledgeBossPortraitFrame + 1) % 5;
+    ceruledgeBossPortrait.src = `assets/ui/ceruledge-character/frame-${ceruledgeBossPortraitFrame + 1}.png`;
+    ceruledgeBossPortraitTimer = window.setTimeout(showNextFrame, 230);
+  };
+  ceruledgeBossPortrait.src = "assets/ui/ceruledge-character/frame-1.png";
+  ceruledgeBossPortraitTimer = window.setTimeout(showNextFrame, 230);
+}
+
+function startTowerCharacterAnimation(characterPortrait) {
+  stopTowerCharacterAnimation();
+  towerCharacterFrameIndex = 0;
+  const showNextFrame = () => {
+    towerCharacterFrameIndex = (towerCharacterFrameIndex + 1) % 5;
+    characterPortrait.src = `assets/ui/ceruledge-character/frame-${towerCharacterFrameIndex + 1}.png`;
+    towerCharacterFrameTimer = window.setTimeout(showNextFrame, 260);
+  };
+  characterPortrait.src = "assets/ui/ceruledge-character/frame-1.png";
+  towerCharacterFrameTimer = window.setTimeout(showNextFrame, 260);
 }
 
 function stopTowerDialogueTyping() {
@@ -843,6 +887,11 @@ function hideTowerOpponentEntrance() {
   towerOpponentEntranceTimer = 0;
   towerOpponentEntrance.hidden = true;
   towerOpponentEntrance.classList.remove("is-visible");
+  towerOpponentEntrance.classList.remove("is-boss", "is-spectral");
+  cancelAnimationFrame(towerOpponentEntranceAnimationFrame);
+  towerOpponentEntranceAnimationFrame = 0;
+  clearTimeout(towerCharacterFrameTimer);
+  towerCharacterFrameTimer = 0;
 }
 
 function showTowerOpponentEntrance(state) {
@@ -856,13 +905,29 @@ function showTowerOpponentEntrance(state) {
   clearTimeout(towerOpponentEntranceTimer);
   towerOpponentEntranceMatchId = entranceId;
   towerOpponentEntrance.classList.remove("is-visible");
+  towerOpponentEntrance.classList.remove("is-boss", "is-spectral");
   towerOpponentEntrance.hidden = false;
   const isInvasion = activeTowerEncounter.invasion;
+  const isCeruledgeBoss = Boolean(opponent.boss && activeTowerEncounter.floor === TOWER_FLOOR_COUNT);
+  towerOpponentEntrance.classList.toggle("is-boss", isCeruledgeBoss);
+  towerOpponentEntrance.classList.toggle("is-spectral", isInvasion || !opponent.boss);
   $("#tower-opponent-entrance-kicker").textContent = isInvasion
     ? `ESPECTRO ${opponent.index + 1} DE ${opponent.count}`
     : `PLANTA ${activeTowerEncounter.floor} · ${opponent.boss ? "GUARDIÁN" : `ESPECTRO ${opponent.index + 1} DE ${opponent.count}`}`;
   $("#tower-opponent-entrance-name").textContent = opponent.name;
-  if (towerOpponentEntranceSprite.dataset.pokemon !== opponent.species) {
+  towerOpponentEntranceCharacter.hidden = !isCeruledgeBoss;
+  towerOpponentEntranceSprite.hidden = isCeruledgeBoss;
+  if (isCeruledgeBoss) {
+    towerCharacterFrameIndex = 0;
+    towerOpponentEntranceCharacter.src = "assets/ui/ceruledge-character/frame-1.png";
+    clearTimeout(towerCharacterFrameTimer);
+    const animateCeruledgeEntrance = () => {
+      towerCharacterFrameIndex = (towerCharacterFrameIndex + 1) % 5;
+      towerOpponentEntranceCharacter.src = `assets/ui/ceruledge-character/frame-${towerCharacterFrameIndex + 1}.png`;
+      towerCharacterFrameTimer = window.setTimeout(animateCeruledgeEntrance, 180);
+    };
+    towerCharacterFrameTimer = window.setTimeout(animateCeruledgeEntrance, 180);
+  } else if (towerOpponentEntranceSprite.dataset.pokemon !== opponent.species) {
     towerOpponentEntranceSprite.dataset.pokemon = opponent.species;
     loadPokemonPreview(opponent.species).then(() => {
       if (towerOpponentEntranceSprite.dataset.pokemon === opponent.species) {
@@ -873,11 +938,22 @@ function showTowerOpponentEntrance(state) {
     });
   }
   combat.setPaused(true);
+  if (!isCeruledgeBoss) {
+    cancelAnimationFrame(towerOpponentEntranceAnimationFrame);
+    const animateSpectralEntrance = now => {
+      if (!towerOpponentEntrance.classList.contains("is-visible")) return;
+      drawAnimatedPokemonFrame(towerOpponentEntranceSprite, opponent.species, "idle", 0, now, true);
+      towerOpponentEntranceAnimationFrame = requestAnimationFrame(animateSpectralEntrance);
+    };
+    towerOpponentEntranceAnimationFrame = requestAnimationFrame(animateSpectralEntrance);
+  }
   requestAnimationFrame(() => towerOpponentEntrance.classList.add("is-visible"));
   const matchId = activeMatchId;
   towerOpponentEntranceTimer = window.setTimeout(() => {
     if (activeMatchId !== matchId || !activeTowerEncounter) return;
     hideTowerOpponentEntrance();
+    clearTimeout(towerCharacterFrameTimer);
+    towerCharacterFrameTimer = 0;
     combat.setPaused(false);
   }, 1250);
 }
@@ -2641,6 +2717,23 @@ function loadHud(state) {
     bossTrack.setAttribute("aria-valuetext", `${Math.ceil(state.boss.hp)} de ${state.boss.maxHp} puntos de salud`);
     bossHud.classList.toggle("enraged", state.boss.enraged);
   }
+  const isCeruledgeMatch = activeTowerEncounter?.floor === TOWER_FLOOR_COUNT &&
+    Boolean(state.towerBoss);
+  ceruledgeScoreboard.hidden = !isCeruledgeMatch;
+  combatScreen.classList.toggle("ceruledge-duel", isCeruledgeMatch);
+  if (isCeruledgeMatch) {
+    const playerPortrait = $("#ceruledge-player-portrait");
+    playerPortrait.dataset.pokemon = state.species;
+    drawDexSprite(playerPortrait, state.species);
+    $("#ceruledge-player-name").textContent = state.pokemon.name;
+    $("#ceruledge-player-score").textContent = state.playerRoundWins;
+    $("#ceruledge-boss-score").textContent = state.opponentRoundWins;
+    $("#ceruledge-round-label").textContent = `RONDA ${state.round}/${state.roundsTotal}`;
+    ceruledgeScoreboard.classList.toggle("is-round-over", Boolean(state.roundPhase));
+    if (!ceruledgeBossPortraitTimer) startCeruledgeBossPortraitAnimation();
+  } else {
+    stopCeruledgeBossPortraitAnimation();
+  }
   $("#hud-kills").textContent = state.kills;
   $("#hud-enemies").textContent = combat.mode === "training"
     ? `${state.damage} de daño`
@@ -2673,16 +2766,27 @@ function loadHud(state) {
   }
   teamStatus.dataset.remoteChoicePending = String(Boolean(state.remoteChoicePending));
   if (state.roundPhase) {
-    roundAnnouncement.classList.toggle("hidden", state.roundPhase !== "countdown");
+    roundAnnouncement.classList.remove("hidden");
     roundAnnouncement.dataset.phase = state.roundPhase;
     roundScoreline.textContent = `${state.playerRoundWins}–${state.opponentRoundWins}`;
     if (state.roundPhase === "countdown") {
       roundTitle.textContent = "";
       const count = Math.ceil(state.roundPhaseTimer);
       roundValue.textContent = count >= 4 ? "3" : count === 3 ? "2" : count === 2 ? "1" : "GO!";
+    } else if (state.roundPhase === "victory") {
+      const playerWon = state.lastRoundWinner === "player";
+      roundTitle.textContent = playerWon ? "TU POKÉMON HA GANADO" : "CERULEDGE HA GANADO";
+      roundValue.textContent = playerWon ? "¡VICTORIA!" : "¡NO TE RELAJES!";
+    } else if (state.roundPhase === "intermission") {
+      roundTitle.textContent = state.lastRoundWinner === "player"
+        ? "CERULEDGE: IMPRESIONANTE... PERO AÚN NO HAS GANADO."
+        : "CERULEDGE: LA PRÓXIMA RONDA TE VA A DESTRUIR.";
+      roundValue.textContent = "PREPARANDO SIGUIENTE RONDA";
     } else {
-      roundTitle.textContent = "";
-      roundValue.textContent = "";
+      roundTitle.textContent = "COMBATE FINALIZADO";
+      roundValue.textContent = state.playerRoundWins > state.opponentRoundWins
+        ? "¡HAS DERROTADO A CERULEDGE!"
+        : "CERULEDGE SE IMPONE";
     }
     roundAnnouncement.dataset.count = roundValue.textContent;
     const message = `${state.roundPhase}:${roundTitle.textContent}:${roundValue.textContent}:${roundScoreline.textContent}`;

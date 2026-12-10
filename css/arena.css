@@ -21,7 +21,37 @@
   --green: #b7dc8b;
   --gold: #f0c77a;
   --pixel: "Pixelify Sans", "Courier New", monospace;
+  --pixel-numbers: "Courier New", "Lucida Console", monospace;
   --sans: "Pixelify Sans", "Segoe UI", sans-serif;
+}
+
+.match-readout b,
+.score-card b,
+#hud-hp-text,
+#tower-boss-health,
+.round-announcement strong,
+.ceruledge-duel-scoreboard b,
+.ceruledge-duel-scoreboard strong {
+  font-family: var(--pixel-numbers);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+.combat-screen.ceruledge-duel .combat-top {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.combat-screen.ceruledge-duel .tower-combat-hud {
+  top: 151px;
+}
+
+.combat-screen.ceruledge-duel .round-announcement {
+  top: 211px;
+}
+
+.combat-screen.ceruledge-duel .round-announcement[data-phase="countdown"] {
+  top: 215px;
 }
 
 * { box-sizing: border-box; }

@@ -250,8 +250,22 @@
       <div id="tower-opponent-entrance" class="tower-opponent-entrance" role="status" aria-live="assertive" hidden>
         <small id="tower-opponent-entrance-kicker"></small>
         <canvas id="tower-opponent-entrance-sprite" width="128" height="128" aria-hidden="true"></canvas>
+        <img id="tower-opponent-entrance-character" class="tower-opponent-entrance-character" alt="Ceruledge" hidden>
         <strong id="tower-opponent-entrance-name"></strong>
       </div>
+      <section id="ceruledge-duel-scoreboard" class="ceruledge-duel-scoreboard" aria-label="Marcador del combate contra Ceruledge" hidden>
+        <div class="ceruledge-score-side is-player">
+          <canvas id="ceruledge-player-portrait" width="96" height="96" aria-hidden="true"></canvas>
+          <span><small>TU POKÉMON</small><strong id="ceruledge-player-name">Pikachu</strong></span>
+          <b id="ceruledge-player-score">0</b>
+        </div>
+        <div class="ceruledge-score-center"><small>MEJOR DE TRES</small><strong id="ceruledge-round-label">RONDA 1</strong></div>
+        <div class="ceruledge-score-side is-boss">
+          <b id="ceruledge-boss-score">0</b>
+          <span><small>JEFE FINAL</small><strong>Ceruledge</strong></span>
+          <img id="ceruledge-boss-portrait" alt="Ceruledge" src="assets/ui/ceruledge-character/frame-1.png">
+        </div>
+      </section>
       <header class="combat-top">
         <div class="fighter-card">
           <canvas id="hud-portrait" class="fighter-portrait" width="64" height="64" aria-hidden="true"></canvas>
