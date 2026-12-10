@@ -1220,8 +1220,8 @@ async function saveTowerTeamAndBegin() {
   }
   await saveTowerProgress(progress => {
     if (replacingTeam) {
-      if (!progress.floorCleared || progress.currentFloor >= TOWER_FLOOR_COUNT) {
-        throw new Error("Solo puedes cambiar el equipo entre plantas despejadas.");
+      if (!progress.floorCleared && progress.currentFloor !== TOWER_FLOOR_COUNT) {
+        throw new Error("Solo puedes cambiar el equipo entre plantas despejadas o en la planta 20.");
       }
     } else if (progress.team.length === 3) {
       throw new Error("El equipo de la expedición ya está fijado.");
@@ -1290,8 +1290,8 @@ async function startTowerExpeditionMatch() {
     const guardian = getTowerGuardian(floor);
     const lines = floor === 20
       ? [
-          { speaker: "CERULEDGE", title: "La última planta", text: "Así que tú eres quien consiguió derrotar a Hoopa... Interesante.", character: "ceruledge" },
-          { speaker: "CERULEDGE", title: "La energía espectral", text: "Los Pokémon espectrales que aparecieron estaban bajo mi control. Has superado a mis guardianes, pero no confundas eso con tener posibilidades contra mí.", character: "ceruledge" }
+          { speaker: "CERULEDGE", title: "La última planta", text: "Así que tú eres quien consiguió derrotar a Hoopa... Interesante.", pokemon: boss.species },
+          { speaker: "CERULEDGE", title: "La energía espectral", text: "Los Pokémon espectrales que aparecieron estaban bajo mi control. Has superado a mis guardianes, pero no confundas eso con tener posibilidades contra mí.", pokemon: boss.species }
         ]
       : [{
           speaker: "GUARDIÁN DE LA TORRE",
@@ -1421,7 +1421,8 @@ async function startTowerFloorExploration(floor = getTowerProgress().currentFloo
   towerFloorStatus.textContent = progress.claimedMysteryFloors.includes(floor)
     ? floorStatus
     : `${floorStatus} Algo brilla escondido en esta planta...`;
-  towerFloorTeamButton.hidden = !progress.floorCleared || progress.currentFloor >= TOWER_FLOOR_COUNT;
+  towerFloorTeamButton.hidden =
+    !progress.floorCleared && progress.currentFloor !== TOWER_FLOOR_COUNT;
   towerTeamSelectionMode = false;
   towerFloorMoveTarget = null;
   towerFloorHeldKeys.clear();
@@ -1576,8 +1577,8 @@ async function climbTowerFloor() {
 
 function openTowerFloorTeamPicker() {
   const progress = getTowerProgress();
-  if (towerFloorBattleStarting || !progress.floorCleared ||
-      progress.currentFloor >= TOWER_FLOOR_COUNT) return;
+  if (towerFloorBattleStarting ||
+      (!progress.floorCleared && progress.currentFloor !== TOWER_FLOOR_COUNT)) return;
   towerTeamSelectionMode = true;
   towerDraftTeam = [...progress.team];
   towerFloorHeldKeys.clear();
@@ -1729,20 +1730,21 @@ async function handleTowerMatchEnd(result) {
       return;
     }
     if (floor === TOWER_FLOOR_COUNT) {
+      const finalPokemon = encounter.opponentTeam.find(member => member.boss)?.species;
       const thirdRoundVictory = result.rounds?.player === 2 && result.rounds?.opponents === 1;
       const finalDialogue = thirdRoundVictory
         ? [
-            { speaker: "CERULEDGE", title: "No puede estar pasando", text: "No... esto no puede estar pasando.", character: "ceruledge" },
-            { speaker: "CERULEDGE", title: "Lo que acabas de hacer", text: "Maldito estúpido... no sabes lo que acabas de hacer.", character: "ceruledge" },
-            { speaker: "CERULEDGE", title: "Las cinco restantes", text: "Has despertado a las otras cinco Obedientes.", character: "ceruledge" },
-            { speaker: "CERULEDGE", title: "La más débil", text: "Yo solo soy la más débil. La llave que sellaba a las demás acaba de romperse.", character: "ceruledge" },
-            { speaker: "CERULEDGE", title: "La llave del Rey", text: "Cuando encuentren la salida, Vharzeth, el Rey del Vacío, volverá a reclamar este mundo.", character: "ceruledge" },
-            { speaker: "CERULEDGE", title: "Corre", text: "Corre... porque la Torre ya no es un reto. Es una advertencia.", character: "ceruledge" }
+            { speaker: "CERULEDGE", title: "No puede estar pasando", text: "No... esto no puede estar pasando.", pokemon: finalPokemon },
+            { speaker: "CERULEDGE", title: "Lo que acabas de hacer", text: "Maldito estúpido... no sabes lo que acabas de hacer.", pokemon: finalPokemon },
+            { speaker: "CERULEDGE", title: "Las cinco restantes", text: "Has despertado a las otras cinco Obedientes.", pokemon: finalPokemon },
+            { speaker: "CERULEDGE", title: "La más débil", text: "Yo solo soy la más débil. La llave que sellaba a las demás acaba de romperse.", pokemon: finalPokemon },
+            { speaker: "CERULEDGE", title: "La llave del Rey", text: "Cuando encuentren la salida, Vharzeth, el Rey del Vacío, volverá a reclamar este mundo.", pokemon: finalPokemon },
+            { speaker: "CERULEDGE", title: "Corre", text: "Corre... porque la Torre ya no es un reto. Es una advertencia.", pokemon: finalPokemon }
           ]
         : [
-            { speaker: "CERULEDGE", title: "Una rival digna", text: "Tienes algo que los demás entrenadores no tienen. Un potencial extraordinario. Podrías llegar a dominar este mundo. Incluso superar a aquellos a quienes sirvo.", character: "ceruledge" },
-            { speaker: "CERULEDGE", title: "Las Seis Obedientes", text: "Pero no confundas esta victoria con el final. Yo soy solamente una de las Seis Obedientes.", character: "ceruledge" },
-            { speaker: "CERULEDGE", title: "El Rey del Vacío", text: "Y todas servimos al mismo rey... Su nombre es Vharzeth, el Rey del Vacío. Cuando descubra lo que has conseguido... vendrá a por ti.", character: "ceruledge" }
+            { speaker: "CERULEDGE", title: "Una rival digna", text: "Tienes algo que los demás entrenadores no tienen. Un potencial extraordinario. Podrías llegar a dominar este mundo. Incluso superar a aquellos a quienes sirvo.", pokemon: finalPokemon },
+            { speaker: "CERULEDGE", title: "Las Seis Obedientes", text: "Pero no confundas esta victoria con el final. Yo soy solamente una de las Seis Obedientes.", pokemon: finalPokemon },
+            { speaker: "CERULEDGE", title: "El Rey del Vacío", text: "Y todas servimos al mismo rey... Su nombre es Vharzeth, el Rey del Vacío. Cuando descubra lo que has conseguido... vendrá a por ti.", pokemon: finalPokemon }
           ];
       showTowerDialogue(finalDialogue, () => renderTowerLanding(`Ceruledge desaparece entre llamas moradas. Recibes ${rewardAmount} monedas.`));
       return;
