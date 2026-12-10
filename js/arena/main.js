@@ -1,6 +1,6 @@
 import { getAnimation, getPokemonPreview, getSprite, getTowerFloorMapPath, loadAssets, loadPokemonAssets, loadPokemonPreview, loadTowerFloorMap } from "./assets.js?v=hoopa-cinematic-9";
 import { ARENAS, BASIC_ATTACK_COOLDOWN, DIFFICULTIES, getAbilityCooldown, getPokemonSizeScale, MODES, POKEMON, POKEMON_KEYS } from "./data.js?v=hoopa-cinematic-6";
-import { ArenaCombat, DASH_RECHARGE_TIME, ISLAND_BOSS_SUMMON_INTERVAL } from "./combat.js?v=ceruledge-best-of-three-1";
+import { ArenaCombat, DASH_RECHARGE_TIME, ISLAND_BOSS_SUMMON_INTERVAL } from "./combat.js?v=ceruledge-floor20-1";
 import { ArenaRenderer } from "./renderer.js?v=hoopa-cinematic-21";
 import { playSound, setSoundVolume } from "./audio.js?v=chest-gacha-9";
 import { setWorldAudioVolume, setWorldMenuActive } from "./world-audio.js?v=global-ui-2";
@@ -25,7 +25,7 @@ import {
   TOWER_FLOOR_COUNT,
   TOWER_INVASION_COUNT,
   TOWER_REST_FLOORS
-} from "./tower.js?v=ceruledge-best-of-three-1";
+} from "./tower.js?v=ceruledge-floor20-1";
 
 const $ = selector => document.querySelector(selector);
 const hoopaBossTestMode = ["localhost", "127.0.0.1"].includes(window.location.hostname) &&
